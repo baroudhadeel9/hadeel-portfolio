@@ -11,7 +11,7 @@
   "hero": {
     "badge": "Computer Systems Engineer | Full-Stack Developer",
     "greeting": "Hello, I am Eng.",
-    "name": "Hadeel Emad Baroud",
+    "name": "Eng. Hadeel Emad Baroud",
     "subspecialty": "Computer Systems Engineer & AI-Integrated Full-Stack Developer",
     "universityBadge": "Computer Systems Engineering · Al-Azhar University",
     "description": "Designing and engineering thoughtful, high-performance web systems that balance deep architectural integrity with intuitive, refined user experiences.",
@@ -113,7 +113,7 @@
     }
   },
   "footer": {
-    "rights": "All Rights Reserved © 2026 | Eng. Hadeel Emad Ismail Baroud",
+    "rights": "All Rights Reserved © 2026 | Eng. Hadeel Emad Baroud",
     "tagline": "Architected and engineered with modern web and systems standards."
   }
 }

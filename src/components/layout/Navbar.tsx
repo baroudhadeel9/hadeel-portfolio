@@ -81,19 +81,19 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
             href="#about" 
             onClick={(e) => handleNavClick(e, 'about')}
             className="flex items-center gap-2.5 group cursor-pointer"
-            aria-label={isAr ? 'الصفحة الرئيسية - هديل بارود' : 'Home - Hadeel Baroud'}
+            aria-label={isAr ? 'الصفحة الرئيسية - المهندسة هديل عماد بارود' : 'Home - Eng. Hadeel Emad Baroud'}
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-white/10 bg-[#07031a] shadow-xs shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Image
-                src="/1-logo-hb.png"
-                alt="Eng. Hadeel Baroud"
+                src="/logo-hb.webp"
+                alt="Eng. Hadeel Emad Baroud"
                 fill
                 sizes="44px"
                 className="object-cover"
               />
             </div>
             <span className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors duration-200 font-sans">
-              {isAr ? 'هديل بارود' : 'Hadeel Baroud'}
+              {isAr ? 'المهندسة هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
             </span>
           </a>
 

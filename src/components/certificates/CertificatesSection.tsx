@@ -200,7 +200,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
               <button
                 type="button"
                 onClick={() => { if (!isBookOpen) handleOpenBook(); else setIsBookOpen(false); }}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer font-tajawal"
+                className="px-3 py-1.5 whitespace-nowrap shrink-0 rounded-full text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer font-tajawal"
               >
                 {isBookOpen ? (
                   <>
@@ -261,8 +261,8 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
 
                   {/* Desktop 2-Page Spread */}
                   <div className="hidden md:block">
-                    <div className="book-stage relative rounded-2xl overflow-visible min-h-[510px] shadow-sm">
-                      <div className="grid grid-cols-2 rounded-2xl overflow-hidden bg-white border border-[#E2DDD3] min-h-[510px]">
+                    <div className="book-stage relative rounded-2xl overflow-visible min-h-[540px] shadow-sm">
+                      <div className="grid grid-cols-2 rounded-2xl overflow-hidden bg-white border border-[#E2DDD3] min-h-[540px]">
 
                         {/* Base Left Page */}
                         <div className="relative h-full border-e border-[#EAE5DC]">

@@ -104,8 +104,8 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             <img
               src="/hadeel-cutout.svg"
               alt="Eng. Hadeel Baroud"
-              width={678}
-              height={870}
+              width={860}
+              height={1147}
               fetchPriority="high"
               className="w-full h-auto"
             />

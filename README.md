@@ -9,7 +9,7 @@
 [![WCAG](https://img.shields.io/badge/Accessibility-WCAG_2.2_AA-brightgreen)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 
 > **Computer Systems Engineer & AI-Integrated Full-Stack Developer**  
-> High-performance web architectures, modern interactive micro-interactions, resilient bilingual localization (Arabic & English), and enterprise-grade security posture.
+> High-performance web architectures, modern interactive micro-interactions, resilient bilingual localization (Arabic & English), and a hardened server-side security setup (validation, rate limiting, honeypot, security headers).
 
 ---
 
@@ -74,7 +74,7 @@ This repository houses the personal engineering portfolio of **Eng. Hadeel Emad 
 
 ### 3. Bento Technical Arsenal & Interactive Inspector
 - Spotlight glow tracking cursor movement across technical competencies.
-- Deep architectural skill modal detailing real-world enterprise applications for each skill.
+- Skill modal with code examples for each skill.
 
 ### 4. Interactive Project Showcases
 - Production case studies (*EduHub*, *Coach Space*, etc.) with problem statements, architecture choices, and live metrics.

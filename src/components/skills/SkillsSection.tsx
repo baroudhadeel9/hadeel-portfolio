@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { 
@@ -20,6 +20,7 @@ import { SkillDetail } from './types';
 import { skillDetailsMap } from '@/data/skills/skillDetailsData';
 import { BentoSpotlightCard } from './BentoSpotlightCard';
 import { Dictionary, SkillsData } from '@/lib/schemas';
+import { VariantA, VariantB, VariantC } from './SkillsVariants';
 
 const SkillInspectorModal = dynamic(
   () => import('./SkillInspectorModal').then((mod) => mod.SkillInspectorModal),
@@ -35,6 +36,12 @@ interface SkillsSectionProps {
 export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skillsData }) => {
   const isAr = lang === 'ar';
   const [inspectingSkill, setInspectingSkill] = useState<SkillDetail | null>(null);
+  // PREVIEW ONLY: pick a design option with ?skills=a|b|c (default keeps current design)
+  const variant = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).get('skills') || '',
+    () => ''
+  );
 
   // Close modal on ESC key
   useEffect(() => {
@@ -226,7 +233,19 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
           </div>
         </motion.div>
 
-        {/* 4-Domain Bento Matrix (2x2 Grid) */}
+        {variant === 'a' || variant === 'b' || variant === 'c' ? (
+          (() => {
+            const V = variant === 'a' ? VariantA : variant === 'b' ? VariantB : VariantC;
+            return (
+              <V
+                isAr={isAr}
+                groups={[0, 1, 2, 3].map((i) => skillsByCategory[i] || [])}
+                categoryNames={skillsData.map((c) => c.category)}
+                onInspect={setInspectingSkill}
+              />
+            );
+          })()
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
           {Object.entries(categoryMeta).map(([idxStr, meta]) => {
             const idx = parseInt(idxStr, 10);
@@ -330,6 +349,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
             );
           })}
         </div>
+        )}
 
       </div>
 

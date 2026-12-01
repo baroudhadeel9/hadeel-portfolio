@@ -44,7 +44,10 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
   ];
 
   const nameWords = (dict.hero.name || '').trim().split(/\s+/);
-  const displayName = nameWords.length > 2 ? [nameWords[0], nameWords[nameWords.length - 1]] : nameWords;
+  const half = Math.ceil(nameWords.length / 2);
+  const displayName = nameWords.length > 2
+    ? [nameWords.slice(0, half).join(' '), nameWords.slice(half).join(' ')]
+    : nameWords;
 
   const marqueeContainerRef = useRef<HTMLDivElement>(null);
   const isMarqueeInView = useInView(marqueeContainerRef, { margin: '150px' });
@@ -52,7 +55,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
   return (
     <section
       id="about"
-      className="relative pt-24 sm:pt-28 md:pt-28 pb-12 sm:pb-16 overflow-hidden bg-[#f8fafc] text-[#0f172a] scroll-mt-24"
+      className="relative pt-28 sm:pt-28 md:pt-28 pb-12 sm:pb-16 overflow-hidden bg-[#f8fafc] text-[#0f172a] scroll-mt-24"
     >
       {/* Subtle Minimal Dot Grid Pattern */}
       <div className="absolute inset-0 bg-dot-grid opacity-60 pointer-events-none" />
@@ -80,11 +83,11 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-0 top-0 z-0 text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none uppercase text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)] flex flex-col sm:block sm:whitespace-nowrap"
+            className={`absolute inset-x-0 top-0 z-0 text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none uppercase ${nameWords.length > 2 ? 'text-[clamp(2rem,9.6vw,3.2rem)] sm:text-[clamp(3rem,5.6vw,6rem)]' : 'text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)]'} flex flex-col sm:block sm:whitespace-nowrap`}
             aria-label={dict.hero.name}
           >
             {displayName.map((word, i) => (
-              <span key={i} className="block sm:inline sm:mx-[0.12em]">
+              <span key={i} className="block whitespace-nowrap sm:inline sm:mx-[0.12em]">
                 {word}
               </span>
             ))}
@@ -103,7 +106,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hadeel-cutout.svg"
-              alt="Eng. Hadeel Baroud"
+              alt="Eng. Hadeel Emad Baroud"
               width={860}
               height={1147}
               fetchPriority="high"

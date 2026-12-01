@@ -85,7 +85,7 @@ export const SkillsBento: React.FC<VariantProps> = ({ isAr, groups, categoryName
                 );
               })}
             </div>
-            <div className="relative mt-4 flex items-center gap-1.5 text-[11px] text-white/45 font-ibm">
+            <div className="relative mt-4 flex items-center gap-1.5 text-xs text-white/75 font-ibm">
               <span>{isAr ? 'اضغط على أي مهارة للتفاصيل' : 'Tap a skill for details'}</span>
               <ChevronRight className={`w-3 h-3 ${isAr ? 'rotate-180' : ''}`} />
             </div>

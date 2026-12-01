@@ -13,6 +13,7 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { CertificateItem, Dictionary } from '@/lib/schemas';
+import { CERT_QR } from '@/data/certificateQr';
 
 interface DocPageProps {
   cert: CertificateItem;
@@ -32,7 +33,7 @@ export const DocPage: React.FC<DocPageProps> = ({
   onInspect,
 }) => {
   return (
-    <div className="h-full flex flex-col justify-between p-5 sm:p-7 bg-white relative overflow-hidden select-none">
+    <div className="h-full flex flex-col justify-between p-5 sm:p-6 bg-white relative overflow-hidden select-none">
       {/* Gutter curve shadow towards spine */}
       <div
         className={`hidden md:block absolute top-0 bottom-0 ${isAr
@@ -64,7 +65,7 @@ export const DocPage: React.FC<DocPageProps> = ({
           }
         }}
         onClick={() => isInteractive && onInspect?.(cert)}
-        className={`my-auto relative aspect-[16/11] rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-50 shadow-sm group ${isInteractive ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none' : 'pointer-events-none'
+        className={`my-4 relative aspect-[16/11] md:aspect-auto md:flex-1 md:min-h-[230px] rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-50 shadow-sm group ${isInteractive ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none' : 'pointer-events-none'
           }`}
       >
         <Image
@@ -72,7 +73,7 @@ export const DocPage: React.FC<DocPageProps> = ({
           alt={cert.title}
           fill
           sizes="(max-width: 768px) 100vw, 450px"
-          className="object-cover group-hover:scale-102 transition-transform duration-300"
+          className="object-cover md:object-contain group-hover:scale-102 transition-transform duration-300"
         />
 
         {/* Hover Inspect Pill */}
@@ -123,6 +124,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
   onFlipNext,
 }) => {
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const qr = CERT_QR[cert.id];
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -131,7 +133,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col justify-between p-5 sm:p-7 bg-white relative overflow-hidden select-none">
+    <div className="h-full flex flex-col justify-between p-5 sm:p-6 bg-white relative overflow-hidden select-none">
       {/* Gutter curve shadow towards spine */}
       <div
         className={`hidden md:block absolute top-0 bottom-0 ${isAr
@@ -159,14 +161,15 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
       </div>
 
       {/* Syllabus / Description */}
-      <div className="my-auto py-3">
+      <div className="my-auto py-2">
         <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-100 text-xs text-zinc-800 leading-relaxed">
           {isAr ? cert.description.ar : cert.description.en}
         </div>
       </div>
 
       {/* Verification & Hours */}
-      <div className="space-y-2.5">
+      <div className="flex gap-2.5 items-stretch mb-3">
+      <div className="space-y-2 flex-1 min-w-0">
         {cert.verificationCode ? (
           <div className="p-3 rounded-xl bg-indigo-50/40 border border-indigo-100/80 flex items-center justify-between text-xs">
             <div className="min-w-0 pr-2">
@@ -199,19 +202,47 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
         )}
       </div>
 
+        {cert.verifyUrl && qr && (
+          <a
+            href={cert.verifyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={isInteractive ? 0 : -1}
+            aria-label={isAr ? 'تحقق من الشهادة عبر الإنترنت' : 'Verify this certificate online'}
+            title={cert.verifyUrl}
+            className="shrink-0 w-[88px] rounded-xl p-1.5 flex flex-col items-center justify-center gap-1 transition-transform hover:scale-[1.03]"
+            style={{ backgroundColor: '#ffffff' }}
+          >
+            <svg
+              viewBox={`0 0 ${qr.size} ${qr.size}`}
+              className="w-full h-auto"
+              shapeRendering="crispEdges"
+              role="img"
+              aria-hidden="true"
+            >
+              <path d={qr.path} fill="#0f172a" />
+            </svg>
+            <span className="text-[9px] font-bold leading-none" style={{ color: '#334155' }}>
+              {isAr ? 'امسح للتحقق' : 'Scan to verify'}
+            </span>
+          </a>
+        )}
+      </div>
+
       {/* Page Turning Navigation Buttons */}
       <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-2">
         <button
           type="button"
           disabled={!isInteractive || isFlipping}
           onClick={onFlipPrev}
-          className="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 active:scale-95 text-zinc-800 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+          className="px-3 py-2 rounded-xl whitespace-nowrap bg-zinc-100 hover:bg-zinc-200 active:scale-95 text-zinc-800 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
         >
           <ChevronRight className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} />
-          <span>{isAr ? 'الصفحة السابقة' : 'Prev Page'}</span>
+          <span className="lg:hidden">{isAr ? 'السابقة' : 'Prev'}</span>
+          <span className="hidden lg:inline">{isAr ? 'الصفحة السابقة' : 'Prev Page'}</span>
         </button>
 
-        <span className="text-xs font-mono font-bold text-zinc-800 px-2">
+        <span className="text-xs font-mono font-bold text-zinc-800 px-1 whitespace-nowrap">
           {pageNum + 1} / {totalPages}
         </span>
 
@@ -219,12 +250,162 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           type="button"
           disabled={!isInteractive || isFlipping}
           onClick={onFlipNext}
-          className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+          className="px-3 py-2 rounded-xl whitespace-nowrap bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
         >
-          <span>{isAr ? 'الصفحة التالية' : 'Next Page'}</span>
+          <span className="lg:hidden">{isAr ? 'التالية' : 'Next'}</span>
+          <span className="hidden lg:inline">{isAr ? 'الصفحة التالية' : 'Next Page'}</span>
           <ChevronLeft className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} />
         </button>
       </div>
     </div>
+  );
+};
+
+/* ---------- Inner cover (first spread of the book) ---------- */
+
+const GOLD = '#d9b86a';
+const INK = '#f3efe4';
+const MUTED = '#a9b2d6';
+
+export const CoverLeftPage: React.FC<{ isAr: boolean }> = ({ isAr }) => (
+  <div
+    className="h-full flex flex-col items-center justify-center p-6 relative overflow-hidden select-none"
+    style={{ background: 'linear-gradient(160deg,#141c42 0%,#0b1130 100%)' }}
+  >
+    <div className="absolute inset-3 rounded-xl pointer-events-none" style={{ border: `1px solid ${GOLD}55` }} />
+    <div className="absolute inset-5 rounded-lg pointer-events-none" style={{ border: `1px solid ${GOLD}22` }} />
+    <svg viewBox="0 0 240 240" className="w-44 sm:w-52 md:w-56 h-auto relative" aria-hidden="true">
+      <defs>
+        <path id="seal-ring" d="M120,120 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0" />
+        <linearGradient id="seal-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f2dd9a" />
+          <stop offset="1" stopColor="#b8913a" />
+        </linearGradient>
+      </defs>
+      <circle cx="120" cy="120" r="112" fill="none" stroke="url(#seal-gold)" strokeWidth="2" />
+      <circle cx="120" cy="120" r="106" fill="none" stroke={GOLD} strokeOpacity="0.35" strokeWidth="1" strokeDasharray="2 4" />
+      <circle cx="120" cy="120" r="70" fill="none" stroke="url(#seal-gold)" strokeWidth="1.5" />
+      <text direction="ltr" style={{ unicodeBidi: "bidi-override" }} fill={GOLD} fontSize="13" fontWeight="700" letterSpacing="4.2" fontFamily="Georgia, serif">
+        <textPath href="#seal-ring" startOffset="0">
+          ACCREDITED • VERIFIED • CREDENTIALS • ACCREDITED • VERIFIED •
+        </textPath>
+      </text>
+      <image href="/1-logo-hb.png" x="62" y="62" width="116" height="116" clipPath="circle(58px at 58px 58px)" style={{ clipPath: 'circle(50% at 50% 50%)' }} />
+    </svg>
+    <span className="mt-4 text-[11px] tracking-[0.3em] font-semibold" style={{ color: GOLD }}>
+      {isAr ? 'سجل الاعتمادات' : 'REGISTER OF CREDENTIALS'}
+    </span>
+  </div>
+);
+
+export const CoverRightPage: React.FC<{
+  isAr: boolean;
+  count: number;
+  isInteractive?: boolean;
+  onOpen: () => void;
+}> = ({ isAr, count, isInteractive = true, onOpen }) => (
+  <div
+    className="h-full flex flex-col items-center justify-center text-center gap-4 p-6 sm:p-8 relative overflow-hidden select-none"
+    style={{ background: 'linear-gradient(200deg,#141c42 0%,#0b1130 100%)' }}
+  >
+    <div className="absolute inset-3 rounded-xl pointer-events-none" style={{ border: `1px solid ${GOLD}55` }} />
+    <div className="absolute inset-5 rounded-lg pointer-events-none" style={{ border: `1px solid ${GOLD}22` }} />
+
+    <span className="text-[11px] tracking-[0.32em] font-semibold relative" style={{ color: MUTED }}>
+      {isAr ? 'ملف الشهادات' : 'THE CREDENTIALS OF'}
+    </span>
+    <h3
+      className="relative text-3xl sm:text-4xl leading-tight"
+      style={{ color: INK, fontFamily: isAr ? undefined : 'Georgia, "Times New Roman", serif', fontWeight: 700 }}
+    >
+      {isAr ? 'هديل بارود' : 'Hadeel Baroud'}
+    </h3>
+    <div className="flex items-center gap-2 relative" aria-hidden="true">
+      <span className="h-px w-12" style={{ backgroundColor: `${GOLD}99` }} />
+      <span className="w-1.5 h-1.5 rotate-45" style={{ backgroundColor: GOLD }} />
+      <span className="h-px w-12" style={{ backgroundColor: `${GOLD}99` }} />
+    </div>
+    <p
+      className="relative text-lg sm:text-xl"
+      style={{ color: GOLD, fontFamily: isAr ? undefined : 'Georgia, "Times New Roman", serif', fontStyle: isAr ? 'normal' : 'italic' }}
+    >
+      {isAr ? 'الشهادات المعتمدة' : 'Accredited Credentials'}
+    </p>
+    <p className="relative text-xs leading-relaxed max-w-[260px]" style={{ color: MUTED }}>
+      {isAr
+        ? `${count} شهادة وأكثر من 320 ساعة تدريب في المعمارية والذكاء الاصطناعي والتطوير المتكامل.`
+        : `${count} credentials and 320+ training hours across architecture, AI and full-stack engineering.`}
+    </p>
+
+    <div
+      className="relative mt-1 px-4 py-1.5 text-[10px] font-bold tracking-[0.25em] rounded-md"
+      style={{ color: GOLD, border: `1.5px dashed ${GOLD}`, transform: 'rotate(-6deg)' }}
+      aria-hidden="true"
+    >
+      {isAr ? '✓ موثّق' : '✓ VERIFIED'}
+    </div>
+
+    <button
+      type="button"
+      disabled={!isInteractive}
+      onClick={onOpen}
+      className="relative mt-1 px-4 py-2 rounded-xl whitespace-nowrap text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+      style={{ backgroundColor: GOLD, color: '#1a1530' }}
+    >
+      <span>{isAr ? 'افتح الصفحة الأولى' : 'Open the first page'}</span>
+      <ChevronLeft className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} />
+    </button>
+  </div>
+);
+
+/* ---------- Page switchers (cover = page 0, certificates follow) ---------- */
+
+export const BookLeft: React.FC<{
+  certs: CertificateItem[];
+  idx: number;
+  isAr: boolean;
+  isInteractive?: boolean;
+  onInspect?: (cert: CertificateItem) => void;
+}> = ({ certs, idx, isAr, isInteractive = true, onInspect }) => {
+  const cert = certs[idx - 1];
+  return idx === 0 || !cert ? (
+    <CoverLeftPage isAr={isAr} />
+  ) : (
+    <DocPage
+      cert={cert}
+      pageNum={idx - 1}
+      totalPages={certs.length}
+      isAr={isAr}
+      isInteractive={isInteractive}
+      onInspect={onInspect}
+    />
+  );
+};
+
+export const BookRight: React.FC<{
+  certs: CertificateItem[];
+  idx: number;
+  isAr: boolean;
+  dict: Dictionary;
+  isInteractive?: boolean;
+  isFlipping?: boolean;
+  onFlipPrev: () => void;
+  onFlipNext: () => void;
+}> = ({ certs, idx, isAr, dict, isInteractive = true, isFlipping = false, onFlipPrev, onFlipNext }) => {
+  const cert = certs[idx - 1];
+  return idx === 0 || !cert ? (
+    <CoverRightPage isAr={isAr} count={certs.length} isInteractive={isInteractive && !isFlipping} onOpen={onFlipNext} />
+  ) : (
+    <DetailsPage
+      cert={cert}
+      pageNum={idx - 1}
+      totalPages={certs.length}
+      isAr={isAr}
+      dict={dict}
+      isInteractive={isInteractive}
+      isFlipping={isFlipping}
+      onFlipPrev={onFlipPrev}
+      onFlipNext={onFlipNext}
+    />
   );
 };

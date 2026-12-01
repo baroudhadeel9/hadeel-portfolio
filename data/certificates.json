@@ -5,7 +5,10 @@
     "titleAr": "كود ماب 2026: تصميم المعمارية البرمجية والأنظمة القابلة للتوسع",
     "issuer": "TAQAT Academy",
     "category": "architecture",
-    "categoryLabel": { "ar": "هندسة ومعمارية الأنظمة", "en": "Systems Architecture" },
+    "categoryLabel": {
+      "ar": "هندسة ومعمارية الأنظمة",
+      "en": "Systems Architecture"
+    },
     "image": "/certificates/taqat-codemap-architecture.jpg",
     "verificationType": "Verified Certificate",
     "verificationCode": "TQ-2026-00639",
@@ -16,7 +19,8 @@
     "description": {
       "ar": "برنامج مكثف في هندسة وتصميم البرمجيات المتقدمة، تنظيم الأكواد، استراتيجيات الـ Code Mapping، وبناء أنظمة برمجية عالية التحمل وقابلة للصيانة والتوسع.",
       "en": "Intensive 144-hour program in scalable system design, clean architecture, software mapping strategies, workflow optimization, and high-performance engineering."
-    }
+    },
+    "verifyUrl": "https://taqat.academy/verify/TQ-2026-00639"
   },
   {
     "id": "claude-anthropic-api",
@@ -24,7 +28,10 @@
     "titleAr": "بناء وتكامل الأنظمة مع واجهة Anthropic API",
     "issuer": "Anthropic",
     "category": "ai",
-    "categoryLabel": { "ar": "الذكاء الاصطناعي", "en": "Artificial Intelligence" },
+    "categoryLabel": {
+      "ar": "الذكاء الاصطناعي",
+      "en": "Artificial Intelligence"
+    },
     "image": "/certificates/claude-anthropic-api.jpg",
     "verificationType": "Verified Certificate of Completion",
     "verificationCode": null,
@@ -40,7 +47,10 @@
     "titleAr": "Claude Code 101: تطوير البرمجيات بمساعدة الذكاء الاصطناعي",
     "issuer": "Anthropic",
     "category": "ai",
-    "categoryLabel": { "ar": "الذكاء الاصطناعي", "en": "Artificial Intelligence" },
+    "categoryLabel": {
+      "ar": "الذكاء الاصطناعي",
+      "en": "Artificial Intelligence"
+    },
     "image": "/certificates/claude-code-101.jpg",
     "verificationType": "Verified Certificate of Completion",
     "verificationCode": null,
@@ -56,7 +66,10 @@
     "titleAr": "الطلاقة في الذكاء الاصطناعي: الأطر والأسس المنهجية",
     "issuer": "Anthropic & University Consortium (UCC, HEA)",
     "category": "ai",
-    "categoryLabel": { "ar": "الذكاء الاصطناعي", "en": "Artificial Intelligence" },
+    "categoryLabel": {
+      "ar": "الذكاء الاصطناعي",
+      "en": "Artificial Intelligence"
+    },
     "image": "/certificates/ai-fluency-framework.jpg",
     "verificationType": "Verified Certificate of Completion",
     "verificationCode": null,
@@ -72,7 +85,10 @@
     "titleAr": "تطوير واجهات الويب الاحترافية (120 ساعة)",
     "issuer": "CODE TECH",
     "category": "web",
-    "categoryLabel": { "ar": "تطوير الويب", "en": "Web Engineering" },
+    "categoryLabel": {
+      "ar": "تطوير الويب",
+      "en": "Web Engineering"
+    },
     "image": "/certificates/frontend-codetech.jpg",
     "verificationType": "Professional Certificate",
     "verificationCode": null,
@@ -90,7 +106,10 @@
     "titleAr": "الرخصة الدولية لقيادة الحاسوب (ICDL) - معتمدة دولياً",
     "issuer": "Learn More (Canadian Board & ISO 21001)",
     "category": "foundations",
-    "categoryLabel": { "ar": "الاعتمادات والأنظمة الدولية", "en": "International Credentials" },
+    "categoryLabel": {
+      "ar": "الاعتمادات والأنظمة الدولية",
+      "en": "International Credentials"
+    },
     "image": "/certificates/icdl-learnmore.jpg",
     "verificationType": "Canadian Board & ISO 21001",
     "verificationCode": "Reg: 56009111acc | ISO: 490180543ISO21001",
@@ -109,7 +128,10 @@
     "titleAr": "بايثون خطوة بخطوة: من الأساسيات إلى الاحتراف (30 ساعة)",
     "issuer": "STEP Center for Training & Development",
     "category": "python",
-    "categoryLabel": { "ar": "بايثون والخوارزميات", "en": "Python & Algorithms" },
+    "categoryLabel": {
+      "ar": "بايثون والخوارزميات",
+      "en": "Python & Algorithms"
+    },
     "image": "/certificates/python-step.jpg",
     "verificationType": "Certificate of Participation",
     "verificationCode": null,
@@ -127,7 +149,10 @@
     "titleAr": "مشاريع جافاسكريبت التطبيقية المتقدمة - المستوى الثاني",
     "issuer": "Almdrasa (المدرسة)",
     "category": "javascript",
-    "categoryLabel": { "ar": "جافاسكريبت المتقدمة", "en": "Core JavaScript" },
+    "categoryLabel": {
+      "ar": "جافاسكريبت المتقدمة",
+      "en": "Core JavaScript"
+    },
     "image": "/certificates/js-projects-2.jpg",
     "verificationType": "Verified Certificate",
     "verificationCode": "73612C5702-735B914094-1451E3501",
@@ -135,7 +160,8 @@
     "description": {
       "ar": "بناء تطبيقات ويب تفاعلية معقدة بالاعتماد على البرمجة غير المتزامنة (Async/Await, Promises)، والتعامل المتقدم مع الـ DOM و APIs.",
       "en": "Developing complex client-side applications with advanced asynchronous patterns, DOM state management, external API workflows, and robust architecture."
-    }
+    },
+    "verifyUrl": "https://almdrasa.com/certificate-verification/73612C5702-735B914094-1451E3501/"
   },
   {
     "id": "js-projects-1",
@@ -143,7 +169,10 @@
     "titleAr": "مشاريع جافاسكريبت التطبيقية - المستوى الأول",
     "issuer": "Almdrasa (المدرسة)",
     "category": "javascript",
-    "categoryLabel": { "ar": "جافاسكريبت المتقدمة", "en": "Core JavaScript" },
+    "categoryLabel": {
+      "ar": "جافاسكريبت المتقدمة",
+      "en": "Core JavaScript"
+    },
     "image": "/certificates/js-projects-1.jpg",
     "verificationType": "Verified Certificate",
     "verificationCode": "734F59367D-734F2C5695-1451E3501",
@@ -151,7 +180,8 @@
     "description": {
       "ar": "تنفيذ تطبيقات عملية حقيقية بالاعتماد على خوارزميات جافاسكريبت، التفاعل الحي مع المستخدم، وإدارة البيانات محلياً.",
       "en": "Hands-on implementation of algorithmic workflows, dynamic interactive components, and local data persistence in pure JavaScript."
-    }
+    },
+    "verifyUrl": "https://almdrasa.com/certificate-verification/734F59367D-734F2C5695-1451E3501/"
   },
   {
     "id": "js-intermediate",
@@ -159,7 +189,10 @@
     "titleAr": "جافاسكريبت المستوى المتوسط",
     "issuer": "Almdrasa (المدرسة)",
     "category": "javascript",
-    "categoryLabel": { "ar": "جافاسكريبت المتقدمة", "en": "Core JavaScript" },
+    "categoryLabel": {
+      "ar": "جافاسكريبت المتقدمة",
+      "en": "Core JavaScript"
+    },
     "image": "/certificates/js-intermediate.jpg",
     "verificationType": "Verified Certificate",
     "verificationCode": "734F59367C-7349B0D616-1451E3501",
@@ -167,7 +200,8 @@
     "description": {
       "ar": "التعمق في الـ Closures، البرمجة كائنية التوجه (OOP in JS)، الـ Prototype Chain، وهندسة الكود النظيف.",
       "en": "Deep dive into JS closures, object-oriented paradigms, prototypal inheritance, execution context, and modular clean code."
-    }
+    },
+    "verifyUrl": "https://almdrasa.com/certificate-verification/734F59367C-7349B0D616-1451E3501/"
   },
   {
     "id": "js-fundamentals",
@@ -175,7 +209,10 @@
     "titleAr": "أساسيات لغة جافاسكريبت",
     "issuer": "Almdrasa (المدرسة)",
     "category": "javascript",
-    "categoryLabel": { "ar": "جافاسكريبت المتقدمة", "en": "Core JavaScript" },
+    "categoryLabel": {
+      "ar": "جافاسكريبت المتقدمة",
+      "en": "Core JavaScript"
+    },
     "image": "/certificates/js-fundamentals.jpg",
     "verificationType": "Verified Certificate",
     "verificationCode": "734F1D89EC-734973A5A0-1451E3501",
@@ -183,6 +220,7 @@
     "description": {
       "ar": "الأساس النظري والعملي الصلب لـ ECMAScript، أنواع البيانات، هياكل التحكم، والوظائف المعيارية.",
       "en": "Rigorous foundational mastery of modern ECMAScript standards, data structures, control flow, functions, and memory semantics."
-    }
+    },
+    "verifyUrl": "https://almdrasa.com/certificate-verification/734F1D89EC-734973A5A0-1451E3501/"
   }
 ]

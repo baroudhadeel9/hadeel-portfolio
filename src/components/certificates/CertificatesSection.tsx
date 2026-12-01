@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -9,11 +9,14 @@ import {
   Grid,
   BookMarked,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import { CertificateItem, Dictionary } from '@/lib/schemas';
 import { ClosedBookCover } from './ClosedBookCover';
-import { DocPage, DetailsPage } from './CertificateBookPage';
+import { BookLeft, BookRight } from './CertificateBookPage';
+import { useFlipSound } from './useFlipSound';
 import { CertificatesGridView } from './CertificatesGridView';
 
 const CertificateZoomModal = dynamic(
@@ -62,10 +65,11 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
     ? certificates
     : certificates.filter(c => c.category === activeCategory);
 
-  const firstCert = certificates[0];
-  const totalPages = certificates.length;
-  const currentCert = certificates[currentPageIndex] ?? firstCert;
-  const targetCert = certificates[targetPageIndex] ?? firstCert;
+  // Page 0 is the inner cover; certificates are pages 1..n.
+  const totalPages = certificates.length + 1;
+  const { enabled: soundOn, toggle: toggleSound, play: playSound } = useFlipSound();
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const justDragged = useRef(false);
 
   // Trigger page flip with snappy 600ms duration
   const triggerFlip = React.useCallback((direction: 'next' | 'prev', targetIndexOverride?: number) => {
@@ -82,6 +86,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
 
     if (nextIdx === currentPageIndex) return;
 
+    playSound();
     setSlideDirection(direction === 'next' ? 1 : -1);
     setTargetPageIndex(nextIdx);
     setFlipType(direction);
@@ -92,7 +97,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
       setIsFlipping(false);
       setFlipType(null);
     }, 600);
-  }, [isFlipping, currentPageIndex, totalPages]);
+  }, [isFlipping, currentPageIndex, totalPages, playSound]);
 
   // Keyboard navigation on laptop / desktop
   useEffect(() => {
@@ -109,7 +114,36 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isBookOpen, viewMode, isAr, triggerFlip]);
 
-  if (!firstCert || !currentCert || !targetCert || totalPages === 0) {
+  // Drag (mouse) / swipe (touch) to turn pages. Buttons and links keep their own clicks.
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('button, a, input, textarea')) {
+      dragStart.current = null;
+      return;
+    }
+    dragStart.current = { x: e.clientX, y: e.clientY };
+  };
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStart.current;
+    dragStart.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      justDragged.current = true;
+      setTimeout(() => { justDragged.current = false; }, 80);
+      // Drag left = next page in LTR; drag right = next page in RTL.
+      triggerFlip((dx < 0) !== isAr ? 'next' : 'prev');
+    }
+  };
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (justDragged.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  if (certificates.length === 0) {
     return null;
   }
 
@@ -193,14 +227,29 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                     : dict.certificates.bookClosedTitle}
                 </span>
                 <span className="hidden sm:inline-block text-[11px] text-slate-400 font-mono">
-                  ({currentPageIndex + 1} / {totalPages})
+                  {currentPageIndex > 0 ? `(${currentPageIndex} / ${certificates.length})` : ''}
+                </span>
+                <span className="hidden md:inline-block text-[11px] text-slate-400">
+                  {isAr ? '· اسحب لقلب الصفحة' : '· drag to turn the page'}
                 </span>
               </span>
 
+              <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-pressed={soundOn}
+                aria-label={isAr ? (soundOn ? 'كتم صوت قلب الصفحة' : 'تشغيل صوت قلب الصفحة') : (soundOn ? 'Mute page-turn sound' : 'Turn on page-turn sound')}
+                title={isAr ? (soundOn ? 'الصوت مفعّل' : 'الصوت مكتوم') : (soundOn ? 'Sound on' : 'Sound off')}
+                className="px-2.5 py-1.5 whitespace-nowrap rounded-full text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer font-tajawal"
+              >
+                {soundOn ? <Volume2 className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />}
+                <span className="hidden sm:inline">{isAr ? (soundOn ? 'الصوت مفعّل' : 'الصوت مكتوم') : (soundOn ? 'Sound on' : 'Sound off')}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => { if (!isBookOpen) handleOpenBook(); else setIsBookOpen(false); }}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer font-tajawal"
+                className="px-3 py-1.5 whitespace-nowrap shrink-0 rounded-full text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer font-tajawal"
               >
                 {isBookOpen ? (
                   <>
@@ -214,6 +263,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                   </>
                 )}
               </button>
+              </div>
             </div>
 
             {/* Closed Book View */}
@@ -228,7 +278,14 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
             {/* Open Book View With 180° Folding Leaf */}
             {isBookOpen && (
               <div className="transition-all duration-500">
-                <div className="relative rounded-3xl p-3 sm:p-5 bg-slate-900 border border-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.12)] book-depth-edge">
+                <div
+                  className="relative rounded-3xl p-3 sm:p-5 bg-slate-900 border border-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.12)] book-depth-edge select-none md:cursor-grab md:active:cursor-grabbing"
+                  style={{ touchAction: 'pan-y' }}
+                  onPointerDown={handlePointerDown}
+                  onPointerUp={handlePointerUp}
+                  onPointerCancel={() => { dragStart.current = null; }}
+                  onClickCapture={handleClickCapture}
+                >
 
                   {/* Bookmark Ribbon */}
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-9 bg-indigo-600 rounded-b-md shadow-sm z-40 flex items-center justify-center pointer-events-none">
@@ -261,16 +318,15 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
 
                   {/* Desktop 2-Page Spread */}
                   <div className="hidden md:block">
-                    <div className="book-stage relative rounded-2xl overflow-visible min-h-[510px] shadow-sm">
-                      <div className="grid grid-cols-2 rounded-2xl overflow-hidden bg-white border border-[#E2DDD3] min-h-[510px]">
+                    <div className="book-stage relative rounded-2xl overflow-visible min-h-[540px] shadow-sm">
+                      <div className="grid grid-cols-2 rounded-2xl overflow-hidden bg-white border border-[#E2DDD3] min-h-[540px]">
 
                         {/* Base Left Page */}
                         <div className="relative h-full border-e border-[#EAE5DC]">
                           {isAr ? (
-                            <DetailsPage
-                              cert={isFlipping && flipType === 'next' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'next' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
+                            <BookRight
+                              certs={certificates}
+                              idx={isFlipping && flipType === 'next' ? targetPageIndex : currentPageIndex}
                               isAr={isAr}
                               dict={dict}
                               isInteractive={!isFlipping}
@@ -279,10 +335,9 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                               onFlipNext={() => triggerFlip('next')}
                             />
                           ) : (
-                            <DocPage
-                              cert={isFlipping && flipType === 'prev' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'prev' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
+                            <BookLeft
+                              certs={certificates}
+                              idx={isFlipping && flipType === 'prev' ? targetPageIndex : currentPageIndex}
                               isAr={isAr}
                               isInteractive={!isFlipping}
                               onInspect={(c) => setModalCert(c)}
@@ -293,19 +348,17 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                         {/* Base Right Page */}
                         <div className="relative h-full">
                           {isAr ? (
-                            <DocPage
-                              cert={isFlipping && flipType === 'prev' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'prev' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
+                            <BookLeft
+                              certs={certificates}
+                              idx={isFlipping && flipType === 'prev' ? targetPageIndex : currentPageIndex}
                               isAr={isAr}
                               isInteractive={!isFlipping}
                               onInspect={(c) => setModalCert(c)}
                             />
                           ) : (
-                            <DetailsPage
-                              cert={isFlipping && flipType === 'next' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'next' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
+                            <BookRight
+                              certs={certificates}
+                              idx={isFlipping && flipType === 'next' ? targetPageIndex : currentPageIndex}
                               isAr={isAr}
                               dict={dict}
                               isInteractive={!isFlipping}
@@ -329,11 +382,11 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                           style={{ transformOrigin: 'right center' }}
                         >
                           <div className="leaf-face-front rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DetailsPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
+                            <BookRight certs={certificates} idx={currentPageIndex} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
                           </div>
                           <div className="leaf-face-back rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DocPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
+                            <BookLeft certs={certificates} idx={targetPageIndex} isAr={isAr} isInteractive={false} />
                             <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
                           </div>
                         </div>
@@ -345,11 +398,11 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                           style={{ transformOrigin: 'left center' }}
                         >
                           <div className="leaf-face-front rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DocPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
+                            <BookLeft certs={certificates} idx={currentPageIndex} isAr={isAr} isInteractive={false} />
                             <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
                           </div>
                           <div className="leaf-face-back rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DetailsPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
+                            <BookRight certs={certificates} idx={targetPageIndex} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
                           </div>
                         </div>
@@ -361,11 +414,11 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                           style={{ transformOrigin: 'left center' }}
                         >
                           <div className="leaf-face-front rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DetailsPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
+                            <BookRight certs={certificates} idx={currentPageIndex} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
                             <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
                           </div>
                           <div className="leaf-face-back rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DocPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
+                            <BookLeft certs={certificates} idx={targetPageIndex} isAr={isAr} isInteractive={false} />
                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
                           </div>
                         </div>
@@ -377,11 +430,11 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                           style={{ transformOrigin: 'right center' }}
                         >
                           <div className="leaf-face-front rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DocPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
+                            <BookLeft certs={certificates} idx={currentPageIndex} isAr={isAr} isInteractive={false} />
                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
                           </div>
                           <div className="leaf-face-back rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DetailsPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
+                            <BookRight certs={certificates} idx={targetPageIndex} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
                             <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
                           </div>
                         </div>
@@ -420,19 +473,17 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                         exit="exit"
                         className="space-y-4 rounded-2xl bg-white p-4 border border-[#E2DDD3] shadow-sm"
                       >
-                        <DocPage
-                          cert={currentCert}
-                          pageNum={currentPageIndex}
-                          totalPages={totalPages}
+                        <BookLeft
+                          certs={certificates}
+                          idx={currentPageIndex}
                           isAr={isAr}
                           isInteractive={true}
                           onInspect={(c) => setModalCert(c)}
                         />
                         <div className="border-t border-zinc-100 pt-2">
-                          <DetailsPage
-                            cert={currentCert}
-                            pageNum={currentPageIndex}
-                            totalPages={totalPages}
+                          <BookRight
+                            certs={certificates}
+                            idx={currentPageIndex}
                             isAr={isAr}
                             dict={dict}
                             isInteractive={true}
@@ -445,7 +496,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
 
                     {/* Touch Pagination Dots */}
                     <div className="flex items-center justify-center gap-1.5 pt-4">
-                      {certificates.map((_, dotIdx) => (
+                      {Array.from({ length: totalPages }, (_, dotIdx) => (
                         <button
                           key={dotIdx}
                           type="button"

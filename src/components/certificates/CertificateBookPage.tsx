@@ -32,7 +32,7 @@ export const DocPage: React.FC<DocPageProps> = ({
   onInspect,
 }) => {
   return (
-    <div className="h-full flex flex-col justify-between p-5 sm:p-7 bg-white relative overflow-hidden select-none">
+    <div className="h-full flex flex-col justify-between p-5 sm:p-6 bg-white relative overflow-hidden select-none">
       {/* Gutter curve shadow towards spine */}
       <div
         className={`hidden md:block absolute top-0 bottom-0 ${isAr
@@ -64,7 +64,7 @@ export const DocPage: React.FC<DocPageProps> = ({
           }
         }}
         onClick={() => isInteractive && onInspect?.(cert)}
-        className={`my-auto relative aspect-[16/11] rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-50 shadow-sm group ${isInteractive ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none' : 'pointer-events-none'
+        className={`my-4 relative aspect-[16/11] md:aspect-auto md:flex-1 md:min-h-[230px] rounded-xl overflow-hidden border border-zinc-200/80 bg-zinc-50 shadow-sm group ${isInteractive ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:outline-none' : 'pointer-events-none'
           }`}
       >
         <Image
@@ -72,7 +72,7 @@ export const DocPage: React.FC<DocPageProps> = ({
           alt={cert.title}
           fill
           sizes="(max-width: 768px) 100vw, 450px"
-          className="object-cover group-hover:scale-102 transition-transform duration-300"
+          className="object-cover md:object-contain group-hover:scale-102 transition-transform duration-300"
         />
 
         {/* Hover Inspect Pill */}
@@ -131,7 +131,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col justify-between p-5 sm:p-7 bg-white relative overflow-hidden select-none">
+    <div className="h-full flex flex-col justify-between p-5 sm:p-6 bg-white relative overflow-hidden select-none">
       {/* Gutter curve shadow towards spine */}
       <div
         className={`hidden md:block absolute top-0 bottom-0 ${isAr
@@ -159,14 +159,14 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
       </div>
 
       {/* Syllabus / Description */}
-      <div className="my-auto py-3">
+      <div className="my-auto py-2">
         <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-100 text-xs text-zinc-800 leading-relaxed">
           {isAr ? cert.description.ar : cert.description.en}
         </div>
       </div>
 
       {/* Verification & Hours */}
-      <div className="space-y-2.5">
+      <div className="space-y-2 mb-3">
         {cert.verificationCode ? (
           <div className="p-3 rounded-xl bg-indigo-50/40 border border-indigo-100/80 flex items-center justify-between text-xs">
             <div className="min-w-0 pr-2">
@@ -205,13 +205,14 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           type="button"
           disabled={!isInteractive || isFlipping}
           onClick={onFlipPrev}
-          className="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 active:scale-95 text-zinc-800 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
+          className="px-3 py-2 rounded-xl whitespace-nowrap bg-zinc-100 hover:bg-zinc-200 active:scale-95 text-zinc-800 text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
         >
           <ChevronRight className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} />
-          <span>{isAr ? 'الصفحة السابقة' : 'Prev Page'}</span>
+          <span className="lg:hidden">{isAr ? 'السابقة' : 'Prev'}</span>
+          <span className="hidden lg:inline">{isAr ? 'الصفحة السابقة' : 'Prev Page'}</span>
         </button>
 
-        <span className="text-xs font-mono font-bold text-zinc-800 px-2">
+        <span className="text-xs font-mono font-bold text-zinc-800 px-1 whitespace-nowrap">
           {pageNum + 1} / {totalPages}
         </span>
 
@@ -219,9 +220,10 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           type="button"
           disabled={!isInteractive || isFlipping}
           onClick={onFlipNext}
-          className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+          className="px-3 py-2 rounded-xl whitespace-nowrap bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
         >
-          <span>{isAr ? 'الصفحة التالية' : 'Next Page'}</span>
+          <span className="lg:hidden">{isAr ? 'التالية' : 'Next'}</span>
+          <span className="hidden lg:inline">{isAr ? 'الصفحة التالية' : 'Next Page'}</span>
           <ChevronLeft className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} />
         </button>
       </div>

@@ -20,23 +20,25 @@ const ChatSchema = z.object({
     .max(12),
 });
 
-const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-async function callGemini(model: string, apiKey: string, contents: unknown[]) {
-  return fetch(`${GEMINI_BASE}/${model}:generateContent`, {
+async function callGroq(model: string, apiKey: string, messages: unknown[]) {
+  return fetch(GROQ_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: BOT_SYSTEM_PROMPT }] },
-      contents,
-      generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
+      model,
+      messages: [{ role: 'system', content: BOT_SYSTEM_PROMPT }, ...messages],
+      temperature: 0.6,
+      max_completion_tokens: 1200,
+      reasoning_effort: 'low',
     }),
     signal: AbortSignal.timeout(20000),
   });
 }
 
 export async function POST(req: NextRequest) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ success: false, error: 'not_configured' }, { status: 503 });
   }
@@ -58,36 +60,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: 'invalid_body' }, { status: 400 });
   }
 
-  // Gemini requires the conversation to start with a user turn and end with one.
+  // The model needs the conversation to start with a user turn and end with one.
   const history = parsed.data.messages;
   const firstUser = history.findIndex((m) => m.role === 'user');
   const trimmed = firstUser === -1 ? [] : history.slice(firstUser);
   if (trimmed.length === 0 || trimmed[trimmed.length - 1]?.role !== 'user') {
     return NextResponse.json({ success: false, error: 'invalid_body' }, { status: 400 });
   }
-  const contents = trimmed.map((m) => ({
-    role: m.role === 'user' ? 'user' : 'model',
-    parts: [{ text: m.text }],
+  const messages = trimmed.map((m) => ({
+    role: m.role === 'user' ? 'user' : 'assistant',
+    content: m.text,
   }));
 
-  const primary = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const models = [primary, 'gemini-3.5-flash-lite'].filter((m, i, a) => a.indexOf(m) === i);
+  const primary = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+  const models = [primary, 'openai/gpt-oss-20b'].filter((m, i, arr) => arr.indexOf(m) === i);
 
   try {
     for (const model of models) {
-      const res = await callGemini(model, apiKey, contents);
+      const res = await callGroq(model, apiKey, messages);
       if (!res.ok) {
-        console.error(`Gemini ${model} responded ${res.status}`);
-        if ([404, 429, 500, 503].includes(res.status)) continue;
+        console.error(`Groq ${model} responded ${res.status}`);
+        if ([400, 404, 429, 500, 503].includes(res.status)) continue;
         break;
       }
       const data = (await res.json()) as {
-        candidates?: { content?: { parts?: { text?: string }[] } }[];
+        choices?: { message?: { content?: string | null } }[];
       };
-      const text = data.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text ?? '')
-        .join('')
-        .trim();
+      const text = data.choices?.[0]?.message?.content?.trim();
       if (text) {
         return NextResponse.json({ success: true, text });
       }

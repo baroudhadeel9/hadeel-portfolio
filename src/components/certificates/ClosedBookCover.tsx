@@ -53,7 +53,7 @@ export const ClosedBookCover: React.FC<ClosedBookCoverProps> = ({
 
           {/* Name: هديل بارود */}
           <h3 className="mt-6 sm:mt-8 text-2xl sm:text-3xl font-black text-white font-tajawal tracking-tight">
-            {isAr ? 'هديل بارود' : 'Hadeel Baroud'}
+            {isAr ? 'المهندسة هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
           </h3>
 
           {/* Divider Line */}

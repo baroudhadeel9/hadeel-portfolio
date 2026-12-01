@@ -60,8 +60,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Eng. Hadeel Emad Baroud", url: "https://github.com/baroudhadeel9" }],
   creator: "Eng. Hadeel Emad Baroud",
   icons: {
-    icon: "/logo-minimal.jpg",
-    apple: "/logo-minimal.jpg"
+    icon: "/1-logo-hb.png",
+    apple: "/1-logo-hb.png"
   },
   alternates: {
     canonical: "/",

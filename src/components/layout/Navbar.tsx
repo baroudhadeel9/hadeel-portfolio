@@ -83,13 +83,13 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
             className="flex items-center gap-2.5 group cursor-pointer"
             aria-label={isAr ? 'الصفحة الرئيسية - هديل بارود' : 'Home - Hadeel Baroud'}
           >
-            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 shadow-xs shrink-0 p-0.5 transition-transform duration-200 group-hover:scale-105">
+            <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-white/10 bg-[#07031a] shadow-xs shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Image
-                src="/logo-icon.png"
+                src="/1-logo-hb.png"
                 alt="Eng. Hadeel Baroud"
                 fill
-                sizes="36px"
-                className="object-contain"
+                sizes="44px"
+                className="object-cover"
               />
             </div>
             <span className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors duration-200 font-sans">

@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
         project_type: projectType,
         message,
         subject: `New Portfolio Inquiry: ${projectType} from ${name}`,
-        from_name: `${name} (Hadeel Baroud Portfolio)`,
+        from_name: `${name} (Eng. Hadeel Emad Baroud Portfolio)`,
       }),
     });
 

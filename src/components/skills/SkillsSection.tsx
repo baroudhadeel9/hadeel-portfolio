@@ -17,7 +17,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { SkillDetail } from './types';
-import { skillDetailsMap } from './skillDetailsData';
+import { skillDetailsMap } from '@/data/skills/skillDetailsData';
 import { BentoSpotlightCard } from './BentoSpotlightCard';
 import { Dictionary, SkillsData } from '@/lib/schemas';
 

@@ -93,7 +93,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     if (isAr) {
       return `مرحباً م. هديل بارود 👋\nلدي طلب استشارة / مشروع جديد عبر بورتفوليو:\n\n• الاسم: ${formData.name}\n• البريد الإلكتروني: ${formData.email}\n• نوع المشروع: ${typeLabel}\n• تفاصيل الرسالة:\n${formData.message}`;
     } else {
-      return `Hello Eng. Hadeel Baroud 👋\nI would like to inquire about a project via your portfolio:\n\n• Name: ${formData.name}\n• Email: ${formData.email}\n• Project Type: ${typeLabel}\n• Project Details:\n${formData.message}`;
+      return `Hello Eng. Hadeel Emad Baroud 👋\nI would like to inquire about a project via your portfolio:\n\n• Name: ${formData.name}\n• Email: ${formData.email}\n• Project Type: ${typeLabel}\n• Project Details:\n${formData.message}`;
     }
   };
 

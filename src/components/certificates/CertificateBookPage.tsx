@@ -290,7 +290,7 @@ export const CoverLeftPage: React.FC<{ isAr: boolean }> = ({ isAr }) => (
           ACCREDITED • VERIFIED • CREDENTIALS • ACCREDITED • VERIFIED •
         </textPath>
       </text>
-      <image href="/1-logo-hb.png" x="62" y="62" width="116" height="116" clipPath="circle(58px at 58px 58px)" style={{ clipPath: 'circle(50% at 50% 50%)' }} />
+      <image href="/logo-hb.webp" x="62" y="62" width="116" height="116" clipPath="circle(58px at 58px 58px)" style={{ clipPath: 'circle(50% at 50% 50%)' }} />
     </svg>
     <span className="mt-4 text-[11px] tracking-[0.3em] font-semibold" style={{ color: GOLD }}>
       {isAr ? 'سجل الاعتمادات' : 'REGISTER OF CREDENTIALS'}
@@ -318,7 +318,7 @@ export const CoverRightPage: React.FC<{
       className="relative text-3xl sm:text-4xl leading-tight"
       style={{ color: INK, fontFamily: isAr ? undefined : 'Georgia, "Times New Roman", serif', fontWeight: 700 }}
     >
-      {isAr ? 'هديل بارود' : 'Hadeel Baroud'}
+      {isAr ? 'المهندسة هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
     </h3>
     <div className="flex items-center gap-2 relative" aria-hidden="true">
       <span className="h-px w-12" style={{ backgroundColor: `${GOLD}99` }} />

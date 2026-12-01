@@ -1,0 +1,465 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
+    
+    /* Clean Apple / Stripe minimal accents */
+    --accent-primary: #0f172a;
+    --accent-indigo: #4f46e5;
+    --accent-rose: #e11d48;
+    --accent-glow: rgba(15, 23, 42, 0.05);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-inter), var(--font-almarai), system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-space-grotesk), var(--font-almarai), system-ui, -apple-system, sans-serif;
+  }
+
+  /* Accessible WCAG 2.2 focus appearance */
+  :focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+}
+
+/* Typography Hierarchy */
+/* English headings: Space Grotesk; Arabic headings: Almarai */
+.font-almarai,
+.font-cairo,
+.font-tajawal,
+.font-space,
+.font-heading {
+  font-family: var(--font-space-grotesk), var(--font-almarai), system-ui, -apple-system, sans-serif !important;
+}
+
+/* English body & descriptions: Inter; Arabic body: Almarai */
+.font-ibm,
+.font-inter,
+.font-body {
+  font-family: var(--font-inter), var(--font-almarai), system-ui, -apple-system, sans-serif !important;
+}
+
+/* Monospace details, codes, badges: JetBrains Mono */
+.font-mono,
+code,
+pre,
+kbd {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+/* Optimized Modern Arabic Typography with Almarai Font */
+[dir="rtl"] {
+  font-family: var(--font-almarai), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: 0 !important;
+  word-spacing: normal !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6,
+[dir="rtl"] .font-almarai,
+[dir="rtl"] .font-cairo,
+[dir="rtl"] .font-tajawal,
+[dir="rtl"] .font-space,
+[dir="rtl"] .font-heading,
+[dir="rtl"] .font-ibm,
+[dir="rtl"] .font-inter,
+[dir="rtl"] .font-body {
+  font-family: var(--font-almarai), system-ui, -apple-system, sans-serif !important;
+}
+
+[dir="rtl"] .font-mono,
+[dir="rtl"] code,
+[dir="rtl"] pre,
+[dir="rtl"] kbd {
+  font-family: var(--font-jetbrains-mono), monospace !important;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6,
+[dir="rtl"] p,
+[dir="rtl"] span,
+[dir="rtl"] a,
+[dir="rtl"] button {
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] h1 {
+  line-height: 1.35;
+}
+[dir="rtl"] h2 {
+  line-height: 1.35;
+}
+[dir="rtl"] h3 {
+  line-height: 1.4;
+}
+[dir="rtl"] p {
+  line-height: 1.75;
+}
+
+/* Clean Light Card */
+.light-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+}
+
+.light-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+/* 3D Realistic Complete 180-Degree Page Flip Mechanics */
+.book-stage {
+  perspective: 2600px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.book-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@keyframes foldLeafLtoR {
+  0% {
+    transform: rotateY(0deg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  50% {
+    transform: rotateY(90deg);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  }
+  100% {
+    transform: rotateY(180deg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+}
+
+@keyframes foldLeafRtoL {
+  0% {
+    transform: rotateY(0deg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  50% {
+    transform: rotateY(-90deg);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  }
+  100% {
+    transform: rotateY(-180deg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.leaf-fold-l-to-r {
+  transform-origin: right center !important;
+  transform-style: preserve-3d;
+  animation: foldLeafLtoR 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, box-shadow;
+}
+
+.leaf-fold-r-to-l {
+  transform-origin: left center !important;
+  transform-style: preserve-3d;
+  animation: foldLeafRtoL 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, box-shadow;
+}
+
+.leaf-face-front {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+  z-index: 2;
+}
+
+.leaf-face-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+  z-index: 1;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Stacked book page depth edges */
+.book-depth-edge {
+  box-shadow: 
+    0 1px 0 #ede6dc,
+    0 2px 0 #e3dbd0,
+    0 3px 0 #dacfcc,
+    0 4px 0 #d0c4b6,
+    0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Clean Custom Scrollbar for Light Theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid #f1f5f9;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Frosted Glass Island */
+.glass-island {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.glass-island-scrolled {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Custom Floating & Kinetic Keyframes for WOW Motion */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+
+@keyframes floatDelayed {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(-1.5deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-1deg);
+  }
+}
+
+@keyframes marqueeLTR {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRTL {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-delayed {
+  animation: floatDelayed 5s ease-in-out 1s infinite;
+  will-change: transform;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 4.5s ease-in-out 0.5s infinite;
+  will-change: transform;
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: marqueeLTR 28s linear infinite;
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: marqueeRTL 28s linear infinite;
+}
+
+.animate-marquee-ltr:hover,
+.animate-marquee-rtl:hover {
+  animation-play-state: paused;
+}
+
+/* Accessibility: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee-ltr,
+  .animate-marquee-rtl,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-float-reverse,
+  .leaf-fold-l-to-r,
+  .leaf-fold-r-to-l {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   Design direction A: "Aurora" (light, vivid gradients, glass)
+   Pure CSS layer. No component or logic changes.
+   ============================================================ */
+:root {
+  --color-indigo-600: #6d4aff;
+  --color-indigo-700: #5b36e8;
+  --color-indigo-500: #8b6dff;
+  --color-indigo-50: #f1edff;
+  --color-indigo-100: #e4dcff;
+  --aurora-grad: linear-gradient(135deg, #6d4aff 0%, #a855f7 50%, #ec4899 100%);
+}
+
+body {
+  background:
+    radial-gradient(900px 500px at 8% -5%, rgba(109, 74, 255, 0.14), transparent 60%),
+    radial-gradient(800px 500px at 100% 8%, rgba(236, 72, 153, 0.12), transparent 60%),
+    radial-gradient(900px 600px at 50% 60%, rgba(56, 189, 248, 0.09), transparent 65%),
+    #fbfaff;
+  background-attachment: fixed;
+}
+
+main#main-content,
+#about {
+  background: transparent !important;
+}
+
+/* Hero name as gradient text */
+#about h1 {
+  background: linear-gradient(120deg, #1e1b4b 0%, #5b36e8 45%, #db2777 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  padding-bottom: 0.08em;
+}
+
+/* Primary buttons */
+a.bg-slate-900,
+button.bg-slate-900 {
+  background-image: var(--aurora-grad);
+  background-color: #6d4aff;
+  border: 0;
+  box-shadow: 0 10px 24px -8px rgba(109, 74, 255, 0.55);
+}
+a.bg-slate-900:hover,
+button.bg-slate-900:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 30px -8px rgba(168, 85, 247, 0.6);
+}
+
+/* Glass cards */
+.bg-white,
+.light-card {
+  border-radius: 1.25rem;
+}
+section .bg-white\/80,
+section .bg-white\/95,
+.light-card {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 8px 30px -12px rgba(76, 29, 149, 0.18), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+.light-card {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
+}
+.light-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -16px rgba(109, 74, 255, 0.3);
+}
+
+/* Section titles: gradient underline accent */
+section h2 {
+  background: linear-gradient(120deg, #1e1b4b, #5b36e8 70%, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  padding-bottom: 0.1em;
+}
+
+/* Eyebrow pills */
+.bg-slate-100.rounded-full,
+.rounded-full.bg-indigo-50 {
+  background: linear-gradient(135deg, rgba(109, 74, 255, 0.1), rgba(236, 72, 153, 0.1)) !important;
+  border-color: rgba(109, 74, 255, 0.25) !important;
+}
+
+/* Portrait halo */
+#about .shadow-xl {
+  box-shadow: 0 30px 60px -20px rgba(109, 74, 255, 0.45), 0 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+/* Nav */
+.glass-island,
+.glass-island-scrolled {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(109, 74, 255, 0.15);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#a78bfa, #f472b6);
+}

@@ -85,7 +85,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-white/10 bg-[#07031a] shadow-xs shrink-0 transition-transform duration-200 group-hover:scale-105">
               <Image
-                src="/logo-hb.png"
+                src="/1-logo-hb.png"
                 alt="Eng. Hadeel Baroud"
                 fill
                 sizes="44px"

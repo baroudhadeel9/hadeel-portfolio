@@ -20,7 +20,7 @@ export const getInitialBotGreeting = (isAr: boolean): string => {
 • تقنياتها في الـ Frontend (React 19 & Next.js 16) والـ Backend (Laravel 11 & Supabase).
 • شهاداتها واعتماداتها الموثقة (320+ ساعة تدريب هندسي).
 • أو مساعدتك في تخطيط معمارية مشروعك القادم وتقدير مدته!`
-    : `Welcome! 👋 I am the AI Agent representing **Eng. Hadeel Baroud** (Computer Systems Engineer & Full-Stack Developer).
+    : `Welcome! 👋 I am the AI Agent representing **Eng. Hadeel Emad Baroud** (Computer Systems Engineer & Full-Stack Developer).
 
 I can answer any technical questions regarding:
 • Architecture of her live systems (**EduHub Gaza** & **Coach Space**).
@@ -199,7 +199,7 @@ export const generateAIResponse = (
 • **مستودعات GitHub:** [github.com/Hadeel-Baroud](https://github.com/Hadeel-Baroud)
 
 يسعدها دائماً مناقشة فكرة مشروعك وتحويلها إلى نظام متقن وسلس!`
-        : `**Eng. Hadeel Baroud is currently open for freelance projects, full-stack contracts, and remote engineering opportunities:**
+        : `**Eng. Hadeel Emad Baroud is currently open for freelance projects, full-stack contracts, and remote engineering opportunities:**
 
 • **Direct WhatsApp:** \`${profile.contact.phone}\`
 • **Direct Email:** \`${profile.contact.email}\`

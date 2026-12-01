@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef } from 'react';
-import Image from 'next/image';
 import { motion, useInView } from 'framer-motion';
 import {
   ArrowRight,
@@ -44,57 +43,105 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
     '11 Verified Certifications'
   ];
 
+  const nameWords = (dict.hero.name || '').trim().split(/\s+/);
+  const displayName = nameWords.length > 2 ? [nameWords[0], nameWords[nameWords.length - 1]] : nameWords;
+
   const marqueeContainerRef = useRef<HTMLDivElement>(null);
   const isMarqueeInView = useInView(marqueeContainerRef, { margin: '150px' });
 
   return (
     <section
       id="about"
-      className="relative pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 overflow-hidden bg-[#f8fafc] text-[#0f172a] scroll-mt-24"
+      className="relative pt-24 sm:pt-28 md:pt-28 pb-12 sm:pb-16 overflow-hidden bg-[#f8fafc] text-[#0f172a] scroll-mt-24"
     >
       {/* Subtle Minimal Dot Grid Pattern */}
       <div className="absolute inset-0 bg-dot-grid opacity-60 pointer-events-none" />
 
-      {/* Soft Ambient Warmth Glows */}
-      <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-slate-200/50 blur-[120px] rounded-full pointer-events-none -z-0" />
-      <div className="absolute top-36 right-10 w-[380px] h-[380px] bg-indigo-50/70 blur-[100px] rounded-full pointer-events-none -z-0" />
+      {/* Ambient glows */}
+      <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[720px] h-[420px] bg-indigo-200/40 blur-[120px] rounded-full pointer-events-none -z-0" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* Eyebrow */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="flex justify-center"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs font-ibm">
+            <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
+            <span>{dict.hero.universityBadge}</span>
+          </div>
+        </motion.div>
 
-          {/* Main Text Column: Clean, Spacious, and Minimal */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
+        {/* Name + portrait: the oversized name sits behind the cut-out portrait */}
+        <div className="relative mt-6 sm:mt-8 flex justify-center">
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-5 text-center lg:text-start"
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-x-0 top-0 z-0 text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none uppercase text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)] flex flex-col sm:block sm:whitespace-nowrap"
+            aria-label={dict.hero.name}
           >
-            {/* Single Elegant Academic & Engineering Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs font-ibm">
-              <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
-              <span>{dict.hero.universityBadge}</span>
+            {displayName.map((word, i) => (
+              <span key={i} className="block sm:inline sm:mx-[0.12em]">
+                {word}
+              </span>
+            ))}
+          </motion.h1>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 mt-[6.2rem] sm:mt-[5rem] lg:mt-[6.5rem] w-[78%] max-w-[26rem] sm:max-w-[26rem] lg:max-w-[28rem]"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to bottom, #000 78%, transparent 100%)',
+              maskImage: 'linear-gradient(to bottom, #000 78%, transparent 100%)'
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hadeel-cutout.svg"
+              alt="Eng. Hadeel Baroud"
+              width={678}
+              height={870}
+              fetchPriority="high"
+              className="w-full h-auto"
+            />
+          </motion.div>
+
+          {/* Floating badge */}
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            className="absolute bottom-6 sm:bottom-10 z-20 cursor-pointer shadow-lg"
+          >
+            <div className="px-4 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-2 shadow-md font-ibm">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Next.js 16 • React 19 • Laravel 11</span>
             </div>
+          </motion.div>
+        </div>
 
-            {/* Name Heading */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-black text-slate-900 tracking-tight leading-[1.12] font-tajawal">
-              {dict.hero.name}
-            </h1>
+        {/* Details below the portrait */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 -mt-2 sm:-mt-4 flex flex-col items-center text-center space-y-5"
+        >
+          <p className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 leading-snug font-tajawal max-w-2xl">
+            {dict.hero.subspecialty}
+          </p>
 
-            {/* Specialization / Subtitle */}
-            <p className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 leading-snug font-tajawal max-w-xl">
-              {dict.hero.subspecialty}
-            </p>
+          <p className="text-slate-700 text-sm sm:text-base leading-relaxed max-w-xl font-ibm">
+            {dict.hero.description}
+          </p>
 
-            {/* Concise Bio with High Contrast */}
-            <p className="text-slate-700 text-sm sm:text-base leading-relaxed max-w-xl font-ibm">
-              {dict.hero.description}
-            </p>
-
-            {/* Clean Unified Horizontal Stats Bar (Stripe/Linear Style) */}
-            <HeroStatsBar stats={profile.stats} isAr={isAr} />
+          <HeroStatsBar stats={profile.stats} isAr={isAr} />
 
             {/* CTA Buttons & Social Icons Row */}
-            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               {/* Primary Dark Pill Button */}
               <motion.a
                 whileHover={{ scale: 1.03, y: -2 }}
@@ -170,48 +217,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
               </div>
 
             </div>
-
-          </motion.div>
-
-          {/* Visual Showcase Column: Clean, Elegant Portrait */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex flex-col items-center justify-center relative"
-          >
-            <div className="relative flex items-center justify-center w-full max-w-sm">
-              {/* Soft Ambient Studio Halo */}
-              <div className="absolute -inset-4 sm:-inset-6 bg-gradient-to-tr from-indigo-200/50 via-purple-100/30 to-sky-100/40 rounded-[3rem] blur-2xl pointer-events-none -z-0" />
-
-              {/* Portrait Frame in Modern Rounded Squircle Frame */}
-              <div className="relative w-64 h-72 sm:w-72 sm:h-80 lg:w-80 lg:h-92 rounded-[2.5rem] p-2 bg-white shadow-xl border border-slate-200/90 z-10 overflow-hidden">
-                <div className="w-full h-full rounded-[2rem] overflow-hidden relative bg-slate-100">
-                  <Image
-                    src="/hadeel-profile.jpg"
-                    alt="Eng. Hadeel Baroud"
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 256px, (max-width: 1024px) 288px, 320px"
-                    className="object-cover object-[center_12%]"
-                  />
-                </div>
-              </div>
-
-              {/* Floating Bottom Badge: Clean Single Badge */}
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                className="absolute -bottom-3.5 z-20 cursor-pointer shadow-lg"
-              >
-                <div className="px-4 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-2 shadow-md font-ibm">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Next.js 16 • React 19 • Laravel 11</span>
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-
-        </div>
+        </motion.div>
       </div>
 
       {/* Centered Kinetic Tech Marquee Ribbon at bottom of Hero */}

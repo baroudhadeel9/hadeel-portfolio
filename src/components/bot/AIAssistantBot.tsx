@@ -72,8 +72,9 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleSendMessage = (userText: string) => {
-    if (!userText.trim()) return;
+  const handleSendMessage = async (userText: string) => {
+    const text = userText.trim();
+    if (!text || isTyping) return;
 
     messageIdCounter.current += 1;
     const userMessageId = `msg_user_${messageIdCounter.current}`;
@@ -81,28 +82,49 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
     const userMessage: ChatMessage = {
       id: userMessageId,
       sender: 'user',
-      text: userText,
+      text,
       timestamp: isAr ? 'الآن' : 'Just now'
     };
+
+    const history = [...messages, userMessage]
+      .filter((m) => m.id !== 'welcome')
+      .slice(-10)
+      .map((m) => ({ role: m.sender, text: m.text.slice(0, 1500) }));
 
     setMessages((prev) => [...prev, userMessage]);
     setInputValue('');
     setIsTyping(true);
 
-    setTimeout(() => {
-      messageIdCounter.current += 1;
-      const botMessageId = `msg_bot_${messageIdCounter.current}`;
-      const response = generateAIResponse(userText, isAr, profile, closeBotAndScroll);
-      const botMessage: ChatMessage = {
-        id: botMessageId,
-        sender: 'bot',
-        text: response.text,
-        actions: response.actions,
-        timestamp: isAr ? 'الآن' : 'Just now'
-      };
-      setMessages((prev) => [...prev, botMessage]);
-      setIsTyping(false);
-    }, 450);
+    // Rule-based result supplies the action buttons and is the offline fallback.
+    const fallback = generateAIResponse(text, isAr, profile, closeBotAndScroll);
+    let replyText = fallback.text;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (res.ok) {
+        const data: { success?: boolean; text?: string } = await res.json();
+        if (data.success && data.text) {
+          replyText = data.text;
+        }
+      }
+    } catch {
+      // Network or server failure: keep the rule-based fallback reply.
+    }
+
+    messageIdCounter.current += 1;
+    const botMessage: ChatMessage = {
+      id: `msg_bot_${messageIdCounter.current}`,
+      sender: 'bot',
+      text: replyText,
+      actions: fallback.actions,
+      timestamp: isAr ? 'الآن' : 'Just now'
+    };
+    setMessages((prev) => [...prev, botMessage]);
+    setIsTyping(false);
   };
 
   return (

@@ -114,7 +114,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(!isOpen)}
           className="relative px-4 py-3 rounded-full bg-slate-900 text-white shadow-xl hover:shadow-2xl border border-slate-700/80 flex items-center gap-2.5 cursor-pointer font-tajawal group transition-all"
-          aria-label={isOpen ? (isAr ? 'إغلاق المساعد الذكي' : 'Close AI assistant') : (isAr ? 'اسأل المساعد الذكي' : 'Ask AI assistant')}
+          aria-label={isOpen ? (isAr ? 'إغلاق المساعد الذكي' : 'Close AI assistant') : (isAr ? 'اسأل المساعد' : 'Ask AI assistant')}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
         >
@@ -124,7 +124,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
             <span className="w-2 h-2 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5" />
           </div>
           <span className="text-xs font-bold hidden sm:inline tracking-tight">
-            {isAr ? 'اسأل المساعد الذكي' : 'Ask AI Agent'}
+            {isAr ? 'اسأل المساعد' : 'Ask the assistant'}
           </span>
           <span className="text-[10px] bg-indigo-500/30 text-indigo-200 px-1.5 py-0.5 rounded-md font-mono hidden md:inline">
             AI

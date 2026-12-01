@@ -13,6 +13,14 @@ const cspReportOnly = [
   "object-src 'none'",
 ].join("; ");
 
+// Directives that do not depend on inline scripts are enforced now.
+const cspEnforced = [
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self' https://mail.google.com https://api.web3forms.com",
+].join("; ");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -33,6 +41,10 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          {
+            key: "Content-Security-Policy",
+            value: cspEnforced,
+          },
           {
             key: "Content-Security-Policy-Report-Only",
             value: cspReportOnly,

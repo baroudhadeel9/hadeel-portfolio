@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, Almarai, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -32,18 +32,22 @@ const jetbrainsMono = JetBrains_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadeelbaroud.dev';
 
+export const viewport: Viewport = {
+  themeColor: "#0a0f1e",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: "Eng. Hadeel Emad Baroud | Computer Systems Engineer & Full-Stack Developer",
-    template: "%s | Eng. Hadeel Baroud"
+    template: "%s | Eng. Hadeel Emad Baroud"
   },
-  description: "Official portfolio of Eng. Hadeel Baroud — Computer Systems Engineer from Al-Azhar University. Specializing in high-performance web systems (Next.js 16, React 19, Laravel 11) and AI integration.",
+  description: "Official portfolio of Eng. Hadeel Emad Baroud — Computer Systems Engineer from Al-Azhar University. Specializing in high-performance web systems (Next.js 16, React 19, Laravel 11) and AI integration.",
   keywords: [
     "Hadeel Baroud",
     "هديل بارود",
     "هديل عماد بارود",
-    "Eng. Hadeel Baroud",
+    "Eng. Hadeel Emad Baroud",
     "Computer Systems Engineer",
     "مهندسة أنظمة حاسوب",
     "Full-Stack Developer",
@@ -60,8 +64,11 @@ export const metadata: Metadata = {
   authors: [{ name: "Eng. Hadeel Emad Baroud", url: "https://github.com/baroudhadeel9" }],
   creator: "Eng. Hadeel Emad Baroud",
   icons: {
-    icon: "/1-logo-hb.png",
-    apple: "/1-logo-hb.png"
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/logo-hb.webp", type: "image/webp" }
+    ],
+    apple: "/logo-icon.png"
   },
   alternates: {
     canonical: "/",
@@ -73,17 +80,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "ar_AR",
-    alternateLocale: ["en_US"],
+    locale: "en_US",
+    alternateLocale: ["ar_AR"],
     url: siteUrl,
     siteName: "Eng. Hadeel Emad Baroud Portfolio",
     title: "Eng. Hadeel Emad Baroud | Computer Systems Engineer & Full-Stack Developer",
-    description: "Official portfolio of Eng. Hadeel Baroud — Computer Systems Engineer from Al-Azhar University. Specializing in high-performance web systems and AI integration.",
+    description: "Official portfolio of Eng. Hadeel Emad Baroud — Computer Systems Engineer from Al-Azhar University. Specializing in high-performance web systems and AI integration.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Eng. Hadeel Emad Baroud | Computer Systems Engineer & Full-Stack Developer",
-    description: "Official portfolio of Eng. Hadeel Baroud — Computer Systems Engineer from Al-Azhar University. Specializing in high-performance web systems and AI integration.",
+    description: "Official portfolio of Eng. Hadeel Emad Baroud — Computer Systems Engineer from Al-Azhar University. Specializing in high-performance web systems and AI integration.",
     creator: "@baroudhadeel9"
   },
   robots: {
@@ -105,7 +112,7 @@ const jsonLd = {
     {
       "@type": "Person",
       "@id": `${siteUrl}/#person`,
-      "name": "Hadeel Emad Baroud",
+      "name": "Eng. Hadeel Emad Baroud",
       "alternateName": "هديل عماد بارود",
       "jobTitle": "Computer Systems Engineer & Full-Stack Developer",
       "description": "Computer Systems Engineer from Al-Azhar University specializing in high-performance web applications, Next.js 16, React 19, Laravel 11, and AI agent integration.",
@@ -138,8 +145,8 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       "url": siteUrl,
-      "name": "Eng. Hadeel Baroud Portfolio",
-      "description": "Official portfolio of Eng. Hadeel Baroud",
+      "name": "Eng. Hadeel Emad Baroud Portfolio",
+      "description": "Official portfolio of Eng. Hadeel Emad Baroud",
       "inLanguage": ["ar", "en"],
       "publisher": {
         "@id": `${siteUrl}/#person`

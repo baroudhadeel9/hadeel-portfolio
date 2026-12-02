@@ -318,7 +318,7 @@ export const CoverRightPage: React.FC<{
       className="relative text-3xl sm:text-4xl leading-tight"
       style={{ color: INK, fontFamily: isAr ? undefined : 'Georgia, "Times New Roman", serif', fontWeight: 700 }}
     >
-      {isAr ? 'المهندسة هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
+      {isAr ? 'م. هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
     </h3>
     <div className="flex items-center gap-2 relative" aria-hidden="true">
       <span className="h-px w-12" style={{ backgroundColor: `${GOLD}99` }} />

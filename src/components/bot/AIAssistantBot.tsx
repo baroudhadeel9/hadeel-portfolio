@@ -38,6 +38,26 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messageIdCounter = useRef<number>(0);
+  const [overStats, setOverStats] = useState<boolean>(false);
+
+  // On small screens, tuck the floating button away while the hero stats strip is on screen
+  useEffect(() => {
+    const el = document.getElementById('hero-stats');
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    let visible = false;
+    const update = () => setOverStats(mq.matches && visible);
+    const io = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      update();
+    }, { rootMargin: '0px 0px -10% 0px' });
+    io.observe(el);
+    mq.addEventListener('change', update);
+    return () => {
+      io.disconnect();
+      mq.removeEventListener('change', update);
+    };
+  }, []);
 
   const initialBotGreeting: ChatMessage = {
     id: 'welcome',
@@ -130,7 +150,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
   return (
     <>
       {/* Floating Trigger Pill in Bottom Corner */}
-      <div className={`fixed bottom-5 sm:bottom-6 ${isAr ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} z-40`}>
+      <div className={`fixed bottom-5 sm:bottom-6 ${isAr ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} z-40 transition-opacity duration-200 ${overStats && !isOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <motion.button
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.95 }}

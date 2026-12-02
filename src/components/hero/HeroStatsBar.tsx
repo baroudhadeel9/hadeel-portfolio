@@ -75,7 +75,7 @@ interface HeroStatsBarProps {
 
 export const HeroStatsBar: React.FC<HeroStatsBarProps> = ({ stats, isAr }) => {
   return (
-    <div className="py-3 px-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs max-w-xl grid grid-cols-3 divide-x divide-slate-100 rtl:divide-x-reverse text-center">
+    <div id="hero-stats" className="py-3 px-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs max-w-xl grid grid-cols-3 divide-x divide-slate-100 rtl:divide-x-reverse text-center">
       {stats.slice(0, 3).map((st, idx: number) => {
         const localizedLabel =
           typeof st.label === 'object' ? (isAr ? st.label.ar : st.label.en) : st.label;

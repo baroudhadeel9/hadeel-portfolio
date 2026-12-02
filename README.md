@@ -242,7 +242,7 @@ npm run test
 
 ## 👩‍💻 Author & Engineering Profile
 
-**Eng. Hadeel Emad Ismail Baroud (م. هديل عماد إسماعيل بارود)**  
+**Eng. Hadeel Emad Baroud (م. هديل عماد بارود)**  
 *Computer Systems Engineer & Full-Stack Developer*  
 *Al-Azhar University, Gaza*
 

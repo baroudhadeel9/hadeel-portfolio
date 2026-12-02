@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Sparkles,
@@ -25,6 +25,20 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
   domain,
   dict,
 }) => {
+  const [expanded, setExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const taglineRef = useRef<HTMLParagraphElement>(null);
+  const taglineText = isAr ? proj.tagline.ar : proj.tagline.en;
+
+  useEffect(() => {
+    const el = taglineRef.current;
+    if (!el || expanded) return;
+    const check = () => setCanExpand(el.scrollHeight > el.clientHeight + 1);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [taglineText, expanded]);
+
   const [tilt, setTilt] = useState({ x: 0, y: 0, glowX: 50, glowY: 50, active: false });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -164,9 +178,22 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
               <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover/title:text-indigo-600 group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform shrink-0 mt-1 sm:mt-0" />
             </h3>
           </a>
-          <p className="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed font-ibm line-clamp-3 min-h-[4.25rem]">
-            {isAr ? proj.tagline.ar : proj.tagline.en}
+          <p
+            ref={taglineRef}
+            className={`text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed font-ibm ${expanded ? '' : 'line-clamp-3 min-h-[4.25rem]'}`}
+          >
+            {taglineText}
           </p>
+          {(canExpand || expanded) && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              className="mt-1 text-xs font-bold text-indigo-600 hover:text-indigo-700 underline-offset-2 hover:underline cursor-pointer font-ibm"
+            >
+              {expanded ? (isAr ? 'عرض أقل' : 'Show less') : (isAr ? 'اقرأ المزيد' : 'Read more')}
+            </button>
+          )}
         </div>
 
         {/* Key Architecture Features - Unified Flex layout */}

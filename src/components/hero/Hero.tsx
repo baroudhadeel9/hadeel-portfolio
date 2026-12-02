@@ -49,11 +49,9 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
     ? [nameWords.slice(0, half).join(' '), nameWords.slice(half).join(' ')]
     : nameWords;
 
-  // Arabic hero: first word above the portrait, last word below it (the name wraps the portrait)
-  const wrapAround = isAr && displayName.length === 2;
   const heroNameSize = nameWords.length > 2
     ? 'text-[clamp(2rem,9.6vw,3.2rem)] sm:text-[clamp(3rem,5.6vw,6rem)]'
-    : 'text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)]';
+    : 'text-[clamp(2.8rem,13vw,4rem)] sm:text-[clamp(3.5rem,8vw,5rem)] lg:text-[clamp(4rem,6.6vw,6.8rem)]';
 
   const marqueeContainerRef = useRef<HTMLDivElement>(null);
   const isMarqueeInView = useInView(marqueeContainerRef, { margin: '150px' });
@@ -83,75 +81,72 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
           </div>
         </motion.div>
 
-        {/* Name + portrait: the oversized name sits behind the cut-out portrait */}
-        <div className="relative mt-6 sm:mt-8 flex justify-center">
+        {/* Name + portrait: portrait sits off-center (end side); name and intro on the start side */}
+        <div className="relative mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8 lg:items-center">
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`absolute inset-x-0 top-0 z-0 text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none uppercase ${nameWords.length > 2 ? 'text-[clamp(2rem,9.6vw,3.2rem)] sm:text-[clamp(3rem,5.6vw,6rem)]' : 'text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)]'} flex flex-col sm:block sm:whitespace-nowrap`}
+            className={`relative z-[5] row-start-1 col-start-1 self-start lg:self-end text-start font-black font-tajawal tracking-tighter leading-[0.95] select-none uppercase ${heroNameSize} flex flex-col`}
             aria-label={dict.hero.name}
           >
-            {(wrapAround ? displayName.slice(0, 1) : displayName).map((word, i) => (
-              <span key={i} className="block whitespace-nowrap sm:inline sm:mx-[0.12em]">
+            {displayName.map((word, i) => (
+              <span key={i} className="block whitespace-nowrap">
                 {word}
               </span>
             ))}
           </motion.h1>
 
-          {wrapAround && (
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              aria-hidden="true"
-              className={`absolute inset-x-0 bottom-16 sm:bottom-28 z-[15] text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none ${heroNameSize}`}
-              style={{ textShadow: '0 4px 24px rgba(10,15,30,0.85)' }}
-            >
-              {displayName[1]}
-            </motion.div>
-          )}
-
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 mt-[6.2rem] sm:mt-[5rem] lg:mt-[6.5rem] w-[78%] max-w-[26rem] sm:max-w-[26rem] lg:max-w-[28rem]"
-            style={{
-              WebkitMaskImage: 'linear-gradient(to bottom, #000 78%, transparent 100%)',
-              maskImage: 'linear-gradient(to bottom, #000 78%, transparent 100%)'
-            }}
+            className="relative z-10 row-start-1 col-start-1 lg:col-start-2 lg:row-span-2 justify-self-end lg:justify-self-center mt-16 sm:mt-10 lg:mt-0 w-[64%] sm:w-[46%] lg:w-full max-w-[24rem] lg:max-w-[30rem]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/hadeel-cutout.svg"
-              alt="Eng. Hadeel Emad Baroud"
-              width={860}
-              height={1147}
-              fetchPriority="high"
-              className="w-full h-auto"
+            {/* Soft glow behind the portrait */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-[-12%] top-[8%] bottom-[10%] -z-10 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(closest-side, rgba(99,102,241,0.38), rgba(99,102,241,0) 75%)', filter: 'blur(24px)' }}
             />
-          </motion.div>
-
-          {/* Floating badge */}
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="absolute bottom-6 sm:bottom-10 z-20 cursor-pointer shadow-lg"
-          >
-            <div className="px-4 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-2 shadow-md font-ibm">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Next.js 16 • React 19 • Laravel 11</span>
+            <div
+              style={{
+                WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 92%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%)',
+                maskImage: 'linear-gradient(to bottom, #000 55%, transparent 92%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%)',
+                WebkitMaskComposite: 'source-in',
+                maskComposite: 'intersect',
+                filter: 'drop-shadow(0 0 36px rgba(99,102,241,0.25))'
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/hadeel-cutout.svg"
+                alt="Eng. Hadeel Emad Baroud"
+                width={860}
+                height={1147}
+                fetchPriority="high"
+                className="w-full h-auto"
+              />
             </div>
+            {/* Floating badge, below the faded area */}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              className="absolute -bottom-3 inset-x-0 flex justify-center z-20 cursor-pointer"
+            >
+              <div className="px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 text-[10px] sm:text-xs font-bold text-slate-800 flex items-center gap-2 shadow-md font-ibm whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>Next.js 16 • React 19 • Laravel 11</span>
+              </div>
+            </motion.div>
           </motion.div>
-        </div>
 
-        {/* Details below the portrait */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 -mt-2 sm:-mt-4 flex flex-col items-center text-center space-y-5"
-        >
+          {/* Intro, start side */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 row-start-2 col-start-1 mt-8 lg:mt-5 flex flex-col items-center lg:items-start text-center lg:text-start space-y-5"
+          >
           <p className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 leading-snug font-tajawal max-w-2xl">
             {dict.hero.subspecialty}
           </p>
@@ -163,7 +158,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
           <HeroStatsBar stats={profile.stats} isAr={isAr} />
 
             {/* CTA Buttons & Social Icons Row */}
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               {/* Primary Dark Pill Button */}
               <motion.a
                 whileHover={{ scale: 1.03, y: -2 }}
@@ -240,6 +235,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
 
             </div>
         </motion.div>
+        </div>
       </div>
 
       {/* Centered Kinetic Tech Marquee Ribbon at bottom of Hero */}

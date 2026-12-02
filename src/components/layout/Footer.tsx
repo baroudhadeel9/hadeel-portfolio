@@ -37,7 +37,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, dict, profile }) => {
             </div>
             <div>
               <div className="text-sm sm:text-base font-bold text-slate-900 font-tajawal">
-                {isAr ? 'المهندسة هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
+                {isAr ? 'م. هديل عماد بارود' : 'Eng. Hadeel Emad Baroud'}
               </div>
               <div className="text-xs text-slate-700 font-medium font-ibm">
                 {isAr ? 'هندسة حاسوب ونظم — جامعة الأزهر' : 'Computer Systems Engineering — Al-Azhar University'}

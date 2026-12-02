@@ -212,7 +212,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     >
       {/* Soft Ambient Radial Lights (Light & Airy) */}
       <div className="absolute top-1/4 -right-32 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
-      <div className="absolute bottom-1/4 -left-32 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none -z-0" />
+      <div className="absolute bottom-1/4 -left-32 w-80 h-80 bg-amber-700/10 rounded-full blur-3xl pointer-events-none -z-0" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         

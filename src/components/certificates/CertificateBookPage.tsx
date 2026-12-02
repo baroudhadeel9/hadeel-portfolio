@@ -265,12 +265,12 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
 
 const GOLD = '#d9b86a';
 const INK = '#f3efe4';
-const MUTED = '#a9b2d6';
+const MUTED = '#cdbd9c';
 
 export const CoverLeftPage: React.FC<{ isAr: boolean }> = ({ isAr }) => (
   <div
     className="h-full flex flex-col items-center justify-center p-6 relative overflow-hidden select-none"
-    style={{ background: 'linear-gradient(160deg,#141c42 0%,#0b1130 100%)' }}
+    style={{ background: 'linear-gradient(160deg,#34261a 0%,#1c130b 100%)' }}
   >
     <div className="absolute inset-3 rounded-xl pointer-events-none" style={{ border: `1px solid ${GOLD}55` }} />
     <div className="absolute inset-5 rounded-lg pointer-events-none" style={{ border: `1px solid ${GOLD}22` }} />
@@ -306,7 +306,7 @@ export const CoverRightPage: React.FC<{
 }> = ({ isAr, count, isInteractive = true, onOpen }) => (
   <div
     className="h-full flex flex-col items-center justify-center text-center gap-4 p-6 sm:p-8 relative overflow-hidden select-none"
-    style={{ background: 'linear-gradient(200deg,#141c42 0%,#0b1130 100%)' }}
+    style={{ background: 'linear-gradient(200deg,#34261a 0%,#1c130b 100%)' }}
   >
     <div className="absolute inset-3 rounded-xl pointer-events-none" style={{ border: `1px solid ${GOLD}55` }} />
     <div className="absolute inset-5 rounded-lg pointer-events-none" style={{ border: `1px solid ${GOLD}22` }} />

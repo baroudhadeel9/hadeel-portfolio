@@ -33,7 +33,7 @@ const jetbrainsMono = JetBrains_Mono({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadeelbaroud.dev';
 
 export const viewport: Viewport = {
-  themeColor: "#0a0f1e",
+  themeColor: "#f4ecdc",
 };
 
 export const metadata: Metadata = {

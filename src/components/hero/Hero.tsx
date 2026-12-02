@@ -107,15 +107,14 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             <div
               aria-hidden="true"
               className="absolute inset-x-[-12%] top-[8%] bottom-[10%] -z-10 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(closest-side, rgba(99,102,241,0.38), rgba(99,102,241,0) 75%)', filter: 'blur(24px)' }}
+              style={{ background: 'radial-gradient(closest-side, rgba(180,95,60,0.30), rgba(180,95,60,0) 75%)', filter: 'blur(24px)' }}
             />
             <div
               style={{
-                WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 92%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%)',
-                maskImage: 'linear-gradient(to bottom, #000 55%, transparent 92%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, #000 7%, #000 55%, transparent 92%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%)',
+                maskImage: 'linear-gradient(to bottom, transparent 0%, #000 7%, #000 55%, transparent 92%), linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%)',
                 WebkitMaskComposite: 'source-in',
-                maskComposite: 'intersect',
-                filter: 'drop-shadow(0 0 36px rgba(99,102,241,0.25))'
+                maskComposite: 'intersect'
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

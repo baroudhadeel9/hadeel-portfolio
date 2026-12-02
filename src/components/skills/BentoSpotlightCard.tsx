@@ -29,7 +29,7 @@ export const BentoSpotlightCard: React.FC<{
         <div
           className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-100 transition-opacity duration-300 z-0"
           style={{
-            background: `radial-gradient(420px circle at ${glow.x}% ${glow.y}%, rgba(99, 102, 241, 0.085), transparent 70%)`
+            background: `radial-gradient(420px circle at ${glow.x}% ${glow.y}%, rgba(180, 95, 60, 0.09), transparent 70%)`
           }}
         />
       )}

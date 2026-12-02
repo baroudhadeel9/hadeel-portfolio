@@ -82,12 +82,12 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
         </motion.div>
 
         {/* Name + portrait: portrait sits off-center (end side); name and intro on the start side */}
-        <div className="relative mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8 lg:items-center">
+        <div className="relative mt-6 sm:mt-8 lg:mt-10 grid grid-cols-[1fr_40%] gap-x-3 lg:gap-x-8 lg:grid-cols-2 lg:gap-x-8 lg:items-center">
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative z-[5] row-start-1 col-start-1 self-start lg:self-end text-start font-black font-tajawal tracking-tighter leading-[0.95] select-none uppercase ${heroNameSize} flex flex-col`}
+            className={`relative z-[5] row-start-1 col-start-1 col-span-2 lg:col-span-1 self-start lg:self-end text-start font-black font-tajawal tracking-tighter leading-[0.95] select-none uppercase ${heroNameSize} flex flex-col`}
             aria-label={dict.hero.name}
           >
             {displayName.map((word, i) => (
@@ -101,7 +101,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 row-start-1 col-start-1 lg:col-start-2 lg:row-span-2 justify-self-end lg:justify-self-center mt-16 sm:mt-10 lg:mt-0 w-[64%] sm:w-[46%] lg:w-full max-w-[24rem] lg:max-w-[30rem]"
+            className="relative z-10 row-start-2 row-span-2 col-start-2 lg:row-start-1 lg:col-start-2 lg:row-span-2 self-start justify-self-stretch lg:justify-self-center mt-3 lg:mt-0 w-full max-w-[24rem] lg:max-w-[30rem]"
           >
             {/* Soft glow behind the portrait */}
             <div
@@ -131,7 +131,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             {/* Floating badge, below the faded area */}
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="absolute -bottom-3 inset-x-0 flex justify-center z-20 cursor-pointer"
+              className="absolute -bottom-3 inset-x-0 hidden lg:flex justify-center z-20 cursor-pointer"
             >
               <div className="px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 text-[10px] sm:text-xs font-bold text-slate-800 flex items-center gap-2 shadow-md font-ibm whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -145,20 +145,20 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 row-start-2 col-start-1 mt-8 lg:mt-5 flex flex-col items-center lg:items-start text-center lg:text-start space-y-5"
+            className="contents lg:flex relative z-10 lg:row-start-2 lg:col-start-1 lg:mt-5 flex-col lg:items-start lg:text-start lg:space-y-5"
           >
-          <p className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 leading-snug font-tajawal max-w-2xl">
+          <p className="col-start-1 row-start-2 mt-3 lg:mt-0 text-start text-sm sm:text-lg lg:text-xl font-bold text-slate-800 leading-snug font-tajawal max-w-2xl">
             {dict.hero.subspecialty}
           </p>
 
-          <p className="text-slate-700 text-sm sm:text-base leading-relaxed max-w-xl font-ibm">
+          <p className="col-start-1 row-start-3 mt-2 lg:mt-0 text-start text-slate-700 text-[13px] sm:text-base leading-relaxed max-w-xl font-ibm">
             {dict.hero.description}
           </p>
 
-          <HeroStatsBar stats={profile.stats} isAr={isAr} />
+          <div className="col-span-2 row-start-4 mt-4 lg:mt-0 lg:col-span-1 w-full flex justify-center lg:justify-start"><HeroStatsBar stats={profile.stats} isAr={isAr} /></div>
 
             {/* CTA Buttons & Social Icons Row */}
-            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <div className="col-span-2 row-start-5 mt-4 lg:mt-0 pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               {/* Primary Dark Pill Button */}
               <motion.a
                 whileHover={{ scale: 1.03, y: -2 }}

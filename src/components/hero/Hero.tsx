@@ -49,6 +49,12 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
     ? [nameWords.slice(0, half).join(' '), nameWords.slice(half).join(' ')]
     : nameWords;
 
+  // Arabic hero: first word above the portrait, last word below it (the name wraps the portrait)
+  const wrapAround = isAr && displayName.length === 2;
+  const heroNameSize = nameWords.length > 2
+    ? 'text-[clamp(2rem,9.6vw,3.2rem)] sm:text-[clamp(3rem,5.6vw,6rem)]'
+    : 'text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)]';
+
   const marqueeContainerRef = useRef<HTMLDivElement>(null);
   const isMarqueeInView = useInView(marqueeContainerRef, { margin: '150px' });
 
@@ -86,12 +92,25 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             className={`absolute inset-x-0 top-0 z-0 text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none uppercase ${nameWords.length > 2 ? 'text-[clamp(2rem,9.6vw,3.2rem)] sm:text-[clamp(3rem,5.6vw,6rem)]' : 'text-[clamp(3.4rem,15.5vw,4.6rem)] sm:text-[clamp(4.5rem,10.5vw,9.5rem)]'} flex flex-col sm:block sm:whitespace-nowrap`}
             aria-label={dict.hero.name}
           >
-            {displayName.map((word, i) => (
+            {(wrapAround ? displayName.slice(0, 1) : displayName).map((word, i) => (
               <span key={i} className="block whitespace-nowrap sm:inline sm:mx-[0.12em]">
                 {word}
               </span>
             ))}
           </motion.h1>
+
+          {wrapAround && (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              aria-hidden="true"
+              className={`absolute inset-x-0 bottom-16 sm:bottom-28 z-[15] text-center font-black font-tajawal tracking-tighter leading-[0.9] select-none ${heroNameSize}`}
+              style={{ textShadow: '0 4px 24px rgba(10,15,30,0.85)' }}
+            >
+              {displayName[1]}
+            </motion.div>
+          )}
 
           <motion.div
             initial={{ opacity: 0, y: 30 }}

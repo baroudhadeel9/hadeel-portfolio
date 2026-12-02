@@ -1,4 +1,6 @@
 import { ImageResponse } from 'next/og';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 export const alt = 'Eng. Hadeel Emad Baroud — Computer Systems Engineer & Full-Stack Developer';
 export const size = {
@@ -8,6 +10,8 @@ export const size = {
 export const contentType = 'image/png';
 
 export default async function Image() {
+  const logo = await readFile(join(process.cwd(), 'public', 'og-logo.png'));
+  const logoSrc = `data:image/png;base64,${logo.toString('base64')}`;
   return new ImageResponse(
     (
       <div
@@ -18,12 +22,12 @@ export default async function Image() {
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
-          backgroundColor: '#090D16',
+          backgroundColor: '#F4ECDC',
           backgroundImage:
-            'radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.25) 0%, transparent 50%), radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.2) 0%, transparent 45%)',
+            'radial-gradient(circle at 85% 15%, rgba(180, 95, 60, 0.20) 0%, transparent 50%), radial-gradient(circle at 15% 85%, rgba(217, 159, 128, 0.25) 0%, transparent 45%)',
           padding: '70px 80px',
           fontFamily: 'sans-serif',
-          color: '#ffffff',
+          color: '#241C13',
         }}
       >
         {/* Top Header Badge */}
@@ -34,23 +38,7 @@ export default async function Image() {
             gap: '12px',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '48px',
-              height: '48px',
-              borderRadius: '14px',
-              backgroundColor: '#1E293B',
-              border: '1px solid #334155',
-              color: '#818CF8',
-              fontSize: '22px',
-              fontWeight: 800,
-            }}
-          >
-            HB
-          </div>
+          <img src={logoSrc} width={56} height={56} alt="" style={{ borderRadius: '14px' }} />
           <div
             style={{
               display: 'flex',
@@ -58,11 +46,11 @@ export default async function Image() {
               gap: '8px',
               padding: '8px 18px',
               borderRadius: '9999px',
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.15)',
+              backgroundColor: 'rgba(255, 252, 244, 0.8)',
+              border: '1px solid #E0D3B8',
               fontSize: '14px',
               fontWeight: 600,
-              color: '#CBD5E1',
+              color: '#574B3A',
             }}
           >
             <span>Computer Systems Engineering · Al-Azhar University</span>
@@ -77,7 +65,7 @@ export default async function Image() {
               fontWeight: 900,
               letterSpacing: '-0.03em',
               lineHeight: 1.15,
-              background: 'linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%)',
+              background: 'linear-gradient(180deg, #241C13 0%, #4A3524 100%)',
               backgroundClip: 'text',
               color: 'transparent',
             }}
@@ -88,7 +76,7 @@ export default async function Image() {
             style={{
               fontSize: '26px',
               fontWeight: 700,
-              color: '#818CF8',
+              color: '#B45F3C',
               letterSpacing: '0.01em',
             }}
           >
@@ -98,7 +86,7 @@ export default async function Image() {
             style={{
               fontSize: '20px',
               fontWeight: 500,
-              color: '#94A3B8',
+              color: '#6F614D',
               maxWidth: '850px',
               lineHeight: 1.4,
             }}
@@ -122,11 +110,11 @@ export default async function Image() {
                 style={{
                   padding: '6px 14px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(30, 41, 59, 0.8)',
-                  border: '1px solid #334155',
+                  backgroundColor: 'rgba(255, 252, 244, 0.8)',
+                  border: '1px solid #E0D3B8',
                   fontSize: '13px',
                   fontWeight: 600,
-                  color: '#CBD5E1',
+                  color: '#574B3A',
                 }}
               >
                 {tech}

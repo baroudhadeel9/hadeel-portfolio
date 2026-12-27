@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { Menu, X, Globe } from 'lucide-react';
+import { BrandMonogram } from '@/components/common/BrandMonogram';
 import { Dictionary } from '@/lib/schemas';
 import { useScrollSpy } from '@/hooks/useScrollSpy';
 
@@ -38,67 +39,72 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
     setMobileMenuOpen(false);
     const element = document.getElementById(id);
     if (element) {
-      const headerOffset = 75;
+      const headerOffset = 80;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
       window.scrollTo({
         top: offsetPosition,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
-      // Update hash without jumping
       window.history.pushState(null, '', `#${id}`);
     }
   };
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 w-full transition-all duration-200">
-      {/* WCAG Skip-to-content link for keyboard users */}
+      {/* WCAG 2.2 Skip-to-content link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-indigo-600 focus:text-white focus:text-xs sm:focus:text-sm focus:font-bold focus:rounded-xl focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-white font-sans"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:bg-accent focus:text-white focus:text-xs sm:focus:text-sm focus:font-bold focus:rounded-xl focus:shadow-xl font-sans"
       >
         {isAr ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
 
-      {/* Scroll Progress Bar at very top */}
-      <div 
-        className="h-[2.5px] bg-indigo-600 shadow-[0_0_8px_rgba(79,70,229,0.4)] transition-all duration-150 origin-left"
-        style={{ width: `${scrollProgress}%` }}
-      />
-
-      {/* Full-width sticky bar with clean light blur */}
-      <nav
-        className={`w-full transition-all duration-200 border-b border-slate-200/80 ${scrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-xs py-3'
-            : 'bg-white/85 backdrop-blur-md py-3.5 sm:py-4'
+      {/* Directional RTL/LTR Scroll Progress Hairline in Plum */}
+      <div className="h-[2.5px] w-full bg-transparent overflow-hidden">
+        <div
+          className={`h-full w-full bg-accent transition-transform duration-150 ${
+            isAr ? 'origin-right' : 'origin-left'
           }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+          style={{ transform: `scaleX(${Math.min(1, Math.max(0, scrollProgress / 100))})` }}
+        />
+      </div>
 
-          {/* Brand: Orbital hb. Logo + Name */}
-          <a 
-            href="#about" 
+      {/* Warm Cream Editorial Sticky Navbar */}
+      <nav
+        aria-label={isAr ? 'القائمة الرئيسية' : 'Primary Navigation'}
+        className={`w-full transition-all duration-200 border-b ${
+          scrolled
+            ? 'bg-canvas/95 backdrop-blur-md border-border-hairline shadow-[var(--shadow-card)] py-2.5'
+            : 'bg-canvas/90 backdrop-blur-md border-border-hairline py-3 sm:py-3.5'
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          {/* Bespoke Orbital HB Brand Lockup */}
+          <a
+            href="#about"
             onClick={(e) => handleNavClick(e, 'about')}
-            className="flex items-center gap-2.5 group cursor-pointer"
+            className="flex items-center gap-2.5 group cursor-pointer min-h-[44px]"
             aria-label={isAr ? 'الصفحة الرئيسية - هديل بارود' : 'Home - Hadeel Baroud'}
           >
-            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 shadow-xs shrink-0 p-0.5 transition-transform duration-200 group-hover:scale-105">
-              <Image
-                src="/logo-icon.png"
-                alt="Eng. Hadeel Baroud"
-                fill
-                sizes="36px"
-                className="object-contain"
-              />
+            <BrandMonogram
+              variant="light"
+              priority
+              className="w-11 h-10 shrink-0 transition-transform duration-200 group-hover:scale-105"
+            />
+            <div className="flex flex-col">
+              <span className="text-sm sm:text-base font-bold text-ink group-hover:text-accent transition-colors duration-200 font-sans leading-tight">
+                {isAr ? 'هديل بارود' : 'Hadeel Baroud'}
+              </span>
+              <span className="text-[11px] text-ink-muted leading-none mt-0.5 font-sans">
+                {isAr ? 'Hadeel Baroud' : 'هديل بارود'}
+              </span>
             </div>
-            <span className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors duration-200 font-sans">
-              {isAr ? 'هديل بارود' : 'Hadeel Baroud'}
-            </span>
           </a>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-6 lg:gap-8 font-sans">
+          {/* Clean Editorial Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-5 lg:gap-7 font-sans">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -106,68 +112,90 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.id)}
-                  className={`relative py-1 text-xs sm:text-sm transition-all duration-200 cursor-pointer ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative py-2 text-xs lg:text-sm transition-colors duration-200 cursor-pointer ${
                     isActive
-                      ? 'text-slate-950 font-bold'
-                      : 'text-slate-500 hover:text-slate-900 font-medium'
+                      ? 'text-ink font-semibold'
+                      : 'text-ink-muted hover:text-ink font-medium'
                   }`}
                 >
                   <span>{link.label}</span>
                   {isActive && (
-                    <span className="absolute -bottom-1.5 inset-x-0 h-[2px] bg-slate-950 rounded-full transition-all" />
+                    <motion.span
+                      layoutId="navbar-active-underline"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute -bottom-0.5 inset-x-0 h-[2px] bg-accent rounded-full"
+                    />
                   )}
                 </a>
               );
             })}
           </div>
 
-          {/* Actions: Language Switcher Button + Desktop Contact CTA */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Desktop Actions: Language Switch + Signature Botanical Lime CTA */}
+          <div className="hidden md:flex items-center gap-2.5">
             <button
+              type="button"
               onClick={onToggleLang}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-all duration-200 cursor-pointer flex items-center gap-1.5 shadow-2xs font-sans"
+              className="min-h-[42px] px-3.5 py-1.5 rounded-xl text-xs font-semibold text-ink-secondary bg-surface hover:bg-surface-subtle border border-border-hairline transition-colors duration-200 cursor-pointer flex items-center gap-1.5 font-sans"
               title={isAr ? 'Switch to English' : 'التحويل إلى العربية'}
               aria-label={isAr ? 'Switch to English' : 'التحويل إلى العربية'}
             >
-              <Globe className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
+              <Globe className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
               <span>{dict.nav.langSwitch}</span>
             </button>
 
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, 'contact')}
-              className="px-4 py-1.5 rounded-full text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition-all duration-200 shadow-2xs hover:shadow-xs flex items-center gap-1.5 cursor-pointer font-tajawal active:scale-95"
+              className="min-h-[42px] px-5 py-2 rounded-xl text-xs lg:text-sm font-bold text-ink bg-lime hover:bg-lime-hover transition-colors duration-200 shadow-2xs flex items-center gap-1.5 cursor-pointer font-sans active:scale-95"
             >
-              <span>{dict.nav.contact}</span>
+              <span>{isAr ? 'لنتحدث' : "Let's talk"}</span>
             </a>
           </div>
 
-          {/* Mobile Hamburger Button */}
+          {/* Mobile Action Bar (Minimum 44x44px touch targets) */}
           <div className="flex md:hidden items-center gap-2">
             <button
+              type="button"
               onClick={onToggleLang}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold"
+              className="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-surface hover:bg-surface-subtle border border-border-hairline text-ink text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer font-sans"
               aria-label={isAr ? 'Switch to English' : 'التحويل إلى العربية'}
             >
               {isAr ? 'EN' : 'عربي'}
             </button>
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 hover:text-slate-950 transition-colors duration-200"
-              aria-label={mobileMenuOpen ? (isAr ? 'إغلاق القائمة' : 'Close navigation menu') : (isAr ? 'فتح القائمة' : 'Open navigation menu')}
+              className="min-h-[44px] min-w-[44px] rounded-xl bg-surface hover:bg-surface-subtle border border-border-hairline text-ink flex items-center justify-center transition-colors duration-200 cursor-pointer"
+              aria-label={
+                mobileMenuOpen
+                  ? isAr
+                    ? 'إغلاق القائمة'
+                    : 'Close navigation menu'
+                  : isAr
+                    ? 'فتح القائمة'
+                    : 'Open navigation menu'
+              }
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-slate-900" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5 text-ink" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5 text-ink" aria-hidden="true" />
+              )}
             </button>
           </div>
-
         </div>
       </nav>
 
-      {/* Mobile Drawer (Mobile-First) */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div id="mobile-nav-menu" className="md:hidden border-b border-slate-200 bg-white/98 backdrop-blur-xl px-5 py-4 space-y-2 shadow-xl animate-in fade-in duration-200 font-sans">
+        <div
+          id="mobile-nav-menu"
+          className="md:hidden border-b border-border-hairline bg-canvas/98 backdrop-blur-xl px-4 py-4 space-y-1.5 shadow-xl drawer-slide-down font-sans"
+        >
           <div className="space-y-1">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
@@ -176,25 +204,28 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.id)}
-                  className={`block py-2.5 px-3 rounded-lg text-sm transition-colors duration-200 cursor-pointer ${
+                  className={`min-h-[44px] flex items-center justify-between px-3.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer ${
                     isActive
-                      ? 'text-slate-950 bg-slate-100 font-bold'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'
+                      ? 'text-ink bg-surface font-bold border border-border-hairline'
+                      : 'text-ink-secondary hover:text-ink hover:bg-surface-subtle/60'
                   }`}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  {isActive && (
+                    <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+                  )}
                 </a>
               );
             })}
           </div>
 
-          <div className="pt-2 border-t border-slate-100">
+          <div className="pt-2.5 border-t border-border-hairline">
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, 'contact')}
-              className="block text-center py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-all duration-200 cursor-pointer"
+              className="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-bold text-ink bg-lime hover:bg-lime-hover shadow-xs transition-colors duration-200 cursor-pointer"
             >
-              {dict.nav.hireMe}
+              <span>{isAr ? 'لنتحدث — ' + dict.nav.hireMe : "Let's talk — " + dict.nav.hireMe}</span>
             </a>
           </div>
         </div>

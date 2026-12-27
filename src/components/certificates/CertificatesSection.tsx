@@ -5,12 +5,13 @@ import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen,
-  Award,
+  Book,
   Grid,
   BookMarked,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from 'lucide-react';
+import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import { CertificateItem, Dictionary } from '@/lib/schemas';
 import { ClosedBookCover } from './ClosedBookCover';
 import { DocPage, DetailsPage } from './CertificateBookPage';
@@ -30,7 +31,7 @@ interface CertificatesSectionProps {
 export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
   lang,
   dict,
-  certificates
+  certificates,
 }) => {
   const isAr = lang === 'ar';
 
@@ -48,55 +49,85 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
     setIsBookOpen(true);
   };
 
+  const stripParensCount = (label: string) => label.replace(/\s*\(\d+\)\s*$/, '').trim();
+
   const filterTabs = [
-    { key: 'all', label: dict.certificates.filterAll },
-    { key: 'ai', label: dict.certificates.filterAI },
-    { key: 'architecture', label: dict.certificates.filterArchitecture },
-    { key: 'foundations', label: dict.certificates.filterFoundations },
-    { key: 'web', label: dict.certificates.filterWeb },
-    { key: 'javascript', label: dict.certificates.filterJS },
-    { key: 'python', label: dict.certificates.filterPython },
+    { key: 'all', label: stripParensCount(dict.certificates.filterAll), count: certificates.length },
+    {
+      key: 'ai',
+      label: stripParensCount(dict.certificates.filterAI),
+      count: certificates.filter((c) => c.category === 'ai').length,
+    },
+    {
+      key: 'architecture',
+      label: stripParensCount(dict.certificates.filterArchitecture),
+      count: certificates.filter((c) => c.category === 'architecture').length,
+    },
+    {
+      key: 'foundations',
+      label: stripParensCount(dict.certificates.filterFoundations),
+      count: certificates.filter((c) => c.category === 'foundations').length,
+    },
+    {
+      key: 'web',
+      label: stripParensCount(dict.certificates.filterWeb),
+      count: certificates.filter((c) => c.category === 'web').length,
+    },
+    {
+      key: 'javascript',
+      label: stripParensCount(dict.certificates.filterJS),
+      count: certificates.filter((c) => c.category === 'javascript').length,
+    },
+    {
+      key: 'python',
+      label: stripParensCount(dict.certificates.filterPython),
+      count: certificates.filter((c) => c.category === 'python').length,
+    },
   ];
 
-  const filteredCerts = activeCategory === 'all'
-    ? certificates
-    : certificates.filter(c => c.category === activeCategory);
+  const filteredCerts =
+    activeCategory === 'all'
+      ? certificates
+      : certificates.filter((c) => c.category === activeCategory);
 
   const firstCert = certificates[0];
   const totalPages = certificates.length;
   const currentCert = certificates[currentPageIndex] ?? firstCert;
   const targetCert = certificates[targetPageIndex] ?? firstCert;
 
-  // Trigger page flip with snappy 600ms duration
-  const triggerFlip = React.useCallback((direction: 'next' | 'prev', targetIndexOverride?: number) => {
-    if (isFlipping || totalPages === 0) return;
+  const triggerFlip = React.useCallback(
+    (direction: 'next' | 'prev', targetIndexOverride?: number) => {
+      if (isFlipping || totalPages === 0) return;
 
-    let nextIdx: number;
-    if (typeof targetIndexOverride === 'number') {
-      nextIdx = targetIndexOverride;
-    } else {
-      nextIdx = direction === 'next'
-        ? (currentPageIndex + 1) % totalPages
-        : (currentPageIndex - 1 + totalPages) % totalPages;
-    }
+      let nextIdx: number;
+      if (typeof targetIndexOverride === 'number') {
+        nextIdx = targetIndexOverride;
+      } else {
+        nextIdx =
+          direction === 'next'
+            ? (currentPageIndex + 1) % totalPages
+            : (currentPageIndex - 1 + totalPages) % totalPages;
+      }
 
-    if (nextIdx === currentPageIndex) return;
+      if (nextIdx === currentPageIndex) return;
 
-    setSlideDirection(direction === 'next' ? 1 : -1);
-    setTargetPageIndex(nextIdx);
-    setFlipType(direction);
-    setIsFlipping(true);
+      setSlideDirection(direction === 'next' ? 1 : -1);
+      setTargetPageIndex(nextIdx);
+      setFlipType(direction);
+      setIsFlipping(true);
 
-    setTimeout(() => {
-      setCurrentPageIndex(nextIdx);
-      setIsFlipping(false);
-      setFlipType(null);
-    }, 600);
-  }, [isFlipping, currentPageIndex, totalPages]);
+      setTimeout(() => {
+        setCurrentPageIndex(nextIdx);
+        setIsFlipping(false);
+        setFlipType(null);
+      }, 600);
+    },
+    [isFlipping, currentPageIndex, totalPages]
+  );
 
-  // Keyboard navigation on laptop / desktop
+  // Keyboard arrow navigation when book view is open and zoom modal is closed
   useEffect(() => {
-    if (!isBookOpen || viewMode !== 'book') return;
+    if (!isBookOpen || viewMode !== 'book' || modalCert) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === 'ArrowRight') {
@@ -107,7 +138,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isBookOpen, viewMode, isAr, triggerFlip]);
+  }, [isBookOpen, viewMode, modalCert, isAr, triggerFlip]);
 
   if (!firstCert || !currentCert || !targetCert || totalPages === 0) {
     return null;
@@ -116,367 +147,451 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
   return (
     <section
       id="certificates"
-      className="py-24 sm:py-32 relative overflow-hidden bg-[#f8fafc] text-[#0f172a] scroll-mt-24"
+      className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-70px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-12 space-y-3"
-        >
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold font-ibm shadow-2xs">
-            <Award className="w-3.5 h-3.5 text-indigo-600" />
-            <span>{dict.certificates.badge}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-tajawal">
-            {dict.certificates.title}
-          </h2>
-          <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-ibm">
-            {dict.certificates.subtitle}
-          </p>
-
-          {/* View Mode Toggle */}
-          <div className="pt-2 flex items-center justify-center gap-2 font-tajawal">
-            <button
-              type="button"
-              onClick={() => setViewMode('book')}
-              aria-pressed={viewMode === 'book'}
-              className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === 'book'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+        {/* Editorial Chapter 02 Header with View Mode Toggle */}
+        <EditorialSectionHeader
+          index="02"
+          eyebrow={dict.certificates.badge}
+          titleLead={isAr ? 'الشهادات' : 'Verified'}
+          titleAccent={isAr ? 'والاعتمادات الرسمية.' : 'credentials.'}
+          subtitle={dict.certificates.subtitle}
+          actionSlot={
+            <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-surface border border-border-hairline shadow-2xs font-sans">
+              <button
+                type="button"
+                onClick={() => setViewMode('book')}
+                aria-pressed={viewMode === 'book'}
+                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'book'
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
                 }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{dict.certificates.interactiveBook}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              aria-pressed={viewMode === 'grid'}
-              className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${viewMode === 'grid'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+              >
+                <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{dict.certificates.interactiveBook}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-accent text-white shadow-xs'
+                    : 'text-ink-secondary hover:bg-surface-subtle'
                 }`}
-            >
-              <Grid className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{dict.certificates.gridView}</span>
-            </button>
-          </div>
-        </motion.div>
+              >
+                <Grid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{dict.certificates.gridView}</span>
+              </button>
+            </div>
+          }
+        />
 
         {certificates.length === 0 ? (
-          <div className="text-center py-12 p-8 rounded-2xl border border-slate-200 bg-white text-slate-600 text-sm font-ibm max-w-md mx-auto shadow-2xs">
+          <div className="text-center py-12 p-8 rounded-2xl border border-border-hairline bg-surface text-ink-muted text-sm font-sans max-w-md mx-auto shadow-2xs">
             {dict.certificates.empty}
           </div>
         ) : (
           <>
-            {/* VIEW 1: INTERACTIVE OPEN / CLOSE BOOK */}
+            {/* VIEW 1: INTERACTIVE BOOK */}
             {viewMode === 'book' && (
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.65, delay: 0.1 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.55 }}
                 className="max-w-4xl mx-auto"
               >
-            {/* Book State Controls Bar */}
-            <div className="mb-4 flex items-center justify-between text-xs px-2 font-ibm">
-              <span className="text-slate-600 font-medium flex items-center gap-2">
-                <span>{isBookOpen ? '📖' : '📕'}</span>
-                <span>
-                  {isBookOpen
-                    ? dict.certificates.bookOpenTitle
-                    : dict.certificates.bookClosedTitle}
-                </span>
-                <span className="hidden sm:inline-block text-[11px] text-slate-400 font-mono">
-                  ({currentPageIndex + 1} / {totalPages})
-                </span>
-              </span>
+                {/* Book Controls Bar (Vector icons replacing emojis) */}
+                <div className="mb-4 flex items-center justify-between text-xs px-1 sm:px-2 font-sans">
+                  <span className="text-ink-secondary font-medium flex items-center gap-2">
+                    {isBookOpen ? (
+                      <BookOpen className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Book className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
+                    )}
+                    <span>
+                      {isBookOpen
+                        ? dict.certificates.bookOpenTitle
+                        : dict.certificates.bookClosedTitle}
+                    </span>
+                    <span className="hidden sm:inline-block text-xs text-ink-muted font-mono">
+                      ({currentPageIndex + 1} / {totalPages})
+                    </span>
+                  </span>
 
-              <button
-                type="button"
-                onClick={() => { if (!isBookOpen) handleOpenBook(); else setIsBookOpen(false); }}
-                className="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer font-tajawal"
-              >
-                {isBookOpen ? (
-                  <>
-                    <BookMarked className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>{dict.certificates.closeBook}</span>
-                  </>
-                ) : (
-                  <>
-                    <BookOpen className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>{dict.certificates.openBook}</span>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isBookOpen) handleOpenBook();
+                      else setIsBookOpen(false);
+                    }}
+                    className="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-ink bg-surface hover:bg-surface-subtle border border-border-hairline transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer font-sans"
+                  >
+                    {isBookOpen ? (
+                      <>
+                        <BookMarked className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                        <span>{dict.certificates.closeBook}</span>
+                      </>
+                    ) : (
+                      <>
+                        <BookOpen className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                        <span>{dict.certificates.openBook}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Closed Book Cover */}
+                {!isBookOpen && (
+                  <ClosedBookCover
+                    isAr={isAr}
+                    certificatesCount={certificates.length}
+                    onOpenBook={handleOpenBook}
+                  />
                 )}
-              </button>
-            </div>
 
-            {/* Closed Book View */}
-            {!isBookOpen && (
-              <ClosedBookCover
+                {/* Open Book Spread */}
+                {isBookOpen && (
+                  <div className="transition-all duration-500">
+                    <div className="relative rounded-3xl p-2 sm:p-4 bg-accent border border-accent-hover book-depth-edge">
+                      {/* Minimalist Botanical Lime Spine Seam Indicator */}
+                      <div
+                        className="hidden md:block absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-lime rounded-b-full z-40 pointer-events-none"
+                        aria-hidden="true"
+                      />
+
+                      {/* Desktop Prev / Next Navigation Arrows (44px+ hit targets) */}
+                      <div className="hidden lg:flex items-center justify-between absolute -inset-x-5 top-1/2 -translate-y-1/2 pointer-events-none z-30">
+                        <button
+                          type="button"
+                          disabled={isFlipping}
+                          onClick={() => triggerFlip(isAr ? 'next' : 'prev')}
+                          className="pointer-events-auto w-11 h-11 rounded-full bg-surface text-ink hover:text-accent shadow-lg border border-border-hairline hover:scale-105 active:scale-95 transition-all disabled:opacity-40 cursor-pointer flex items-center justify-center"
+                          title={isAr ? dict.certificates.nextPage : dict.certificates.prevPage}
+                          aria-label={isAr ? dict.certificates.nextPage : dict.certificates.prevPage}
+                        >
+                          <ChevronRight
+                            className={`w-5 h-5 ${isAr ? '' : 'rotate-180'}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isFlipping}
+                          onClick={() => triggerFlip(isAr ? 'prev' : 'next')}
+                          className="pointer-events-auto w-11 h-11 rounded-full bg-surface text-ink hover:text-accent shadow-lg border border-border-hairline hover:scale-105 active:scale-95 transition-all disabled:opacity-40 cursor-pointer flex items-center justify-center"
+                          title={isAr ? dict.certificates.prevPage : dict.certificates.nextPage}
+                          aria-label={isAr ? dict.certificates.prevPage : dict.certificates.nextPage}
+                        >
+                          <ChevronLeft
+                            className={`w-5 h-5 ${isAr ? '' : 'rotate-180'}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+
+                      {/* Desktop 2-Page Spread */}
+                      <div className="hidden md:block">
+                        <div className="book-stage relative rounded-2xl overflow-visible min-h-[510px] shadow-sm">
+                          <div className="grid grid-cols-2 rounded-2xl overflow-hidden bg-surface border border-border-hairline min-h-[510px]">
+                            <div className="relative h-full border-e border-border-hairline">
+                              {isAr ? (
+                                <DetailsPage
+                                  cert={isFlipping && flipType === 'next' ? targetCert : currentCert}
+                                  pageNum={
+                                    isFlipping && flipType === 'next'
+                                      ? targetPageIndex
+                                      : currentPageIndex
+                                  }
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  dict={dict}
+                                  isInteractive={!isFlipping}
+                                  isFlipping={isFlipping}
+                                  onFlipPrev={() => triggerFlip('prev')}
+                                  onFlipNext={() => triggerFlip('next')}
+                                />
+                              ) : (
+                                <DocPage
+                                  cert={isFlipping && flipType === 'prev' ? targetCert : currentCert}
+                                  pageNum={
+                                    isFlipping && flipType === 'prev'
+                                      ? targetPageIndex
+                                      : currentPageIndex
+                                  }
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  isInteractive={!isFlipping}
+                                  onInspect={(c) => setModalCert(c)}
+                                />
+                              )}
+                            </div>
+
+                            <div className="relative h-full">
+                              {isAr ? (
+                                <DocPage
+                                  cert={isFlipping && flipType === 'prev' ? targetCert : currentCert}
+                                  pageNum={
+                                    isFlipping && flipType === 'prev'
+                                      ? targetPageIndex
+                                      : currentPageIndex
+                                  }
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  isInteractive={!isFlipping}
+                                  onInspect={(c) => setModalCert(c)}
+                                />
+                              ) : (
+                                <DetailsPage
+                                  cert={isFlipping && flipType === 'next' ? targetCert : currentCert}
+                                  pageNum={
+                                    isFlipping && flipType === 'next'
+                                      ? targetPageIndex
+                                      : currentPageIndex
+                                  }
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  dict={dict}
+                                  isInteractive={!isFlipping}
+                                  isFlipping={isFlipping}
+                                  onFlipPrev={() => triggerFlip('prev')}
+                                  onFlipNext={() => triggerFlip('next')}
+                                />
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Center Spine */}
+                          <div
+                            className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-black/5 via-black/15 to-black/5 pointer-events-none z-20"
+                            aria-hidden="true"
+                          >
+                            <div className="w-px h-full mx-auto bg-black/15" />
+                          </div>
+
+                          {/* 180-deg Folding Leaf Animations */}
+                          {isFlipping && isAr && flipType === 'next' && (
+                            <div
+                              className="leaf-fold-l-to-r absolute top-0 left-0 w-1/2 h-full z-30 pointer-events-none rounded-l-2xl overflow-hidden"
+                              style={{ transformOrigin: 'right center' }}
+                            >
+                              <div className="leaf-face-front rounded-l-2xl overflow-hidden bg-surface shadow-md border-s border-border-hairline">
+                                <DetailsPage
+                                  cert={currentCert}
+                                  pageNum={currentPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  dict={dict}
+                                  isInteractive={false}
+                                  onFlipPrev={() => { }}
+                                  onFlipNext={() => { }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/5 to-black/15" />
+                              </div>
+                              <div className="leaf-face-back rounded-r-2xl overflow-hidden bg-surface shadow-md border-e border-border-hairline">
+                                <DocPage
+                                  cert={targetCert}
+                                  pageNum={targetPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  isInteractive={false}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/5 to-black/15" />
+                              </div>
+                            </div>
+                          )}
+
+                          {isFlipping && isAr && flipType === 'prev' && (
+                            <div
+                              className="leaf-fold-r-to-l absolute top-0 left-1/2 w-1/2 h-full z-30 pointer-events-none rounded-r-2xl overflow-hidden"
+                              style={{ transformOrigin: 'left center' }}
+                            >
+                              <div className="leaf-face-front rounded-r-2xl overflow-hidden bg-surface shadow-md border-e border-border-hairline">
+                                <DocPage
+                                  cert={currentCert}
+                                  pageNum={currentPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  isInteractive={false}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/5 to-black/15" />
+                              </div>
+                              <div className="leaf-face-back rounded-l-2xl overflow-hidden bg-surface shadow-md border-s border-border-hairline">
+                                <DetailsPage
+                                  cert={targetCert}
+                                  pageNum={targetPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  dict={dict}
+                                  isInteractive={false}
+                                  onFlipPrev={() => { }}
+                                  onFlipNext={() => { }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/5 to-black/15" />
+                              </div>
+                            </div>
+                          )}
+
+                          {isFlipping && !isAr && flipType === 'next' && (
+                            <div
+                              className="leaf-fold-r-to-l absolute top-0 left-1/2 w-1/2 h-full z-30 pointer-events-none rounded-r-2xl overflow-hidden"
+                              style={{ transformOrigin: 'left center' }}
+                            >
+                              <div className="leaf-face-front rounded-r-2xl overflow-hidden bg-surface shadow-md border-e border-border-hairline">
+                                <DetailsPage
+                                  cert={currentCert}
+                                  pageNum={currentPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  dict={dict}
+                                  isInteractive={false}
+                                  onFlipPrev={() => { }}
+                                  onFlipNext={() => { }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/5 to-black/15" />
+                              </div>
+                              <div className="leaf-face-back rounded-l-2xl overflow-hidden bg-surface shadow-md border-s border-border-hairline">
+                                <DocPage
+                                  cert={targetCert}
+                                  pageNum={targetPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  isInteractive={false}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/5 to-black/15" />
+                              </div>
+                            </div>
+                          )}
+
+                          {isFlipping && !isAr && flipType === 'prev' && (
+                            <div
+                              className="leaf-fold-l-to-r absolute top-0 left-0 w-1/2 h-full z-30 pointer-events-none rounded-l-2xl overflow-hidden"
+                              style={{ transformOrigin: 'right center' }}
+                            >
+                              <div className="leaf-face-front rounded-l-2xl overflow-hidden bg-surface shadow-md border-s border-border-hairline">
+                                <DocPage
+                                  cert={currentCert}
+                                  pageNum={currentPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  isInteractive={false}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/5 to-black/15" />
+                              </div>
+                              <div className="leaf-face-back rounded-r-2xl overflow-hidden bg-surface shadow-md border-e border-border-hairline">
+                                <DetailsPage
+                                  cert={targetCert}
+                                  pageNum={targetPageIndex}
+                                  totalPages={totalPages}
+                                  isAr={isAr}
+                                  dict={dict}
+                                  isInteractive={false}
+                                  onFlipPrev={() => { }}
+                                  onFlipNext={() => { }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/5 to-black/15" />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Mobile View: Reduced nested padding so 375px phones keep full width */}
+                      <div className="block md:hidden">
+                        <AnimatePresence mode="wait" custom={slideDirection}>
+                          <motion.div
+                            key={currentPageIndex}
+                            custom={slideDirection}
+                            variants={{
+                              enter: (direction: number) => ({
+                                x: direction > 0 ? (isAr ? -36 : 36) : isAr ? 36 : -36,
+                                opacity: 0,
+                                scale: 0.98,
+                              }),
+                              center: {
+                                x: 0,
+                                opacity: 1,
+                                scale: 1,
+                                transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
+                              },
+                              exit: (direction: number) => ({
+                                x: direction > 0 ? (isAr ? 36 : -36) : isAr ? -36 : 36,
+                                opacity: 0,
+                                scale: 0.98,
+                                transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] },
+                              }),
+                            }}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            className="space-y-3 rounded-2xl bg-surface p-2 sm:p-4 border border-border-hairline shadow-sm"
+                          >
+                            <DocPage
+                              cert={currentCert}
+                              pageNum={currentPageIndex}
+                              totalPages={totalPages}
+                              isAr={isAr}
+                              isInteractive={true}
+                              onInspect={(c) => setModalCert(c)}
+                            />
+                            <div className="border-t border-border-hairline pt-2">
+                              <DetailsPage
+                                cert={currentCert}
+                                pageNum={currentPageIndex}
+                                totalPages={totalPages}
+                                isAr={isAr}
+                                dict={dict}
+                                isInteractive={true}
+                                onFlipPrev={() => triggerFlip('prev')}
+                                onFlipNext={() => triggerFlip('next')}
+                              />
+                            </div>
+                          </motion.div>
+                        </AnimatePresence>
+
+                        {/* Touch Pagination Dots with 44px minimum height hit areas */}
+                        <div className="flex flex-wrap items-center justify-center gap-0.5 pt-2">
+                          {certificates.map((_, dotIdx) => (
+                            <button
+                              key={dotIdx}
+                              type="button"
+                              onClick={() =>
+                                triggerFlip(dotIdx > currentPageIndex ? 'next' : 'prev', dotIdx)
+                              }
+                              aria-label={isAr ? `الصفحة ${dotIdx + 1}` : `Page ${dotIdx + 1}`}
+                              aria-current={dotIdx === currentPageIndex ? 'true' : undefined}
+                              className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                            >
+                              <span
+                                className={`h-2 rounded-full transition-all duration-300 ${dotIdx === currentPageIndex
+                                    ? 'w-5 bg-lime'
+                                    : 'w-2 bg-canvas/45 hover:bg-canvas/75'
+                                  }`}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {/* VIEW 2: CLASSIC GRID */}
+            {viewMode === 'grid' && (
+              <CertificatesGridView
+                filteredCerts={filteredCerts}
+                filterTabs={filterTabs}
+                activeCategory={activeCategory}
+                setActiveCategory={setActiveCategory}
                 isAr={isAr}
-                certificatesCount={certificates.length}
-                onOpenBook={handleOpenBook}
+                onInspect={(c) => setModalCert(c)}
               />
             )}
-
-            {/* Open Book View With 180° Folding Leaf */}
-            {isBookOpen && (
-              <div className="transition-all duration-500">
-                <div className="relative rounded-3xl p-3 sm:p-5 bg-slate-900 border border-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.12)] book-depth-edge">
-
-                  {/* Bookmark Ribbon */}
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-9 bg-indigo-600 rounded-b-md shadow-sm z-40 flex items-center justify-center pointer-events-none">
-                    <span className="w-1 h-3.5 bg-white/50 rounded-full" />
-                  </div>
-
-                  {/* Desktop Prev / Next Floating Navigation Arrows */}
-                  <div className="hidden lg:flex items-center justify-between absolute -inset-x-6 top-1/2 -translate-y-1/2 pointer-events-none z-30">
-                    <button
-                      type="button"
-                      disabled={isFlipping}
-                      onClick={() => triggerFlip(isAr ? 'next' : 'prev')}
-                      className="pointer-events-auto p-3 rounded-full bg-white text-slate-800 hover:text-indigo-600 shadow-xl border border-slate-200/90 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
-                      title={dict.certificates.nextPage}
-                      aria-label={dict.certificates.nextPage}
-                    >
-                      <ChevronRight className={`w-5 h-5 ${isAr ? '' : 'rotate-180'}`} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isFlipping}
-                      onClick={() => triggerFlip(isAr ? 'prev' : 'next')}
-                      className="pointer-events-auto p-3 rounded-full bg-white text-slate-800 hover:text-indigo-600 shadow-xl border border-slate-200/90 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 cursor-pointer"
-                      title={dict.certificates.prevPage}
-                      aria-label={dict.certificates.prevPage}
-                    >
-                      <ChevronLeft className={`w-5 h-5 ${isAr ? '' : 'rotate-180'}`} aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  {/* Desktop 2-Page Spread */}
-                  <div className="hidden md:block">
-                    <div className="book-stage relative rounded-2xl overflow-visible min-h-[510px] shadow-sm">
-                      <div className="grid grid-cols-2 rounded-2xl overflow-hidden bg-white border border-[#E2DDD3] min-h-[510px]">
-
-                        {/* Base Left Page */}
-                        <div className="relative h-full border-e border-[#EAE5DC]">
-                          {isAr ? (
-                            <DetailsPage
-                              cert={isFlipping && flipType === 'next' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'next' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
-                              isAr={isAr}
-                              dict={dict}
-                              isInteractive={!isFlipping}
-                              isFlipping={isFlipping}
-                              onFlipPrev={() => triggerFlip('prev')}
-                              onFlipNext={() => triggerFlip('next')}
-                            />
-                          ) : (
-                            <DocPage
-                              cert={isFlipping && flipType === 'prev' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'prev' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
-                              isAr={isAr}
-                              isInteractive={!isFlipping}
-                              onInspect={(c) => setModalCert(c)}
-                            />
-                          )}
-                        </div>
-
-                        {/* Base Right Page */}
-                        <div className="relative h-full">
-                          {isAr ? (
-                            <DocPage
-                              cert={isFlipping && flipType === 'prev' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'prev' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
-                              isAr={isAr}
-                              isInteractive={!isFlipping}
-                              onInspect={(c) => setModalCert(c)}
-                            />
-                          ) : (
-                            <DetailsPage
-                              cert={isFlipping && flipType === 'next' ? targetCert : currentCert}
-                              pageNum={isFlipping && flipType === 'next' ? targetPageIndex : currentPageIndex}
-                              totalPages={totalPages}
-                              isAr={isAr}
-                              dict={dict}
-                              isInteractive={!isFlipping}
-                              isFlipping={isFlipping}
-                              onFlipPrev={() => triggerFlip('prev')}
-                              onFlipNext={() => triggerFlip('next')}
-                            />
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Center Book Spine Seam & Depth Shadow */}
-                      <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-black/10 via-black/25 to-black/10 pointer-events-none z-20">
-                        <div className="w-[1px] h-full mx-auto bg-black/20" />
-                      </div>
-
-                      {/* Flipping Leaf Animation */}
-                      {isFlipping && isAr && flipType === 'next' && (
-                        <div
-                          className="leaf-fold-l-to-r absolute top-0 left-0 w-1/2 h-full z-30 pointer-events-none rounded-l-2xl overflow-hidden"
-                          style={{ transformOrigin: 'right center' }}
-                        >
-                          <div className="leaf-face-front rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DetailsPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
-                          </div>
-                          <div className="leaf-face-back rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DocPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
-                            <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
-                          </div>
-                        </div>
-                      )}
-
-                      {isFlipping && isAr && flipType === 'prev' && (
-                        <div
-                          className="leaf-fold-r-to-l absolute top-0 left-1/2 w-1/2 h-full z-30 pointer-events-none rounded-r-2xl overflow-hidden"
-                          style={{ transformOrigin: 'left center' }}
-                        >
-                          <div className="leaf-face-front rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DocPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
-                            <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
-                          </div>
-                          <div className="leaf-face-back rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DetailsPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
-                          </div>
-                        </div>
-                      )}
-
-                      {isFlipping && !isAr && flipType === 'next' && (
-                        <div
-                          className="leaf-fold-r-to-l absolute top-0 left-1/2 w-1/2 h-full z-30 pointer-events-none rounded-r-2xl overflow-hidden"
-                          style={{ transformOrigin: 'left center' }}
-                        >
-                          <div className="leaf-face-front rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DetailsPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
-                            <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
-                          </div>
-                          <div className="leaf-face-back rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DocPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
-                          </div>
-                        </div>
-                      )}
-
-                      {isFlipping && !isAr && flipType === 'prev' && (
-                        <div
-                          className="leaf-fold-l-to-r absolute top-0 left-0 w-1/2 h-full z-30 pointer-events-none rounded-l-2xl overflow-hidden"
-                          style={{ transformOrigin: 'right center' }}
-                        >
-                          <div className="leaf-face-front rounded-l-2xl overflow-hidden bg-white shadow-md border-s border-zinc-200">
-                            <DocPage cert={currentCert} pageNum={currentPageIndex} totalPages={totalPages} isAr={isAr} isInteractive={false} />
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-black/25" />
-                          </div>
-                          <div className="leaf-face-back rounded-r-2xl overflow-hidden bg-white shadow-md border-e border-zinc-200">
-                            <DetailsPage cert={targetCert} pageNum={targetPageIndex} totalPages={totalPages} isAr={isAr} dict={dict} isInteractive={false} onFlipPrev={() => { }} onFlipNext={() => { }} />
-                            <div className="absolute inset-0 bg-gradient-to-l from-transparent via-black/10 to-black/25" />
-                          </div>
-                        </div>
-                      )}
-
-                    </div>
-                  </div>
-
-                  {/* Mobile View: High-Performance Directional Framer Slide */}
-                  <div className="block md:hidden">
-                    <AnimatePresence mode="wait" custom={slideDirection}>
-                      <motion.div
-                        key={currentPageIndex}
-                        custom={slideDirection}
-                        variants={{
-                          enter: (direction: number) => ({
-                            x: direction > 0 ? (isAr ? -40 : 40) : (isAr ? 40 : -40),
-                            opacity: 0,
-                            scale: 0.98,
-                          }),
-                          center: {
-                            x: 0,
-                            opacity: 1,
-                            scale: 1,
-                            transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
-                          },
-                          exit: (direction: number) => ({
-                            x: direction > 0 ? (isAr ? 40 : -40) : (isAr ? -40 : 40),
-                            opacity: 0,
-                            scale: 0.98,
-                            transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] },
-                          }),
-                        }}
-                        initial="enter"
-                        animate="center"
-                        exit="exit"
-                        className="space-y-4 rounded-2xl bg-white p-4 border border-[#E2DDD3] shadow-sm"
-                      >
-                        <DocPage
-                          cert={currentCert}
-                          pageNum={currentPageIndex}
-                          totalPages={totalPages}
-                          isAr={isAr}
-                          isInteractive={true}
-                          onInspect={(c) => setModalCert(c)}
-                        />
-                        <div className="border-t border-zinc-100 pt-2">
-                          <DetailsPage
-                            cert={currentCert}
-                            pageNum={currentPageIndex}
-                            totalPages={totalPages}
-                            isAr={isAr}
-                            dict={dict}
-                            isInteractive={true}
-                            onFlipPrev={() => triggerFlip('prev')}
-                            onFlipNext={() => triggerFlip('next')}
-                          />
-                        </div>
-                      </motion.div>
-                    </AnimatePresence>
-
-                    {/* Touch Pagination Dots */}
-                    <div className="flex items-center justify-center gap-1.5 pt-4">
-                      {certificates.map((_, dotIdx) => (
-                        <button
-                          key={dotIdx}
-                          type="button"
-                          onClick={() => triggerFlip(dotIdx > currentPageIndex ? 'next' : 'prev', dotIdx)}
-                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${dotIdx === currentPageIndex
-                            ? 'w-6 bg-indigo-500'
-                            : 'w-2 bg-slate-700 hover:bg-slate-600'
-                            }`}
-                          aria-label={`Page ${dotIdx + 1}`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* VIEW 2: CLASSIC GRID */}
-        {viewMode === 'grid' && (
-          <CertificatesGridView
-            filteredCerts={filteredCerts}
-            filterTabs={filterTabs}
-            activeCategory={activeCategory}
-            setActiveCategory={setActiveCategory}
-            isAr={isAr}
-            onInspect={(c) => setModalCert(c)}
-          />
-        )}
           </>
         )}
 
@@ -486,7 +601,6 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
           isAr={isAr}
           onClose={() => setModalCert(null)}
         />
-
       </div>
     </section>
   );

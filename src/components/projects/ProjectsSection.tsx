@@ -1,10 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
-import { FolderGit2 } from 'lucide-react';
+import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import type { ProjectItem, Dictionary } from '@/types';
 import { InteractiveProjectCard } from './InteractiveProjectCard';
+
+const ProjectCaseStudyModal = dynamic(
+  () => import('./ProjectCaseStudyModal').then((mod) => mod.ProjectCaseStudyModal),
+  { ssr: false }
+);
 
 interface ProjectsSectionProps {
   lang: 'ar' | 'en';
@@ -14,6 +20,7 @@ interface ProjectsSectionProps {
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, projects }) => {
   const isAr = lang === 'ar';
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const getDomain = (url?: string): string => {
     if (!url) return '';
@@ -27,35 +34,31 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, pr
   };
 
   return (
-    <section 
-      id="projects" 
-      className="py-24 sm:py-32 relative overflow-hidden bg-white text-[#0f172a] scroll-mt-24"
+    <section
+      id="projects"
+      className="py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header with Scroll Reveal */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="text-center max-w-3xl mx-auto mb-14 sm:mb-16 space-y-3"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-800 text-xs font-semibold font-ibm shadow-2xs">
-            <FolderGit2 className="w-3.5 h-3.5 text-indigo-600" />
-            <span>{dict.projects.badge}</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight font-tajawal break-words">
-            {dict.projects.title}
-          </h2>
-          <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-ibm max-w-2xl mx-auto">
-            {dict.projects.subtitle}
-          </p>
-        </motion.div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Editorial Chapter 01 Header */}
+        <EditorialSectionHeader
+          index="01"
+          eyebrow={dict.projects.badge}
+          titleLead={isAr ? 'المشاريع' : 'Engineered'}
+          titleAccent={isAr ? 'والأنظمة المنفذة.' : 'systems.'}
+          subtitle={dict.projects.subtitle}
+          actionSlot={
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas border border-border-hairline text-xs font-mono font-semibold text-ink-secondary">
+              <span>{String(projects.length).padStart(2, '0')}</span>
+              <span className="text-ink-muted font-sans">
+                {isAr ? 'مشاريع حية' : 'Live Case Studies'}
+              </span>
+            </span>
+          }
+        />
 
-        {/* 3-Column Clean Minimal Grid with Staggered Scroll-Entrance */}
+        {/* Projects Grid */}
         {projects.length === 0 ? (
-          <div className="text-center py-12 p-8 rounded-2xl border border-slate-200 bg-slate-50 text-slate-600 text-sm font-ibm">
+          <div className="text-center py-12 p-8 rounded-2xl border border-border-hairline bg-canvas text-ink-muted text-sm font-sans">
             {dict.projects.empty}
           </div>
         ) : (
@@ -66,26 +69,35 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, pr
               return (
                 <motion.div
                   key={proj.id}
-                  initial={{ opacity: 0, y: 25 }}
+                  initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  className="h-full"
+                  transition={{ duration: 0.5, delay: idx * 0.08 }}
+                  className="h-full flex"
                 >
                   <InteractiveProjectCard
                     proj={proj}
+                    index={idx}
                     isAr={isAr}
                     domain={domain}
                     dict={dict}
+                    onInspectCaseStudy={(p) => setSelectedProject(p)}
                   />
                 </motion.div>
               );
             })}
           </div>
         )}
-
       </div>
 
+      {/* Interactive Case Study & Architecture Modal */}
+      <ProjectCaseStudyModal
+        project={selectedProject}
+        isAr={isAr}
+        domain={getDomain(selectedProject?.liveUrl)}
+        dict={dict}
+        onClose={() => setSelectedProject(null)}
+      />
     </section>
   );
 };

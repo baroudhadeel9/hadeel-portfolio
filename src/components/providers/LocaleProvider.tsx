@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { Locale, Dictionary } from '@/types';
 import arDict from '../../../data/locales/ar.json';
@@ -17,6 +17,49 @@ interface LocaleContextType {
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'hadeel_portfolio_locale';
+const listeners = new Set<() => void>();
+let inMemoryFallback: Locale | null = null;
+
+function subscribeLocale(listener: () => void): () => void {
+  listeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      inMemoryFallback = null;
+      listener();
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', handleStorage);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('storage', handleStorage);
+    }
+  };
+}
+
+function readStoredLocale(fallback: Locale): Locale {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved === 'ar' || saved === 'en') {
+      return saved;
+    }
+  } catch {
+    // Storage access may be restricted in private browsing contexts
+  }
+  return inMemoryFallback ?? fallback;
+}
+
+function writeStoredLocale(next: Locale): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, next);
+    inMemoryFallback = null;
+  } catch {
+    inMemoryFallback = next;
+  }
+  listeners.forEach((listener) => listener());
+}
 
 interface LocaleProviderProps {
   children: ReactNode;
@@ -27,47 +70,34 @@ export const LocaleProvider: React.FC<LocaleProviderProps> = ({
   children,
   initialLocale = 'en',
 }) => {
-  // Lazy state initializer: reads localStorage on initial render without cascading renders
-  const [lang, setLang] = useState<Locale>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY) as Locale | null;
-        if (saved && (saved === 'ar' || saved === 'en')) {
-          return saved;
-        }
-      } catch {
-        // Fallback
-      }
-    }
-    return initialLocale;
-  });
+  // Server snapshot matches SSR initialLocale to prevent hydration mismatch,
+  // then seamlessly syncs with saved localStorage preference on the client.
+  const lang = useSyncExternalStore(
+    subscribeLocale,
+    () => readStoredLocale(initialLocale),
+    () => initialLocale
+  );
 
   // Sync document attributes and font styling on language change
   useEffect(() => {
-    try {
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
-      if (lang === 'ar') {
-        document.body.style.fontFamily =
-          'var(--font-almarai), system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      } else {
-        document.body.style.fontFamily =
-          'var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-      }
-
-      localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      // Safe fallback
+    if (lang === 'ar') {
+      document.body.style.fontFamily =
+        'var(--font-almarai), system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+    } else {
+      document.body.style.fontFamily =
+        'var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
     }
   }, [lang]);
 
   const toggleLanguage = () => {
-    setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
+    writeStoredLocale(lang === 'ar' ? 'en' : 'ar');
   };
 
   const setLanguage = (locale: Locale) => {
-    setLang(locale);
+    writeStoredLocale(locale);
   };
 
   const dict = lang === 'ar' ? arDict : enDict;
@@ -82,9 +112,7 @@ export const LocaleProvider: React.FC<LocaleProviderProps> = ({
         setLanguage,
       }}
     >
-      <MotionConfig reducedMotion="user">
-        {children}
-      </MotionConfig>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LocaleContext.Provider>
   );
 };

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, Almarai, JetBrains_Mono } from "next/font/google";
+import { Playfair_Display, Inter, Almarai, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-playfair",
+  weight: ["500", "600", "700", "800"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -60,8 +61,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Eng. Hadeel Emad Baroud", url: "https://github.com/baroudhadeel9" }],
   creator: "Eng. Hadeel Emad Baroud",
   icons: {
-    icon: "/logo-minimal.jpg",
-    apple: "/logo-minimal.jpg"
+    icon: "/brand/hb-logo-icon.png",
+    apple: "/brand/hb-logo-icon.png"
   },
   alternates: {
     canonical: "/",
@@ -157,7 +158,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${almarai.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      className={`${playfairDisplay.variable} ${inter.variable} ${almarai.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <head>
         <script
@@ -165,7 +166,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="bg-[#FAFAFC] text-slate-800 min-h-screen selection:bg-slate-900 selection:text-white font-sans antialiased">
+      <body className="bg-canvas text-ink min-h-screen selection:bg-lime selection:text-ink font-sans antialiased">
         {children}
       </body>
     </html>

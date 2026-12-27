@@ -23,8 +23,15 @@ const AnimatedStatNumber: React.FC<{ index: number; isAr: boolean }> = ({ index,
   const [val, setVal] = useState<number>(config.target);
 
   useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
     let start: number | null = null;
-    const duration = 1200;
+    const duration = 1100;
     let animId: number;
 
     const animate = (time: number) => {
@@ -51,19 +58,19 @@ const AnimatedStatNumber: React.FC<{ index: number; isAr: boolean }> = ({ index,
   if (isAr) {
     const arabicNumber = toArabicDigits(val);
     return (
-      <span dir="ltr" className="inline-flex items-center tabular-nums">
-        {config.prefixAr && <span>{config.prefixAr}</span>}
+      <span dir="ltr" className="inline-flex items-baseline tabular-nums gap-0.5">
+        {config.prefixAr && <span className="text-accent font-bold">{config.prefixAr}</span>}
         <span>{arabicNumber}</span>
-        {config.suffixAr && <span>{config.suffixAr}</span>}
+        {config.suffixAr && <span className="text-accent font-bold">{config.suffixAr}</span>}
       </span>
     );
   }
 
   return (
-    <span dir="ltr" className="inline-flex items-center tabular-nums">
-      {config.prefixEn && <span>{config.prefixEn}</span>}
+    <span dir="ltr" className="inline-flex items-baseline tabular-nums gap-0.5">
+      {config.prefixEn && <span className="text-accent font-bold">{config.prefixEn}</span>}
       <span>{val}</span>
-      {config.suffixEn && <span>{config.suffixEn}</span>}
+      {config.suffixEn && <span className="text-accent font-bold">{config.suffixEn}</span>}
     </span>
   );
 };
@@ -75,17 +82,20 @@ interface HeroStatsBarProps {
 
 export const HeroStatsBar: React.FC<HeroStatsBarProps> = ({ stats, isAr }) => {
   return (
-    <div className="py-3 px-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs max-w-xl grid grid-cols-3 divide-x divide-slate-100 rtl:divide-x-reverse text-center">
+    <div className="rounded-2xl bg-surface border border-border-hairline shadow-[var(--shadow-card)] max-w-xl mx-auto lg:mx-0 grid grid-cols-3 divide-x divide-border-hairline rtl:divide-x-reverse overflow-hidden">
       {stats.slice(0, 3).map((st, idx: number) => {
         const localizedLabel =
           typeof st.label === 'object' ? (isAr ? st.label.ar : st.label.en) : st.label;
 
         return (
-          <div key={idx} className="px-2 py-0.5 flex flex-col justify-center items-center">
-            <div className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-sans">
+          <div
+            key={idx}
+            className="px-2.5 sm:px-4 py-3.5 flex flex-col justify-center items-center text-center"
+          >
+            <div className="text-xl sm:text-3xl font-extrabold text-ink tracking-tight font-mono">
               <AnimatedStatNumber index={idx} isAr={isAr} />
             </div>
-            <div className="text-[11px] text-slate-700 mt-1 font-semibold leading-tight font-ibm">
+            <div className="text-xs text-ink-muted mt-1 font-medium leading-snug font-sans">
               {localizedLabel}
             </div>
           </div>

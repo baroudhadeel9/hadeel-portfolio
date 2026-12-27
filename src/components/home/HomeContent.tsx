@@ -37,7 +37,7 @@ export const HomeContent: React.FC<HomeContentProps> = ({
   return (
     <main
       id="main-content"
-      className="min-h-screen bg-[#FAFAFC] text-slate-800 transition-colors duration-300 relative selection:bg-slate-900 selection:text-white"
+      className="min-h-screen bg-canvas text-ink transition-colors duration-300 relative selection:bg-lime selection:text-ink"
     >
       {/* Top Fixed Navigation */}
       <Navbar lang={lang} onToggleLang={toggleLanguage} dict={dict} />

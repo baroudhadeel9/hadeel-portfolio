@@ -1,101 +1,91 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-display: var(--font-playfair), var(--font-almarai), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), var(--font-almarai), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* 60-30-10 Editorial Brand Palette (Sampled from Hadeel Baroud Identity) */
+  /* 60% Warm Cream / Ivory Canvas */
+  --color-canvas: #f7eee6;
+  --color-surface: #fffcf9;
+  --color-surface-subtle: #efe3d8;
+  --color-border-hairline: #e1d3c7;
+  --color-border-strong: #ccb9aa;
+
+  /* Deep Eggplant / Plum-Charcoal Typography Inks (WCAG AAA on Cream) */
+  --color-ink: #231829;
+  --color-ink-secondary: #46394a;
+  --color-ink-muted: #5a4b5d;
+
+  /* 30% Dusty Editorial Plum */
+  --color-accent: #7a5179;
+  --color-accent-hover: #654064;
+  --color-accent-soft: #f0e5f0;
+  --color-accent-border: #d7c0d6;
+  --color-accent-ink: #5f3c5e;
+
+  /* 10% Botanical Lime Accent (Always pair with --color-ink #231829 for 10.3:1 contrast) */
+  --color-lime: #b7ce76;
+  --color-lime-hover: #a7c062;
+  --color-lime-soft: #edf3da;
+  --color-lime-border: #c9d89c;
+
+  /* Semantic Status */
+  --color-live: #5e7a2c;
+  --color-danger: #b4233c;
+}
+
 @layer base {
   :root {
-    --bg-main: #f8fafc;
-    --bg-card: #ffffff;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --border-subtle: #e2e8f0;
-    --border-strong: #cbd5e1;
-    
-    /* Clean Apple / Stripe minimal accents */
-    --accent-primary: #0f172a;
-    --accent-indigo: #4f46e5;
-    --accent-rose: #e11d48;
-    --accent-glow: rgba(15, 23, 42, 0.05);
+    --header-height: 5.5rem;
+    --surface-canvas: #f7eee6;
+    --surface-elevated: #fffcf9;
+    --ink-primary: #231829;
+    --ink-secondary: #46394a;
+    --ink-muted: #5a4b5d;
+    --border-hairline: #e1d3c7;
+    --border-strong: #ccb9aa;
+    --accent-primary: #7a5179;
+    --accent-lime: #b7ce76;
+    --shadow-card: 0 1px 2px 0 rgba(35, 24, 41, 0.04), 0 6px 20px -6px rgba(35, 24, 41, 0.06);
+    --shadow-card-hover: 0 14px 32px -8px rgba(35, 24, 41, 0.12), 0 3px 8px -2px rgba(35, 24, 41, 0.05);
+    --shadow-modal: 0 28px 64px -14px rgba(35, 24, 41, 0.28);
   }
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: var(--header-height);
   }
 
   body {
-    background-color: var(--bg-main);
-    color: var(--text-primary);
-    font-family: var(--font-inter), var(--font-almarai), system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
     font-weight: 400;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-space-grotesk), var(--font-almarai), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-display);
   }
 
-  /* Accessible WCAG 2.2 focus appearance */
+  /* Accessible WCAG 2.2 focus appearance in Plum */
   :focus-visible {
-    outline: 2px solid #4f46e5;
+    outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
 }
 
-/* Typography Hierarchy */
-/* English headings: Space Grotesk; Arabic headings: Almarai */
-.font-almarai,
-.font-cairo,
-.font-tajawal,
-.font-space,
-.font-heading {
-  font-family: var(--font-space-grotesk), var(--font-almarai), system-ui, -apple-system, sans-serif !important;
-}
-
-/* English body & descriptions: Inter; Arabic body: Almarai */
-.font-ibm,
-.font-inter,
-.font-body {
-  font-family: var(--font-inter), var(--font-almarai), system-ui, -apple-system, sans-serif !important;
-}
-
-/* Monospace details, codes, badges: JetBrains Mono */
-.font-mono,
-code,
-pre,
-kbd {
-  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-}
-
-/* Optimized Modern Arabic Typography with Almarai Font */
+/* Bilingual Arabic RTL overrides preserving Almarai clarity */
 [dir="rtl"] {
-  font-family: var(--font-almarai), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  letter-spacing: 0 !important;
-  word-spacing: normal !important;
+  --font-display: var(--font-almarai), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-almarai), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  word-spacing: normal;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-}
-
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3,
-[dir="rtl"] h4,
-[dir="rtl"] h5,
-[dir="rtl"] h6,
-[dir="rtl"] .font-almarai,
-[dir="rtl"] .font-cairo,
-[dir="rtl"] .font-tajawal,
-[dir="rtl"] .font-space,
-[dir="rtl"] .font-heading,
-[dir="rtl"] .font-ibm,
-[dir="rtl"] .font-inter,
-[dir="rtl"] .font-body {
-  font-family: var(--font-almarai), system-ui, -apple-system, sans-serif !important;
-}
-
-[dir="rtl"] .font-mono,
-[dir="rtl"] code,
-[dir="rtl"] pre,
-[dir="rtl"] kbd {
-  font-family: var(--font-jetbrains-mono), monospace !important;
 }
 
 [dir="rtl"] h1,
@@ -108,32 +98,94 @@ kbd {
 [dir="rtl"] span,
 [dir="rtl"] a,
 [dir="rtl"] button {
-  letter-spacing: 0 !important;
+  letter-spacing: 0;
 }
 
-[dir="rtl"] h1 {
-  line-height: 1.35;
-}
+[dir="rtl"] h1,
 [dir="rtl"] h2 {
-  line-height: 1.35;
+  line-height: 1.32;
 }
+
 [dir="rtl"] h3 {
   line-height: 1.4;
 }
+
 [dir="rtl"] p {
   line-height: 1.75;
 }
 
-/* Clean Light Card */
-.light-card {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.03);
+/* Semantic surface utilities */
+.surface-card {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
 }
 
-.light-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+.surface-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Subtle warm editorial dot grid background */
+.bg-dot-grid {
+  background-image: radial-gradient(circle, #d4c2b5 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 50%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 50%, transparent 100%);
+}
+
+/* Cross-browser scrollbar suppression for horizontal chip tracks */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Entrance transitions for modals and drawers */
+@keyframes modalBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-backdrop-enter {
+  animation: modalBackdropFade 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-panel-enter {
+  animation: modalPanelEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drawer-slide-down {
+  animation: drawerSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* 3D Realistic Complete 180-Degree Page Flip Mechanics */
@@ -150,30 +202,30 @@ kbd {
 @keyframes foldLeafLtoR {
   0% {
     transform: rotateY(0deg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px rgba(35, 24, 41, 0.05);
   }
   50% {
     transform: rotateY(90deg);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 25px rgba(35, 24, 41, 0.1);
   }
   100% {
     transform: rotateY(180deg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px rgba(35, 24, 41, 0.05);
   }
 }
 
 @keyframes foldLeafRtoL {
   0% {
     transform: rotateY(0deg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px rgba(35, 24, 41, 0.05);
   }
   50% {
     transform: rotateY(-90deg);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 25px rgba(35, 24, 41, 0.1);
   }
   100% {
     transform: rotateY(-180deg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px rgba(35, 24, 41, 0.05);
   }
 }
 
@@ -214,124 +266,29 @@ kbd {
   -webkit-backface-visibility: hidden;
 }
 
-/* Stacked book page depth edges */
+/* Stacked cream book page depth edges matching the brand identity */
 .book-depth-edge {
-  box-shadow: 
-    0 1px 0 #ede6dc,
-    0 2px 0 #e3dbd0,
-    0 3px 0 #dacfcc,
-    0 4px 0 #d0c4b6,
-    0 10px 25px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 1px 0 #efe3d8,
+    0 2px 0 #e1d3c7,
+    0 3px 0 #ccb9aa,
+    0 16px 36px -10px rgba(35, 24, 41, 0.22);
 }
 
-/* Clean Custom Scrollbar for Light Theme */
+/* Custom Scrollbar for Warm Cream Theme */
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #efe3d8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cbb6a8;
   border-radius: 9999px;
-  border: 2px solid #f1f5f9;
+  border: 2px solid #efe3d8;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Frosted Glass Island */
-.glass-island {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-}
-
-.glass-island-scrolled {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-}
-
-/* Custom Floating & Kinetic Keyframes for WOW Motion */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(1deg);
-  }
-}
-
-@keyframes floatDelayed {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(8px) rotate(-1.5deg);
-  }
-}
-
-@keyframes floatReverse {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-6px) rotate(-1deg);
-  }
-}
-
-@keyframes marqueeLTR {
-  from {
-    transform: translateX(0%);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marqueeRTL {
-  from {
-    transform: translateX(0%);
-  }
-  to {
-    transform: translateX(50%);
-  }
-}
-
-.animate-float-slow {
-  animation: floatSlow 4s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-float-delayed {
-  animation: floatDelayed 5s ease-in-out 1s infinite;
-  will-change: transform;
-}
-
-.animate-float-reverse {
-  animation: floatReverse 4.5s ease-in-out 0.5s infinite;
-  will-change: transform;
-}
-
-.animate-marquee-ltr {
-  display: flex;
-  width: max-content;
-  animation: marqueeLTR 28s linear infinite;
-}
-
-.animate-marquee-rtl {
-  display: flex;
-  width: max-content;
-  animation: marqueeRTL 28s linear infinite;
-}
-
-.animate-marquee-ltr:hover,
-.animate-marquee-rtl:hover {
-  animation-play-state: paused;
+  background: #7a5179;
 }
 
 /* Accessibility: Respect prefers-reduced-motion */
@@ -349,13 +306,11 @@ kbd {
     scroll-behavior: auto !important;
   }
 
-  .animate-marquee-ltr,
-  .animate-marquee-rtl,
-  .animate-float-slow,
-  .animate-float-delayed,
-  .animate-float-reverse,
   .leaf-fold-l-to-r,
-  .leaf-fold-r-to-l {
+  .leaf-fold-r-to-l,
+  .modal-backdrop-enter,
+  .modal-panel-enter,
+  .drawer-slide-down {
     animation: none !important;
   }
 }

@@ -2,26 +2,33 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Bot, 
-  X, 
-  Send, 
-  Sparkles, 
-  CornerDownLeft
+import {
+  X,
+  Send,
+  RotateCcw,
+  Copy,
+  Check,
+  ArrowUpRight,
+  CornerDownLeft,
+  MessageSquareText,
 } from 'lucide-react';
-import { 
-  getInitialBotGreeting, 
-  getQuickQuestions, 
-  generateAIResponse, 
-  BotAction 
+import { BrandMonogram, SparkleStar } from '@/components/common/BrandMonogram';
+import {
+  getInitialBotGreeting,
+  getQuickQuestions,
+  generateAIResponse,
+  BotAction,
+  BotFollowUp,
 } from './botKnowledge';
 import { Dictionary, ProfileData } from '@/lib/schemas';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface ChatMessage {
   id: string;
   sender: 'user' | 'bot';
   text: string;
   actions?: BotAction[];
+  followUps?: BotFollowUp[];
   timestamp?: string;
 }
 
@@ -31,40 +38,90 @@ interface AIAssistantBotProps {
   profile: ProfileData;
 }
 
+/**
+ * Safely renders inline **bold**, `code`, and [label](https://...) tokens
+ * as pure React JSX nodes without dangerouslySetInnerHTML.
+ */
+function renderInlineFormatted(text: string): React.ReactNode[] {
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\))/g;
+  const parts = text.split(tokenRegex);
+
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-bold text-ink">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={idx}
+          dir="ltr"
+          className="px-1.5 py-0.5 rounded-md bg-canvas border border-border-hairline font-mono text-[11px] text-accent-ink"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    const linkMatch = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/.exec(part);
+    if (linkMatch) {
+      return (
+        <a
+          key={idx}
+          href={linkMatch[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-accent-ink font-semibold underline decoration-accent/40 underline-offset-2 hover:text-accent hover:decoration-accent"
+        >
+          {linkMatch[1]}
+        </a>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function formatNowTime(isAr: boolean): string {
+  return new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile }) => {
   const isAr = lang === 'ar';
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [inputValue, setInputValue] = useState<string>('');
-  const [isTyping, setIsTyping] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [conversationMessages, setConversationMessages] = useState<ChatMessage[]>([]);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const messageIdCounter = useRef<number>(0);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const replyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const messageIdCounter = useRef(0);
 
-  const initialBotGreeting: ChatMessage = {
-    id: 'welcome',
-    sender: 'bot',
-    text: getInitialBotGreeting(isAr),
-    timestamp: isAr ? 'الآن' : 'Just now'
-  };
+  useModalFocus(isOpen, () => setIsOpen(false), drawerRef);
 
-  const [messages, setMessages] = useState<ChatMessage[]>([initialBotGreeting]);
   const quickQuestions = getQuickQuestions(isAr);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const hasConversation = conversationMessages.length > 0;
 
   useEffect(() => {
     if (isOpen) {
-      scrollToBottom();
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setIsOpen(false);
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, isTyping, isOpen]);
+  }, [conversationMessages.length, isTyping, isOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const closeBotAndScroll = (sectionId: string) => {
     setIsOpen(false);
@@ -72,198 +129,368 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleReset = () => {
+    if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    setConversationMessages([]);
+    setIsTyping(false);
+    setInputValue('');
+    inputRef.current?.focus();
+  };
+
+  const handleCopyMessage = async (id: string, text: string) => {
+    try {
+      const plain = text.replace(/\*\*/g, '').replace(/`/g, '');
+      await navigator.clipboard.writeText(plain);
+      setCopiedId(id);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts
+    }
+  };
+
   const handleSendMessage = (userText: string) => {
-    if (!userText.trim()) return;
+    const trimmed = userText.trim();
+    if (!trimmed || isTyping) return;
+
+    if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
 
     messageIdCounter.current += 1;
-    const userMessageId = `msg_user_${messageIdCounter.current}`;
-
     const userMessage: ChatMessage = {
-      id: userMessageId,
+      id: `msg_user_${messageIdCounter.current}`,
       sender: 'user',
-      text: userText,
-      timestamp: isAr ? 'الآن' : 'Just now'
+      text: trimmed,
+      timestamp: formatNowTime(isAr),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    setConversationMessages((prev) => [...prev, userMessage]);
     setInputValue('');
     setIsTyping(true);
 
-    setTimeout(() => {
+    replyTimerRef.current = setTimeout(() => {
       messageIdCounter.current += 1;
-      const botMessageId = `msg_bot_${messageIdCounter.current}`;
-      const response = generateAIResponse(userText, isAr, profile, closeBotAndScroll);
+      const response = generateAIResponse(trimmed, isAr, profile, closeBotAndScroll);
       const botMessage: ChatMessage = {
-        id: botMessageId,
+        id: `msg_bot_${messageIdCounter.current}`,
         sender: 'bot',
         text: response.text,
         actions: response.actions,
-        timestamp: isAr ? 'الآن' : 'Just now'
+        followUps: response.followUps,
+        timestamp: formatNowTime(isAr),
       };
-      setMessages((prev) => [...prev, botMessage]);
+      setConversationMessages((prev) => [...prev, botMessage]);
       setIsTyping(false);
-    }, 450);
+    }, 420);
   };
 
   return (
     <>
-      {/* Floating Trigger Pill in Bottom Corner */}
-      <div className={`fixed bottom-5 sm:bottom-6 ${isAr ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} z-40`}>
+      {/* Editorial Dusty Plum Floating Launcher (Harmonizes with 60-30-10 Palette) */}
+      <div
+        className={`fixed bottom-4 sm:bottom-6 ${
+          isAr ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
+        } z-40`}
+      >
         <motion.button
-          whileHover={{ scale: 1.05, y: -2 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setIsOpen(!isOpen)}
-          className="relative px-4 py-3 rounded-full bg-slate-900 text-white shadow-xl hover:shadow-2xl border border-slate-700/80 flex items-center gap-2.5 cursor-pointer font-tajawal group transition-all"
-          aria-label={isOpen ? (isAr ? 'إغلاق المساعد الذكي' : 'Close AI assistant') : (isAr ? 'اسأل المساعد الذكي' : 'Ask AI assistant')}
+          type="button"
+          whileHover={{ scale: 1.03, y: -2 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="relative min-h-[48px] min-w-[48px] px-3.5 sm:px-4.5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-canvas border border-canvas/25 shadow-[0_14px_32px_-10px_rgba(95,60,94,0.5)] flex items-center justify-center gap-2.5 cursor-pointer font-sans transition-colors"
+          aria-label={
+            isOpen
+              ? isAr
+                ? 'إغلاق المساعد الذكي'
+                : 'Close AI assistant'
+              : isAr
+                ? 'اسأل المساعد الذكي'
+                : 'Ask AI assistant'
+          }
           aria-expanded={isOpen}
           aria-haspopup="dialog"
         >
-          <div className="relative">
-            <Bot className="w-5 h-5 text-indigo-400 group-hover:rotate-12 transition-transform duration-300" />
-            <span className="w-2 h-2 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5 animate-ping" />
-            <span className="w-2 h-2 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5" />
-          </div>
-          <span className="text-xs font-bold hidden sm:inline tracking-tight">
-            {isAr ? 'اسأل المساعد الذكي' : 'Ask AI Agent'}
-          </span>
-          <span className="text-[10px] bg-indigo-500/30 text-indigo-200 px-1.5 py-0.5 rounded-md font-mono hidden md:inline">
-            AI
+          {isOpen ? (
+            <X className="w-5 h-5 text-canvas" aria-hidden="true" />
+          ) : (
+            <SparkleStar className="w-4 h-4 shrink-0" />
+          )}
+          <span className="text-xs font-semibold hidden sm:inline tracking-tight">
+            {isOpen ? (isAr ? 'إغلاق' : 'Close') : isAr ? 'مساعد هديل الذكي' : 'Ask HB Assistant'}
           </span>
         </motion.button>
       </div>
 
-      {/* Slide-over Chat Drawer Window */}
+      {/* Accessible Slide-over Editorial Assistant Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ai-assistant-title"
+            initial={{ opacity: 0, scale: 0.95, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+            exit={{ opacity: 0, scale: 0.95, y: 14 }}
+            transition={{ type: 'spring', damping: 28, stiffness: 360 }}
             className={`fixed bottom-20 sm:bottom-24 ${
               isAr ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
-            } z-50 w-[calc(100vw-2rem)] sm:w-[410px] max-h-[82vh] h-[580px] bg-white rounded-3xl border border-slate-200/90 shadow-[0_20px_60px_rgba(0,0,0,0.18)] flex flex-col overflow-hidden text-slate-900 font-ibm`}
+            } z-50 w-[calc(100vw-2rem)] sm:w-[416px] max-h-[80vh] h-[580px] bg-surface rounded-[1.75rem] border border-border-hairline shadow-[0_28px_70px_-20px_rgba(35,24,41,0.3)] flex flex-col overflow-hidden text-ink font-sans focus:outline-none`}
           >
-            {/* Window Header */}
-            <div className="p-4 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-indigo-400">
-                  <Bot className="w-5 h-5" />
+            {/* Branded Dusty Plum Header */}
+            <div className="px-4 py-3.5 bg-accent text-canvas flex items-center justify-between gap-2 border-b border-accent-hover">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-accent-hover border border-canvas/20 flex items-center justify-center p-1.5 shrink-0">
+                  <BrandMonogram variant="dark" className="w-full h-auto" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-bold font-tajawal text-white">
-                      {isAr ? 'وكيل ومساعد هديل بارود الذكي' : 'Hadeel’s AI Assistant'}
+                    <h3
+                      id="ai-assistant-title"
+                      className="text-sm font-bold font-display text-canvas truncate"
+                    >
+                      {isAr ? 'مساعد هديل الذكي' : 'Hadeel’s AI Assistant'}
                     </h3>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span
+                      className="w-2 h-2 rounded-full bg-lime shrink-0"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <span className="text-[10px] text-slate-400 block font-mono">
-                    {isAr ? 'جاهز للإجابة الفورية' : 'Engineering Assistant'}
+                  <span className="text-[11px] text-canvas/85 block font-mono truncate">
+                    {isAr ? 'إجابات موثقة من بيانات البورتفوليو' : 'Grounded in verified portfolio'}
                   </span>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {hasConversation && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    title={isAr ? 'محادثة جديدة' : 'New chat'}
+                    aria-label={isAr ? 'بدء محادثة جديدة' : 'Reset conversation'}
+                    className="w-9 h-9 rounded-xl bg-accent-hover/80 hover:bg-canvas/20 text-canvas flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label={isAr ? 'إغلاق نافذة المساعد الذكي' : 'Close AI assistant drawer'}
+                  className="w-9 h-9 rounded-xl bg-accent-hover/80 hover:bg-ink text-canvas flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
-            {/* Chat Messages Log */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50/60 text-xs">
-              {messages.map((msg) => (
+            {/* Chat Stream */}
+            <div
+              className="flex-1 p-4 overflow-y-auto space-y-4 bg-canvas text-xs sm:text-sm"
+              aria-live="polite"
+            >
+              {/* Refined Welcome Card + 2x2 Starter Prompts */}
+              <div className="p-4 rounded-2xl bg-surface border border-border-hairline shadow-[var(--shadow-subtle)] space-y-3.5">
+                <div className="flex items-center gap-2 text-[11px] font-mono font-bold tracking-wider uppercase text-accent-ink">
+                  <SparkleStar className="w-3 h-3 shrink-0" />
+                  <span>{isAr ? 'مرحباً بك' : 'WELCOME'}</span>
+                </div>
+                <div className="whitespace-pre-line text-xs text-ink-secondary leading-relaxed">
+                  {renderInlineFormatted(getInitialBotGreeting(isAr))}
+                </div>
+
+                {!hasConversation && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    {quickQuestions.map((chip, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSendMessage(chip.query)}
+                        className="group min-h-[42px] px-3 py-2 rounded-xl bg-canvas hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-start transition-colors cursor-pointer flex items-center justify-between gap-2"
+                      >
+                        <span className="text-[11px] font-semibold text-ink group-hover:text-accent-ink leading-snug">
+                          {chip.label}
+                        </span>
+                        <ArrowUpRight
+                          className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent shrink-0"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Conversation Messages */}
+              {conversationMessages.map((msg) => (
                 <div
                   key={msg.id}
                   className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[88%] p-3.5 rounded-2xl leading-relaxed ${
+                    className={`group/msg max-w-[90%] rounded-2xl leading-relaxed text-xs ${
                       msg.sender === 'user'
-                        ? 'bg-slate-900 text-white rounded-br-xs shadow-xs'
-                        : 'bg-white text-slate-800 rounded-bl-xs border border-slate-200/90 shadow-2xs'
+                        ? 'px-4 py-3 bg-accent text-canvas rounded-ee-xs shadow-xs'
+                        : 'p-3.5 bg-surface text-ink-secondary rounded-es-xs border border-border-hairline shadow-[var(--shadow-subtle)]'
                     }`}
                   >
+                    {msg.sender === 'bot' && (
+                      <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-border-hairline">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink font-sans">
+                          <SparkleStar className="w-2.5 h-2.5 shrink-0" />
+                          <span>{isAr ? 'المساعد الذكي' : 'Assistant'}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyMessage(msg.id, msg.text)}
+                          aria-label={isAr ? 'نسخ الرد' : 'Copy reply'}
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium text-ink-muted hover:text-accent-ink hover:bg-canvas transition-colors cursor-pointer"
+                        >
+                          {copiedId === msg.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-live" aria-hidden="true" />
+                              <span>{isAr ? 'تم النسخ' : 'Copied'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" aria-hidden="true" />
+                              <span>{isAr ? 'نسخ' : 'Copy'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+
                     <div className="whitespace-pre-line leading-relaxed font-normal">
-                      {msg.text}
+                      {msg.sender === 'bot' ? renderInlineFormatted(msg.text) : msg.text}
                     </div>
 
-                    {/* Interactive CTAs inside Bot Response */}
                     {msg.actions && msg.actions.length > 0 && (
-                      <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5 font-tajawal">
+                      <div className="mt-3 pt-2.5 border-t border-border-hairline flex flex-wrap gap-1.5 font-sans">
                         {msg.actions.map((act, aIdx) => (
                           <button
                             key={aIdx}
                             type="button"
                             onClick={act.action}
-                            className="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold border border-indigo-200/70 transition-colors cursor-pointer active:scale-95 flex items-center gap-1"
+                            className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer active:scale-95 inline-flex items-center gap-1 ${
+                              act.variant === 'primary'
+                                ? 'bg-lime hover:bg-lime-hover text-ink border border-lime-border'
+                                : 'bg-canvas hover:bg-accent-soft text-ink-secondary hover:text-accent-ink border border-border-hairline hover:border-accent-border'
+                            }`}
                           >
                             <span>{act.label}</span>
+                            <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                           </button>
                         ))}
                       </div>
                     )}
                   </div>
-                  <span className="text-[9px] text-slate-400 mt-1 px-1">
-                    {msg.timestamp}
-                  </span>
+
+                  {/* Contextual Follow-up Suggestions */}
+                  {msg.followUps && msg.followUps.length > 0 && !isTyping && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {msg.followUps.map((fup, fIdx) => (
+                        <button
+                          key={fIdx}
+                          type="button"
+                          onClick={() => handleSendMessage(fup.query)}
+                          className="min-h-[30px] px-2.5 py-1 rounded-full bg-surface hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-[11px] font-medium text-ink-secondary hover:text-accent-ink transition-colors cursor-pointer"
+                        >
+                          {fup.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {msg.timestamp && (
+                    <span className="text-[10px] text-ink-muted mt-1 px-1 font-mono">
+                      {msg.timestamp}
+                    </span>
+                  )}
                 </div>
               ))}
 
-              {/* Typing Animation Bubble */}
+              {/* Typing Indicator */}
               {isTyping && (
-                <div className="flex items-center gap-1.5 p-3 rounded-2xl bg-white border border-slate-200/80 w-16 text-slate-400 shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-bounce" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-bounce [animation-delay:0.2s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-bounce [animation-delay:0.4s]" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl rounded-es-xs bg-surface border border-border-hairline shadow-[var(--shadow-subtle)]">
+                  <div className="flex items-center gap-1" aria-hidden="true">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:0.18s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:0.36s]" />
+                  </div>
+                  <span className="text-[11px] text-ink-muted font-sans">
+                    {isAr ? 'جاري التحقق والإجابة...' : 'Preparing answer...'}
+                  </span>
                 </div>
               )}
 
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick Chips Prompts Bar */}
-            <div className="p-2.5 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <span className="text-[10px] text-slate-400 shrink-0 flex items-center gap-1 font-tajawal">
-                <Sparkles className="w-3 h-3 text-indigo-500" />
-                <span>{isAr ? 'مقترحات:' : 'Topics:'}</span>
-              </span>
-              {quickQuestions.map((chip, idx) => (
+            {/* Compact Quick Topics Bar (only shown once chatting starts) */}
+            {hasConversation && (
+              <div className="px-3 py-2 bg-surface border-t border-border-hairline flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <MessageSquareText
+                  className="w-3.5 h-3.5 text-accent shrink-0"
+                  aria-hidden="true"
+                />
+                {quickQuestions.map((chip, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={isTyping}
+                    onClick={() => handleSendMessage(chip.query)}
+                    className="min-h-[30px] px-2.5 py-1 rounded-full bg-canvas hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-ink-secondary hover:text-accent-ink text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Input Composer */}
+            <div className="p-3 bg-surface border-t border-border-hairline space-y-2">
+              <div className="flex items-center gap-2">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSendMessage(inputValue);
+                    }
+                  }}
+                  placeholder={
+                    isAr
+                      ? 'اسأل عن المشاريع، المهارات، أو التوظيف...'
+                      : 'Ask about projects, stack, or hiring...'
+                  }
+                  aria-label={isAr ? 'اكتب استفسارك هنا' : 'Type your message'}
+                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-canvas border border-border-hairline focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm text-ink placeholder:text-ink-muted/75"
+                />
                 <button
-                  key={idx}
                   type="button"
-                  onClick={() => handleSendMessage(chip.query)}
-                  className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                  onClick={() => handleSendMessage(inputValue)}
+                  disabled={!inputValue.trim() || isTyping}
+                  aria-label={isAr ? 'إرسال الرسالة' : 'Send message'}
+                  className="w-11 h-11 rounded-xl bg-lime hover:bg-lime-hover text-ink disabled:opacity-40 transition-colors cursor-pointer shadow-xs active:scale-95 flex items-center justify-center shrink-0"
                 >
-                  {chip.label}
+                  {isAr ? (
+                    <CornerDownLeft className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                  )}
                 </button>
-              ))}
+              </div>
+              <p className="text-[10px] text-center text-ink-muted font-sans">
+                {isAr
+                  ? 'يعمل محلياً من بيانات ملف هديل الموثقة — إجابات فورية بدون تخمين.'
+                  : 'Runs locally on verified portfolio data — instant, grounded answers.'}
+              </p>
             </div>
-
-            {/* Input Form Bar */}
-            <div className="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSendMessage(inputValue)}
-                placeholder={isAr ? 'اكتب استفسارك هنا...' : 'Ask about architecture, tech stack...'}
-                aria-label={isAr ? 'اكتب استفسارك هنا' : 'Type your message'}
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-indigo-600 text-xs text-slate-900 placeholder:text-slate-400 shadow-inner"
-              />
-              <button
-                type="button"
-                onClick={() => handleSendMessage(inputValue)}
-                disabled={!inputValue.trim()}
-                aria-label={isAr ? 'إرسال الرسالة' : 'Send message'}
-                className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 transition-all cursor-pointer shadow-xs active:scale-95"
-              >
-                {isAr ? <CornerDownLeft className="w-4 h-4" /> : <Send className="w-4 h-4" />}
-              </button>
-            </div>
-
           </motion.div>
         )}
       </AnimatePresence>

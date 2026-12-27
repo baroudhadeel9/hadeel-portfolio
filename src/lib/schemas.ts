@@ -32,6 +32,7 @@ export const CertificateSchema = z.object({
   image: z.string(),
   verificationType: z.string(),
   verificationCode: z.string().nullable().optional(),
+  verifyUrl: z.string().url().optional(),
   hours: z.string().optional(),
   hoursAr: z.string().optional(),
   date: z.string().optional(),

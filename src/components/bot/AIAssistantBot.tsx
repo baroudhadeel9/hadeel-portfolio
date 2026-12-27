@@ -101,7 +101,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const replyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messageIdCounter = useRef(0);
 
@@ -118,7 +118,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
 
   useEffect(() => {
     return () => {
-      if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+      abortControllerRef.current?.abort();
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
@@ -130,7 +130,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
   };
 
   const handleReset = () => {
-    if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    abortControllerRef.current?.abort();
     setConversationMessages([]);
     setIsTyping(false);
     setInputValue('');
@@ -149,11 +149,13 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
     }
   };
 
-  const handleSendMessage = (userText: string) => {
+  const handleSendMessage = async (userText: string) => {
     const trimmed = userText.trim();
     if (!trimmed || isTyping) return;
 
-    if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     messageIdCounter.current += 1;
     const userMessage: ChatMessage = {
@@ -163,24 +165,62 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
       timestamp: formatNowTime(isAr),
     };
 
-    setConversationMessages((prev) => [...prev, userMessage]);
+    const nextHistory = [...conversationMessages, userMessage];
+    setConversationMessages(nextHistory);
     setInputValue('');
     setIsTyping(true);
 
-    replyTimerRef.current = setTimeout(() => {
+    let botReply: ChatMessage | null = null;
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: nextHistory.slice(-12).map((m) => ({
+            role: m.sender,
+            text: m.text.slice(0, 1500),
+          })),
+        }),
+        signal: controller.signal,
+      });
+
+      if (res.ok) {
+        const data = (await res.json()) as { success?: boolean; text?: string };
+        if (data.success && data.text) {
+          messageIdCounter.current += 1;
+          botReply = {
+            id: `msg_bot_${messageIdCounter.current}`,
+            sender: 'bot',
+            text: data.text,
+            timestamp: formatNowTime(isAr),
+          };
+        }
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+      // Fall back gracefully to verified local portfolio responses
+    }
+
+    if (controller.signal.aborted) return;
+
+    if (!botReply) {
       messageIdCounter.current += 1;
-      const response = generateAIResponse(trimmed, isAr, profile, closeBotAndScroll);
-      const botMessage: ChatMessage = {
+      const fallback = generateAIResponse(trimmed, isAr, profile, closeBotAndScroll);
+      botReply = {
         id: `msg_bot_${messageIdCounter.current}`,
         sender: 'bot',
-        text: response.text,
-        actions: response.actions,
-        followUps: response.followUps,
+        text: fallback.text,
+        actions: fallback.actions,
+        followUps: fallback.followUps,
         timestamp: formatNowTime(isAr),
       };
-      setConversationMessages((prev) => [...prev, botMessage]);
-      setIsTyping(false);
-    }, 420);
+    }
+
+    setConversationMessages((prev) => [...prev, botReply]);
+    setIsTyping(false);
   };
 
   return (

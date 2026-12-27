@@ -19,7 +19,19 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Parse & Validate Payload
-    const rawBody = await req.json();
+    let rawBody: Record<string, unknown>;
+    try {
+      const parsed: unknown = await req.json();
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        throw new Error('Body must be a JSON object');
+      }
+      rawBody = parsed as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Invalid JSON body' },
+        { status: 400 }
+      );
+    }
 
     // 3. Honeypot Spam Prevention Check
     // If a bot filled out the hidden botField, pretend it succeeded to prevent bot retry adaptations
@@ -70,7 +82,7 @@ export async function POST(req: NextRequest) {
         project_type: projectType,
         message,
         subject: `New Portfolio Inquiry: ${projectType} from ${name}`,
-        from_name: `${name} (Hadeel Baroud Portfolio)`,
+        from_name: `${name} (Eng. Hadeel Emad Baroud Portfolio)`,
       }),
     });
 

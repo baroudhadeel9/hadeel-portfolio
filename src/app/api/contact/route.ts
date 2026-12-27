@@ -12,7 +12,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'تم تجاوز الحد الأقصى للمحاولات. يرجى المحاولة بعد 15 دقيقة / Rate limit exceeded. Try again in 15 minutes.',
+          error:
+            'تم تجاوز الحد الأقصى للمحاولات. يرجى المحاولة بعد 15 دقيقة / Rate limit exceeded. Try again in 15 minutes.',
         },
         { status: 429 }
       );
@@ -27,10 +28,7 @@ export async function POST(req: NextRequest) {
       }
       rawBody = parsed as Record<string, unknown>;
     } catch {
-      return NextResponse.json(
-        { success: false, error: 'Invalid JSON body' },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: 'Invalid JSON body' }, { status: 400 });
     }
 
     // 3. Honeypot Spam Prevention Check
@@ -58,7 +56,9 @@ export async function POST(req: NextRequest) {
     // 4. Server-Side Secret Verification
     const accessKey = process.env.WEB3FORMS_ACCESS_KEY;
     if (!accessKey) {
-      console.error('Critical Security Error: WEB3FORMS_ACCESS_KEY is not configured on the server.');
+      console.error(
+        'Critical Security Error: WEB3FORMS_ACCESS_KEY is not configured on the server.'
+      );
       return NextResponse.json(
         {
           success: false,

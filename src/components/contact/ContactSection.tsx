@@ -7,6 +7,7 @@ import { EditorialSectionHeader } from '@/components/common/EditorialSectionHead
 import { SparkleStar } from '@/components/common/BrandMonogram';
 import { SpotlightCard } from '@/components/common/SpotlightCard';
 import { ContactFormSchema, ContactFormData, Dictionary, ProfileData } from '@/lib/schemas';
+import { getWhatsAppUrl } from '@/lib/site';
 import { ContactInfoCard } from './ContactInfoCard';
 import { ContactSuccessState } from './ContactSuccessState';
 import { ContactForm } from './ContactForm';
@@ -43,7 +44,7 @@ const PROJECT_TYPE_LABELS: Record<string, { ar: string; en: string }> = {
 
 export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, profile }) => {
   const isAr = lang === 'ar';
-  const cleanPhone = (profile.contact.phoneIntl || '970598642728').replace(/[^0-9]/g, '');
+  const whatsappUrl = getWhatsAppUrl(profile.contact.phoneIntl);
 
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -67,7 +68,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
     const validation = ContactFormSchema.safeParse(formData);
     if (!validation.success) {
       const fieldErrors: Record<string, string> = {};
-      validation.error.issues.forEach((issue) => {
+      validation.error.issues.forEach(issue => {
         if (issue.path[0]) {
           fieldErrors[issue.path[0].toString()] = issue.message;
         }
@@ -87,7 +88,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
     const body = encodeURIComponent(formatMessageText());
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${profile.contact.email}&su=${subject}&body=${body}`;
     const mailtoUrl = `mailto:${profile.contact.email}?subject=${subject}&body=${body}`;
-    const win = window.open(gmailUrl, '_blank');
+    const win = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
     if (!win) {
       window.location.href = mailtoUrl;
     }
@@ -149,8 +150,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
     setIsSubmitting(true);
     setSubmitSuccess(true);
     setSentVia('whatsapp');
-    const text = encodeURIComponent(formatMessageText());
-    window.location.href = `https://wa.me/${cleanPhone}?text=${text}`;
+    window.location.href = getWhatsAppUrl(profile.contact.phoneIntl, formatMessageText());
     setIsSubmitting(false);
   };
 
@@ -211,7 +211,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
                     isAr={isAr}
                     dict={dict}
                     email={profile.contact.email}
-                    cleanPhone={cleanPhone}
+                    whatsappUrl={whatsappUrl}
                     sentVia={sentVia}
                     onReset={handleReset}
                   />
@@ -224,7 +224,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
                     apiError={apiError}
                     isSubmitting={isSubmitting}
                     onChange={setFormData}
-                    onSubmit={(e) => void handleDirectSubmit(e)}
+                    onSubmit={e => void handleDirectSubmit(e)}
                     onWhatsApp={handleSendViaWhatsApp}
                   />
                 )}

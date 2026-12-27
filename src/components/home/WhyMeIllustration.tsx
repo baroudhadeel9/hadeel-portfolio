@@ -113,12 +113,7 @@ export const WhyMeIllustration: React.FC = () => (
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M52 33L44 56"
-        stroke="#B7CE76"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
+      <path d="M52 33L44 56" stroke="#B7CE76" strokeWidth="3.2" strokeLinecap="round" />
       <path
         d="M60 37L70 44.5L60 52"
         stroke="#7A5179"
@@ -138,7 +133,10 @@ export const WhyMeIllustration: React.FC = () => (
       <rect x="26" y="48" width="38" height="13" rx="4" fill="#B7CE76" />
       <rect x="70" y="48" width="42" height="13" rx="4" fill="#F0E5F0" />
       {/* Laptop Base */}
-      <path d="M0 76H138L131 85C129.6 86.8 127.4 88 125 88H13C10.6 88 8.4 86.8 7 85L0 76Z" fill="#46394A" />
+      <path
+        d="M0 76H138L131 85C129.6 86.8 127.4 88 125 88H13C10.6 88 8.4 86.8 7 85L0 76Z"
+        fill="#46394A"
+      />
       <rect x="52" y="76" width="34" height="4" rx="2" fill="#CCB9AA" />
     </g>
 

@@ -1,17 +1,10 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import {
-  X,
-  Code2,
-  Copy,
-  Check,
-  Terminal,
-  ExternalLink,
-  CheckCircle2,
-} from 'lucide-react';
+import React, { useRef } from 'react';
+import { X, Code2, Copy, Check, Terminal, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { SkillDetail } from './types';
 import { useModalFocus } from '@/hooks/useModalFocus';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
 interface SkillInspectorModalProps {
   skill: SkillDetail | null;
@@ -24,18 +17,13 @@ export const SkillInspectorModal: React.FC<SkillInspectorModalProps> = ({
   onClose,
   isAr,
 }) => {
-  const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const { isCopied, copy } = useCopyToClipboard();
+  const copiedCode = isCopied('code');
   const modalRef = useRef<HTMLDivElement>(null);
 
   useModalFocus(Boolean(skill), onClose, modalRef);
 
   if (!skill) return null;
-
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
 
   return (
     <div
@@ -49,7 +37,7 @@ export const SkillInspectorModal: React.FC<SkillInspectorModalProps> = ({
         ref={modalRef}
         tabIndex={-1}
         className="w-full max-w-2xl bg-surface rounded-3xl border border-border-hairline shadow-[var(--shadow-modal)] overflow-hidden max-h-[90vh] flex flex-col relative modal-panel-enter text-ink focus:outline-none"
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-border-hairline flex items-start justify-between gap-4 bg-canvas">
@@ -116,7 +104,10 @@ export const SkillInspectorModal: React.FC<SkillInspectorModalProps> = ({
             >
               <div className="flex items-center gap-2 text-xs text-canvas font-mono">
                 <Code2 className="w-3.5 h-3.5 text-lime" aria-hidden="true" />
-                <span>{skill.id}.{skill.codeLang === 'sql' ? 'sql' : skill.codeLang === 'php' ? 'php' : 'ts'}</span>
+                <span>
+                  {skill.id}.
+                  {skill.codeLang === 'sql' ? 'sql' : skill.codeLang === 'php' ? 'php' : 'ts'}
+                </span>
                 <span className="px-1.5 py-0.5 rounded bg-accent/60 text-canvas text-[10px] uppercase">
                   {skill.codeLang}
                 </span>
@@ -124,16 +115,14 @@ export const SkillInspectorModal: React.FC<SkillInspectorModalProps> = ({
 
               <button
                 type="button"
-                onClick={() => handleCopyCode(skill.codeSnippet)}
+                onClick={() => void copy(skill.codeSnippet, 'code')}
                 aria-label={isAr ? 'نسخ مقتطف الكود' : 'Copy code snippet'}
                 className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-canvas flex items-center gap-1.5 transition-colors cursor-pointer text-xs font-sans font-medium"
               >
                 {copiedCode ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-lime" aria-hidden="true" />
-                    <span className="text-lime font-semibold">
-                      {isAr ? 'تم النسخ' : 'Copied'}
-                    </span>
+                    <span className="text-lime font-semibold">{isAr ? 'تم النسخ' : 'Copied'}</span>
                   </>
                 ) : (
                   <>

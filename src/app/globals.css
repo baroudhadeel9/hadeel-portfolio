@@ -1,9 +1,10 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme inline {
-  --font-display: var(--font-playfair), var(--font-almarai), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-playfair), var(--font-almarai), Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-inter), var(--font-almarai), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* 60-30-10 Editorial Brand Palette (Sampled from Hadeel Baroud Identity) */
   /* 60% Warm Cream / Ivory Canvas */
@@ -49,7 +50,8 @@
     --accent-primary: #7a5179;
     --accent-lime: #b7ce76;
     --shadow-card: 0 1px 2px 0 rgba(35, 24, 41, 0.04), 0 6px 20px -6px rgba(35, 24, 41, 0.06);
-    --shadow-card-hover: 0 14px 32px -8px rgba(35, 24, 41, 0.12), 0 3px 8px -2px rgba(35, 24, 41, 0.05);
+    --shadow-card-hover:
+      0 14px 32px -8px rgba(35, 24, 41, 0.12), 0 3px 8px -2px rgba(35, 24, 41, 0.05);
     --shadow-modal: 0 28px 64px -14px rgba(35, 24, 41, 0.28);
   }
 
@@ -66,7 +68,12 @@
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
   }
 
@@ -78,7 +85,7 @@
 }
 
 /* Bilingual Arabic RTL overrides preserving Almarai clarity */
-[dir="rtl"] {
+[dir='rtl'] {
   --font-display: var(--font-almarai), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: var(--font-almarai), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-family: var(--font-sans);
@@ -88,29 +95,29 @@
   -webkit-font-smoothing: antialiased;
 }
 
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3,
-[dir="rtl"] h4,
-[dir="rtl"] h5,
-[dir="rtl"] h6,
-[dir="rtl"] p,
-[dir="rtl"] span,
-[dir="rtl"] a,
-[dir="rtl"] button {
+[dir='rtl'] h1,
+[dir='rtl'] h2,
+[dir='rtl'] h3,
+[dir='rtl'] h4,
+[dir='rtl'] h5,
+[dir='rtl'] h6,
+[dir='rtl'] p,
+[dir='rtl'] span,
+[dir='rtl'] a,
+[dir='rtl'] button {
   letter-spacing: 0;
 }
 
-[dir="rtl"] h1,
-[dir="rtl"] h2 {
+[dir='rtl'] h1,
+[dir='rtl'] h2 {
   line-height: 1.32;
 }
 
-[dir="rtl"] h3 {
+[dir='rtl'] h3 {
   line-height: 1.4;
 }
 
-[dir="rtl"] p {
+[dir='rtl'] p {
   line-height: 1.75;
 }
 

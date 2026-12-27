@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const GithubIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+export const GithubIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg
     viewBox="0 0 24 24"
     fill="currentColor"
@@ -16,7 +16,7 @@ export const GithubIcon = ({ className = "w-4 h-4" }: { className?: string }) =>
   </svg>
 );
 
-export const LinkedinIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+export const LinkedinIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg
     viewBox="0 0 24 24"
     fill="currentColor"
@@ -28,7 +28,7 @@ export const LinkedinIcon = ({ className = "w-4 h-4" }: { className?: string }) 
   </svg>
 );
 
-export const WhatsAppIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+export const WhatsAppIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg
     viewBox="0 0 24 24"
     fill="currentColor"

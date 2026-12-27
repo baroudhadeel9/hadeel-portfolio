@@ -21,10 +21,7 @@ export interface ScrollSpyResult {
  * @param offset - Vertical pixel offset threshold to trigger section activation (default: 180px).
  * @returns Object containing `activeSection`, `setActiveSection`, and `scrollProgress`.
  */
-export function useScrollSpy(
-  sectionIds: string[],
-  offset = 180
-): ScrollSpyResult {
+export function useScrollSpy(sectionIds: string[], offset = 180): ScrollSpyResult {
   const [activeSection, setActiveSection] = useState<string>(sectionIds[0] || 'about');
   const [scrollProgress, setScrollProgress] = useState<number>(0);
 

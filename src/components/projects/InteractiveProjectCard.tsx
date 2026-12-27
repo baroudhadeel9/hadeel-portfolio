@@ -153,10 +153,7 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
           <div className="pt-3.5 border-t border-border-hairline space-y-2.5 min-h-[5.25rem] flex-1">
             {proj.features.slice(0, 2).map((feat, fIdx) => (
               <div key={fIdx} className="flex items-start gap-2 text-xs text-ink-secondary">
-                <CheckCircle2
-                  className="w-4 h-4 text-accent shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
+                <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" />
                 <span className="font-sans leading-snug font-medium text-ink line-clamp-2">
                   {isAr ? feat.title.ar : feat.title.en}
                 </span>

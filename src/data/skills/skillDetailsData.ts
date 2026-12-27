@@ -5,9 +5,9 @@ export const skillDetailsMap: Record<string, Partial<SkillDetail>> = {
     id: 'ai-agents',
     runtime: 'Modern LLMs / Structured Tool Calling Engine',
     benchmark: 'Zero Hallucination with Zod Schemas',
-    role: { 
-      ar: 'استدعاء النماذج الذكية وهيكلة مخرجات JSON وتكامل أدوات الوكلاء البرمجية (Agentic Tools).', 
-      en: 'Structured JSON generation, dynamic prompt tuning, and agentic tool invocation.' 
+    role: {
+      ar: 'استدعاء النماذج الذكية وهيكلة مخرجات JSON وتكامل أدوات الوكلاء البرمجية (Agentic Tools).',
+      en: 'Structured JSON generation, dynamic prompt tuning, and agentic tool invocation.',
     },
     projectLink: { name: 'المساعد الذكي في منصة Coach Space' },
     codeLang: 'typescript',
@@ -26,14 +26,14 @@ export async function allocateSmartSeat(req: ReservationIntent) {
       ar: [
         'بناء وكلاء أذكياء قادرين على استدعاء دوال برمجية محددة بدقة (Structured Tool Calling)',
         'هندسة مطالبات متقدمة (Advanced Prompting) لضمان دقة الإجابات وخفض استهلاك الـ Tokens',
-        'تدقيق صارم على مخرجات النماذج باستخدام Schemas معتمدة'
+        'تدقيق صارم على مخرجات النماذج باستخدام Schemas معتمدة',
       ],
       en: [
         'Architected tool-calling agents with strict Zod schema validation',
         'Engineered optimized system prompts reducing token overhead and hallucinations',
-        'Integrated real-time function calling into mission-critical workflows'
-      ]
-    }
+        'Integrated real-time function calling into mission-critical workflows',
+      ],
+    },
   },
 
   'Prompt Engineering & Tool Use': {
@@ -42,7 +42,7 @@ export async function allocateSmartSeat(req: ReservationIntent) {
     benchmark: 'Zero Hallucination with Schemas',
     role: {
       ar: 'صياغة التعليمات الهندسية الدقيقة وتوجيه النماذج للالتزام الصارم بقواعد العمل.',
-      en: 'System instruction tuning, structured schemas, and zero-hallucination guardrails.'
+      en: 'System instruction tuning, structured schemas, and zero-hallucination guardrails.',
     },
     projectLink: { name: 'نظام الاستشارة الذكي في Coach Space' },
     codeLang: 'typescript',
@@ -57,14 +57,14 @@ Rules:
       ar: [
         'توجيه النماذج التوليدية للامتثال الصارم لقواعد الطاقة الشمسية المحدودة في غزة',
         'تقنيات التفكير المتسلسل (Chain-of-Thought) لحل التضاربات المعقدة في الحجوزات',
-        'تأمين المدخلات ضد هجمات كسر السياق (Prompt Injection Defense)'
+        'تأمين المدخلات ضد هجمات كسر السياق (Prompt Injection Defense)',
       ],
       en: [
         'Constrained LLM reasoning to adhere to solar battery threshold limits in Gaza',
         'Leveraged Chain-of-Thought chains for automated conflict resolution in bookings',
-        'Hardened agent prompts against jailbreaks and prompt injection attempts'
-      ]
-    }
+        'Hardened agent prompts against jailbreaks and prompt injection attempts',
+      ],
+    },
   },
 
   'AI-Powered Code Automation': {
@@ -73,7 +73,7 @@ Rules:
     benchmark: '4x Engineering Velocity',
     role: {
       ar: 'أتمتة دورة حياة التطوير البرمجي واختبار الوحدات البرمجية آلياً.',
-      en: 'Accelerating refactoring, regression testing, and CI/CD validation via agent CLI.'
+      en: 'Accelerating refactoring, regression testing, and CI/CD validation via agent CLI.',
     },
     projectLink: { name: 'بيئة تطوير مشروعي EduHub و Coach Space' },
     codeLang: 'bash',
@@ -85,14 +85,14 @@ agent-cli --prompt "Refactor seat booking transaction to use DB::transaction wit
       ar: [
         'تسريع فحص وتدقيق الأكواد واكتشاف الثغرات المعمارية مبكراً',
         'أتمتة كتابة اختبارات التكامل والوحدات (Unit & Integration Tests)',
-        'تطبيق أفضل ممارسات Git وعمليات الـ Pull Requests المنظمة'
+        'تطبيق أفضل ممارسات Git وعمليات الـ Pull Requests المنظمة',
       ],
       en: [
         'Automated static analysis and early architectural defect discovery',
         'Synthesized test suites with robust coverage for edge cases',
-        'Streamlined Git branches, clean atomic commits, and pull requests'
-      ]
-    }
+        'Streamlined Git branches, clean atomic commits, and pull requests',
+      ],
+    },
   },
 
   'LLM Integration in Web Apps': {
@@ -101,7 +101,7 @@ agent-cli --prompt "Refactor seat booking transaction to use DB::transaction wit
     benchmark: 'Fluid Streaming UI at 60fps',
     role: {
       ar: 'ربط واجهات الويب بنماذج الذكاء الاصطناعي مع تدفق لحظي للبيانات (SSE).',
-      en: 'Real-time Server-Sent Events streaming directly into responsive React UI.'
+      en: 'Real-time Server-Sent Events streaming directly into responsive React UI.',
     },
     projectLink: { name: 'محرر ومساعد المحتوى في Coach Space CMS' },
     codeLang: 'typescript',
@@ -119,14 +119,14 @@ export async function POST(req: Request) {
       ar: [
         'بث فوري للكلمات (Token Streaming) يمنح المستخدم استجابة مرئية فورية بدون انتظار',
         'إدارة التخزين المؤقت (Caching) للاستعلامات الشائعة لخفض التكاليف',
-        'تصميم واجهات تدعم التراجع وإيقاف التوليد في أي لحظة'
+        'تصميم واجهات تدعم التراجع وإيقاف التوليد في أي لحظة',
       ],
       en: [
         'Zero-wait streaming responses with smooth React state transitions',
         'Implemented semantic caching layers for repeated administrative queries',
-        'User-controlled cancellation via AbortController'
-      ]
-    }
+        'User-controlled cancellation via AbortController',
+      ],
+    },
   },
 
   'React 19 & Next.js (App Router)': {
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
     benchmark: '180ms TTFB / Partial Pre-rendering',
     role: {
       ar: 'معمارية الـ Server Components والتصيير الجزئي (PPR) مع أداء خفيف وفائق السرعة.',
-      en: 'React Server Components, dynamic streaming, and zero client bundle overhead.'
+      en: 'React Server Components, dynamic streaming, and zero client bundle overhead.',
     },
     projectLink: { name: 'منصة EduHub Gaza + منصة Coach Space', url: 'https://gazaeduhub.com' },
     codeLang: 'typescript',
@@ -159,14 +159,14 @@ export default async function WorkshopPage({ params }: { params: { id: string } 
       ar: [
         'اعتماد أحدث إصدارات React 19 والـ Actions لإدارة النماذج والبيانات بسلاسة',
         'فصل منطق الخادم (Server Components) عن الواجهة التفاعلية لتقليل حجم الحزمة للعميل',
-        'تحسين أوقات التحميل عبر Turbopack والتحميل المسبق الذكي للمسارات'
+        'تحسين أوقات التحميل عبر Turbopack والتحميل المسبق الذكي للمسارات',
       ],
       en: [
         'Adopted React 19 server actions for declarative form submissions and data sync',
         'Strict separation between Server Components and client interactivity',
-        'Sub-200ms initial page paint powered by Turbopack engine optimizations'
-      ]
-    }
+        'Sub-200ms initial page paint powered by Turbopack engine optimizations',
+      ],
+    },
   },
 
   'Tailwind CSS & Responsive UI': {
@@ -175,7 +175,7 @@ export default async function WorkshopPage({ params }: { params: { id: string } 
     benchmark: '0ms Runtime Overhead / Perfect Lighthouse',
     role: {
       ar: 'بناء نظم تصميم متكاملة ومتوافقة مع كل الشاشات والهواتف بدون أي تضخم في الأكواد.',
-      en: 'Utility-first modern design token systems with fluid typography and dark/light palettes.'
+      en: 'Utility-first modern design token systems with fluid typography and dark/light palettes.',
     },
     projectLink: { name: 'مطبق في جميع واجهات المشاريع المنفذة' },
     codeLang: 'css',
@@ -190,14 +190,14 @@ export default async function WorkshopPage({ params }: { params: { id: string } 
       ar: [
         'تصميم متجاوب بالكامل يبدأ من شاشات الهواتف الصغيرة حتى شاشات الـ 4K',
         'نظام ألوان وتدرجات هادئة وعصرية مريحة للعين ومطابقة لمعايير WCAG لإمكانية الوصول',
-        'استخدام متغيرات CSS الحديثة للتحويل السريع بين اللغات والاتجاهات'
+        'استخدام متغيرات CSS الحديثة للتحويل السريع بين اللغات والاتجاهات',
       ],
       en: [
         'Mobile-first responsive fluid layouts spanning mobile to ultra-wide displays',
         'Strict accessibility contrast adhering to WCAG 2.1 AA standards',
-        'Zero-runtime overhead compiling into hyper-compact utility stylesheets'
-      ]
-    }
+        'Zero-runtime overhead compiling into hyper-compact utility stylesheets',
+      ],
+    },
   },
 
   'TypeScript & Zod Validation': {
@@ -206,7 +206,7 @@ export default async function WorkshopPage({ params }: { params: { id: string } 
     benchmark: '100% Type Coverage / Zero Runtime Crashes',
     role: {
       ar: 'حماية شاملة لكافة مسارات البيانات ونقاط الاتصال بالـ API ومنع أخطاء الـ Type Error.',
-      en: 'End-to-end schema validation guarding against corrupted payloads and edge cases.'
+      en: 'End-to-end schema validation guarding against corrupted payloads and edge cases.',
     },
     projectLink: { name: 'نظام التحقق في منصة EduHub و Coach Space' },
     codeLang: 'typescript',
@@ -224,14 +224,14 @@ export type ReservationPayload = z.infer<typeof ReservationPayloadSchema>;`,
       ar: [
         'تدقيق صارم على طرف العميل وطرف الخادم بنفس الـ Schema الموحدة',
         'حماية المنظومة من بيانات الدخول المشوهة أو الثغرات المتعلقة بأنواع المدخلات',
-        'تحسين تجربة التطوير مع إكمال تلقائي (IntelliSense) فائق الدقة'
+        'تحسين تجربة التطوير مع إكمال تلقائي (IntelliSense) فائق الدقة',
       ],
       en: [
         'Unified schema validation executed across both client forms and server routes',
         'Zero runtime type regressions through strict compiler flag enforcement',
-        'Instant autocompletion and compiler hints accelerating team refactoring'
-      ]
-    }
+        'Instant autocompletion and compiler hints accelerating team refactoring',
+      ],
+    },
   },
 
   'Bilingual i18n & RTL Layouts': {
@@ -240,7 +240,7 @@ export type ReservationPayload = z.infer<typeof ReservationPayloadSchema>;`,
     benchmark: 'Seamless 0ms Layout Flip',
     role: {
       ar: 'دعم أصيل ومتكامل للغتين العربية (RTL) والإنجليزية (LTR) مع مراعاة تفاصيل الخطوط.',
-      en: 'Native bidirectional layout architecture with dynamic font switching.'
+      en: 'Native bidirectional layout architecture with dynamic font switching.',
     },
     projectLink: { name: 'معرض الأعمال الشخصي + Coach Space + EduHub' },
     codeLang: 'typescript',
@@ -256,14 +256,14 @@ useEffect(() => {
       ar: [
         'معالجة دقيقة للمسافات وهوامش الأزرار والـ Flex/Grid تلقائياً عند تغيير اللغة',
         'خطوط عصرية (Cairo للعربية و Plus Jakarta Sans للإنجليزية) تضمن أقصى درجات القراءة',
-        'هيكلة قواميس الترجمة في ملفات JSON منظمة وسهلة التعديل والإضافة'
+        'هيكلة قواميس الترجمة في ملفات JSON منظمة وسهلة التعديل والإضافة',
       ],
       en: [
         'Bi-directional CSS logic automatically flipping paddings, flex orders, and icons',
         'Tailored typography pairing crisp Arabic fonts with modern Latin sans-serifs',
-        'Clean dictionary separation with localized fallback mechanisms'
-      ]
-    }
+        'Clean dictionary separation with localized fallback mechanisms',
+      ],
+    },
   },
 
   'Modern JavaScript (ES6+)': {
@@ -272,9 +272,12 @@ useEffect(() => {
     benchmark: 'Microsecond Execution',
     role: {
       ar: 'برمجة واجهات فائقة الخفة بدون مكتبات زائدة واستثمار إمكانيات المتصفح الحديث.',
-      en: 'Vanilla ES6+ patterns, asynchronous streams, and lightweight client persistence.'
+      en: 'Vanilla ES6+ patterns, asynchronous streams, and lightweight client persistence.',
     },
-    projectLink: { name: 'تطبيق TO-Do Task Manager على Vercel', url: 'https://to-do-rho-rouge.vercel.app' },
+    projectLink: {
+      name: 'تطبيق TO-Do Task Manager على Vercel',
+      url: 'https://to-do-rho-rouge.vercel.app',
+    },
     codeLang: 'javascript',
     codeSnippet: `// Zero-dependency Local Storage Synced Task Engine
 const syncTaskStorage = (task) => {
@@ -287,14 +290,14 @@ const syncTaskStorage = (task) => {
       ar: [
         'معتمدة عبر 4 شهادات تدريبية تخصصية في جافاسكريبت المتقدمة',
         'إتقان الـ Async/Await والـ Event Loop وإدارة الذاكرة والـ Closures',
-        'بناء تطبيقات صفرية الاعتماديات (Zero-dependency) تعمل بسرعة مذهلة'
+        'بناء تطبيقات صفرية الاعتماديات (Zero-dependency) تعمل بسرعة مذهلة',
       ],
       en: [
         'Backed by 4 specialized advanced JavaScript certification credentials',
         'Deep mastery of Async/Await, Microtask Queue, Closures, and memory profiling',
-        'Engineered zero-dependency web applications with instant browser boot'
-      ]
-    }
+        'Engineered zero-dependency web applications with instant browser boot',
+      ],
+    },
   },
 
   'State Management & Performance': {
@@ -303,7 +306,7 @@ const syncTaskStorage = (task) => {
     benchmark: 'Instant <16ms UI Updates',
     role: {
       ar: 'تحديثات متفائلة (Optimistic UI) وإدارة نظيفة لحالة التطبيق بدون إعادة تصيير زائدة.',
-      en: 'Predictable state machines, optimistic UI updates, and memoized selector pipelines.'
+      en: 'Predictable state machines, optimistic UI updates, and memoized selector pipelines.',
     },
     projectLink: { name: 'سلة المشتريات ومسارات التعلم في Coach Space' },
     codeLang: 'typescript',
@@ -318,14 +321,14 @@ const useSeatStore = create((set) => ({
       ar: [
         'تطبيق التحديث المتفائل: يشعر المستخدم بحدوث الحجز فوراً بينما يتم التثبيت في الخلفية',
         'تقليل عمليات إعادة التصيير (Re-renders) عبر التجزئة الدقيقة للـ Context',
-        'مراقبة الأداء واختبار مقاييس Core Web Vitals (LCP, INP, CLS)'
+        'مراقبة الأداء واختبار مقاييس Core Web Vitals (LCP, INP, CLS)',
       ],
       en: [
         'Optimistic updates providing zero perceived latency for critical user actions',
         'Eliminated unnecessary tree re-renders through fine-grained selectors',
-        'Continuous monitoring of Core Web Vitals scores with green benchmarks'
-      ]
-    }
+        'Continuous monitoring of Core Web Vitals scores with green benchmarks',
+      ],
+    },
   },
 
   'Supabase & PostgreSQL Cloud': {
@@ -334,7 +337,7 @@ const useSeatStore = create((set) => ({
     benchmark: '12ms Direct DB Query / High Availability',
     role: {
       ar: 'قاعدة بيانات علائقية سحابية موحدة مع حماية الصفوف (RLS) ومزامنة فورية للبيانات.',
-      en: 'Relational data persistence with strict Row-Level Security and real-time subscriptions.'
+      en: 'Relational data persistence with strict Row-Level Security and real-time subscriptions.',
     },
     projectLink: { name: 'قاعدة بيانات منصة EduHub و Coach Space' },
     codeLang: 'sql',
@@ -349,14 +352,14 @@ CREATE INDEX idx_reservations_seat_date ON reservations(seat_id, reservation_dat
       ar: [
         'حماية على مستوى الصفوف (Row Level Security) تضمن أمان بيانات كل طالب ومستخدم',
         'فهارس متقدمة (Indexes) لتسريع استعلامات الجداول الضخمة إلى بضعة أجزاء من الألف من الثانية',
-        'ربط سحابي مستقر في أيرلندا (eu-west-1) مع نسخ احتياطي دائم'
+        'ربط سحابي مستقر في أيرلندا (eu-west-1) مع نسخ احتياطي دائم',
       ],
       en: [
         'Audited Row-Level Security (RLS) ensuring strict tenant isolation',
         'Optimized composite indexes reducing seat lookup queries to sub-15ms',
-        'Cloud-hosted resilient persistence in Ireland region with automated replication'
-      ]
-    }
+        'Cloud-hosted resilient persistence in Ireland region with automated replication',
+      ],
+    },
   },
 
   'Laravel 11 REST API': {
@@ -365,7 +368,7 @@ CREATE INDEX idx_reservations_seat_date ON reservations(seat_id, reservation_dat
     benchmark: '45ms API Endpoint Response',
     role: {
       ar: 'خادم الباك إند المركزي لمعالجة العمليات الحساسة وإدارة الجلسات والأمان.',
-      en: 'Central API gateway enforcing business rules, Sanctum authentication, and rate-limiting.'
+      en: 'Central API gateway enforcing business rules, Sanctum authentication, and rate-limiting.',
     },
     projectLink: { name: 'خادم الباك إند لمنصة EduHub Gaza' },
     codeLang: 'php',
@@ -389,14 +392,14 @@ public function reserveSeat(Request $request)
       ar: [
         'منع حجز المقعد نفسه مرتين عبر القفل التشاؤمي (lockForUpdate) في قاعدة البيانات',
         'توثيق وإصدار توكنات آمنة للمستخدمين والمشرفين عبر Laravel Sanctum',
-        'هيكلة برمجية نظيفة تعتمد على الـ Services و Controllers و Form Requests'
+        'هيكلة برمجية نظيفة تعتمد على الـ Services و Controllers و Form Requests',
       ],
       en: [
         'Prevented seat double-booking collisions via atomic pessimistic locks (lockForUpdate)',
         'Secured endpoint authorizations using lightweight Laravel Sanctum bearer tokens',
-        'Structured modular service layers isolating HTTP transport from business workflows'
-      ]
-    }
+        'Structured modular service layers isolating HTTP transport from business workflows',
+      ],
+    },
   },
 
   'Node.js & Express REST APIs': {
@@ -405,7 +408,7 @@ public function reserveSeat(Request $request)
     benchmark: 'Non-blocking Event-Driven I/O',
     role: {
       ar: 'بناء خوادم وسيطة خفيفة وخدمات مصغرة لمعالجة البيانات والربط مع الخدمات السحابية.',
-      en: 'Lightweight asynchronous microservices, webhook dispatchers, and API proxies.'
+      en: 'Lightweight asynchronous microservices, webhook dispatchers, and API proxies.',
     },
     projectLink: { name: 'خدمات التكامل والوكلاء البرمجية' },
     codeLang: 'typescript',
@@ -424,14 +427,14 @@ app.post('/api/webhook/brevo', async (req, res) => {
       ar: [
         'معالجة الـ Webhooks الواردة من بوابات البريد والرسائل (Brevo API) بكفاءة',
         'تأمين نقاط الاتصال عبر محددات السرعة (Rate Limiting) وحزم Helmet',
-        'معالجة غير متزامنة (Non-blocking I/O) تضمن عدم توقف الخادم تحت الضغط'
+        'معالجة غير متزامنة (Non-blocking I/O) تضمن عدم توقف الخادم تحت الضغط',
       ],
       en: [
         'Scalable asynchronous webhook handling for email/SMS transactional triggers',
         'Hardened endpoints with IP rate limiters, CORS whitelisting, and Helmet headers',
-        'Non-blocking event loop utilization maintaining high concurrency throughput'
-      ]
-    }
+        'Non-blocking event loop utilization maintaining high concurrency throughput',
+      ],
+    },
   },
 
   'Python & Data Algorithms': {
@@ -440,7 +443,7 @@ app.post('/api/webhook/brevo', async (req, res) => {
     benchmark: 'Verified Algorithms Rigor',
     role: {
       ar: 'تحليل البيانات، أتمتة المهام الحسابية، وحل المسائل البرمجية المعقدة.',
-      en: 'Data transformation scripts, algorithmic efficiency, and automation routines.'
+      en: 'Data transformation scripts, algorithmic efficiency, and automation routines.',
     },
     projectLink: { name: 'معتمد رسمياً بشهادة STEP (30 ساعة تدريبية)' },
     codeLang: 'python',
@@ -461,14 +464,14 @@ def optimize_seat_quotas(applicants: list[dict], max_wattage: int) -> list[str]:
       ar: [
         'معتمدة رسمياً بشهادة معتمدة من برنامج STEP المتخصص (30 ساعة تدريبية)',
         'إتقان هياكل البيانات (Stacks, Queues, Graphs, Hash Maps) والخوارزميات',
-        'بناء نصوص أتمتة برمجية لمعالجة وتنظيف البيانات وتصدير التقارير'
+        'بناء نصوص أتمتة برمجية لمعالجة وتنظيف البيانات وتصدير التقارير',
       ],
       en: [
         'Certified completion of STEP Intensive 30-Hour Python & Data program',
         'Fluency in data structures, Big-O complexity analysis, and heuristic search',
-        'Automated ETL scripts for sanitizing operational telemetry and exports'
-      ]
-    }
+        'Automated ETL scripts for sanitizing operational telemetry and exports',
+      ],
+    },
   },
 
   'Software Architecture Design': {
@@ -477,7 +480,7 @@ def optimize_seat_quotas(applicants: list[dict], max_wattage: int) -> list[str]:
     benchmark: 'High Cohesion / Loose Coupling',
     role: {
       ar: 'فصل طبقات النظام وتصميم أنظمة برمجية قابلة للصيانة والتوسع لسنوات قادمة.',
-      en: 'Strict boundary decoupling, testability, and architectural patterns.'
+      en: 'Strict boundary decoupling, testability, and architectural patterns.',
     },
     projectLink: { name: 'معتمد بشهادة كود ماب 2026 (144 ساعة تدريبية)' },
     codeLang: 'typescript',
@@ -498,14 +501,14 @@ export class SeatBookingUseCase {
       ar: [
         'معتمدة بشهادة كود ماب 2026 المكثفة (144 ساعة تدريبية متخصصة)',
         'فصل منطق العمل (Domain Business Logic) عن واجهات العرض ومكتبات قواعد البيانات',
-        'تصميم برمجيات مرنة يمكن استبدال أي طبقة فيها دون التأثير على استقرار النظام'
+        'تصميم برمجيات مرنة يمكن استبدال أي طبقة فيها دون التأثير على استقرار النظام',
       ],
       en: [
         'Certified via CodeMap 2026 Intensive Fellowship (144 accredited hours)',
         'Decoupled core domain logic from specific UI frameworks and ORMs',
-        'Engineered enterprise systems resilient to library migrations and tech pivots'
-      ]
-    }
+        'Engineered enterprise systems resilient to library migrations and tech pivots',
+      ],
+    },
   },
 
   'Clean Code & Code Mapping': {
@@ -514,7 +517,7 @@ export class SeatBookingUseCase {
     benchmark: 'Audited Readability & Maintainability',
     role: {
       ar: 'كتابة أكواد نظيفة ذاتية التوثيق تلتزم بمبادئ SOLID وتقلل تكلفة الصيانة المستقبلية.',
-      en: 'Self-documenting codebase architecture, automated linters, and low cognitive load.'
+      en: 'Self-documenting codebase architecture, automated linters, and low cognitive load.',
     },
     projectLink: { name: 'معتمد في كود ماب 2026 ومطبق في جميع المشاريع' },
     codeLang: 'typescript',
@@ -534,14 +537,14 @@ class ChargerWattageGuard {
       ar: [
         'الالتزام الصارم بمبادئ SOLID الخمسة لتصميم كائنات برمجية واضحة ومحددة المسؤولية',
         'تسميات معبرة للمتغيرات والدوال تجعل الكود سهل الفهم لأي مهندس ينضم للفريق',
-        'مراجعة دورية للأكواد (Code Review) لمنع تراكم الديون التقنية (Technical Debt)'
+        'مراجعة دورية للأكواد (Code Review) لمنع تراكم الديون التقنية (Technical Debt)',
       ],
       en: [
         'Strict adherence to SOLID principles ensuring modular, focused software units',
         'Self-documenting declarative naming reducing onboarding friction for teams',
-        'Proactive refactoring cycles preventing technical debt accumulation'
-      ]
-    }
+        'Proactive refactoring cycles preventing technical debt accumulation',
+      ],
+    },
   },
 
   'Git & Collaborative Workflows': {
@@ -550,7 +553,7 @@ class ChargerWattageGuard {
     benchmark: 'Zero Conflict Merges',
     role: {
       ar: 'إدارة الفروع البرمجية، توثيق التغييرات، وتنظيم عمليات الدمج والـ Releases.',
-      en: 'Branching strategies, semantic release management, and peer review hygiene.'
+      en: 'Branching strategies, semantic release management, and peer review hygiene.',
     },
     projectLink: { name: 'مستودعات مشاريع Hadeel-Baroud على GitHub' },
     codeLang: 'bash',
@@ -563,14 +566,14 @@ git push origin feature/pessimistic-seat-locking`,
       ar: [
         'استخدام الـ Conventional Commits لتوثيق تاريخ التغييرات بوضوح ودقة',
         'إدارة التفرعات (Feature Branches) والدمج السلس دون تضاربات برمجية',
-        'تنظيم مستودعات GitHub مع توثيق شامل في ملفات README و Schemas'
+        'تنظيم مستودعات GitHub مع توثيق شامل في ملفات README و Schemas',
       ],
       en: [
         'Semantic conventional commit standards powering automated changelogs',
         'Disciplined branch isolation preventing regressions in production pipelines',
-        'Exemplary GitHub repository hygiene with complete architectural documentation'
-      ]
-    }
+        'Exemplary GitHub repository hygiene with complete architectural documentation',
+      ],
+    },
   },
 
   'Scalable Systems Engineering': {
@@ -579,7 +582,7 @@ git push origin feature/pessimistic-seat-locking`,
     benchmark: 'Deep Hardware & Software Synergy',
     role: {
       ar: 'فهم عميق لكيفية عمل المعالج، الذاكرة، والشبكات لبناء برمجيات عالية الكفاءة.',
-      en: 'Holistic computing perspective blending hardware limits, concurrency, and web scale.'
+      en: 'Holistic computing perspective blending hardware limits, concurrency, and web scale.',
     },
     projectLink: { name: 'تخصص هندسة أنظمة الحاسوب — جامعة الأزهر بغزة' },
     codeLang: 'c',
@@ -593,13 +596,13 @@ typedef struct {
       ar: [
         'خريجة هندسة أنظمة الحاسوب بمرتبة شرف — جامعة الأزهر بغزة',
         'إدراك عملي للتزامن (Concurrency)، الـ Deadlocks، وكفاءة استهلاك الذاكرة',
-        'القدرة على حل التحديات التقنية غير التقليدية بحلول برمجية مبتكرة'
+        'القدرة على حل التحديات التقنية غير التقليدية بحلول برمجية مبتكرة',
       ],
       en: [
         'Computer Systems Engineering degree with academic distinction — Al-Azhar University',
         'Practical grasp of concurrency primitives, deadlock prevention, and cache locality',
-        'Proven capability to solve non-trivial constraints with software'
-      ]
-    }
-  }
+        'Proven capability to solve non-trivial constraints with software',
+      ],
+    },
+  },
 };

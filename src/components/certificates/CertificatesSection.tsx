@@ -12,7 +12,7 @@ import { CertificateMobileBook } from './CertificateMobileBook';
 import { CertificatesGridView } from './CertificatesGridView';
 
 const CertificateZoomModal = dynamic(
-  () => import('./CertificateZoomModal').then((mod) => mod.CertificateZoomModal),
+  () => import('./CertificateZoomModal').then(mod => mod.CertificateZoomModal),
   { ssr: false }
 );
 
@@ -21,8 +21,6 @@ interface CertificatesSectionProps {
   dict: Dictionary;
   certificates: CertificateItem[];
 }
-
-const stripParensCount = (label: string) => label.replace(/\s*\(\d+\)\s*$/, '').trim();
 
 export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
   lang,
@@ -39,7 +37,6 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
   const [flipType, setFlipType] = useState<'next' | 'prev' | null>(null);
   const [slideDirection, setSlideDirection] = useState(1);
   const [modalCert, setModalCert] = useState<CertificateItem | null>(null);
-  const [activeCategory, setActiveCategory] = useState('all');
   const flipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -100,45 +97,6 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
   if (!firstCert || !currentCert || !targetCert || totalPages === 0) {
     return null;
   }
-
-  const filterTabs = [
-    { key: 'all', label: stripParensCount(dict.certificates.filterAll), count: certificates.length },
-    {
-      key: 'ai',
-      label: stripParensCount(dict.certificates.filterAI),
-      count: certificates.filter((c) => c.category === 'ai').length,
-    },
-    {
-      key: 'architecture',
-      label: stripParensCount(dict.certificates.filterArchitecture),
-      count: certificates.filter((c) => c.category === 'architecture').length,
-    },
-    {
-      key: 'foundations',
-      label: stripParensCount(dict.certificates.filterFoundations),
-      count: certificates.filter((c) => c.category === 'foundations').length,
-    },
-    {
-      key: 'web',
-      label: stripParensCount(dict.certificates.filterWeb),
-      count: certificates.filter((c) => c.category === 'web').length,
-    },
-    {
-      key: 'javascript',
-      label: stripParensCount(dict.certificates.filterJS),
-      count: certificates.filter((c) => c.category === 'javascript').length,
-    },
-    {
-      key: 'python',
-      label: stripParensCount(dict.certificates.filterPython),
-      count: certificates.filter((c) => c.category === 'python').length,
-    },
-  ];
-
-  const filteredCerts =
-    activeCategory === 'all'
-      ? certificates
-      : certificates.filter((c) => c.category === activeCategory);
 
   return (
     <section
@@ -201,9 +159,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                   <Book className="w-4 h-4 text-ink-muted shrink-0" aria-hidden="true" />
                 )}
                 <span>
-                  {isBookOpen
-                    ? dict.certificates.bookOpenTitle
-                    : dict.certificates.bookClosedTitle}
+                  {isBookOpen ? dict.certificates.bookOpenTitle : dict.certificates.bookClosedTitle}
                 </span>
                 <span className="hidden sm:inline-block text-xs text-ink-muted font-mono">
                   ({currentPageIndex + 1} / {totalPages})
@@ -212,7 +168,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
 
               <button
                 type="button"
-                onClick={() => setIsBookOpen((prev) => !prev)}
+                onClick={() => setIsBookOpen(prev => !prev)}
                 className="min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold text-ink bg-canvas hover:bg-surface-subtle border border-border-hairline transition-colors flex items-center gap-1.5 shadow-2xs cursor-pointer font-sans"
               >
                 {isBookOpen ? (
@@ -303,14 +259,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
         )}
 
         {viewMode === 'grid' && (
-          <CertificatesGridView
-            filteredCerts={filteredCerts}
-            filterTabs={filterTabs}
-            activeCategory={activeCategory}
-            setActiveCategory={setActiveCategory}
-            isAr={isAr}
-            onInspect={setModalCert}
-          />
+          <CertificatesGridView certificates={certificates} isAr={isAr} onInspect={setModalCert} />
         )}
 
         <CertificateZoomModal cert={modalCert} isAr={isAr} onClose={() => setModalCert(null)} />

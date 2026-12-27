@@ -1,6 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useSyncExternalStore, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useSyncExternalStore,
+  ReactNode,
+} from 'react';
 import { MotionConfig } from 'framer-motion';
 import type { Locale, Dictionary } from '@/types';
 import arDict from '../../../data/locales/ar.json';
@@ -58,7 +64,7 @@ function writeStoredLocale(next: Locale): void {
   } catch {
     inMemoryFallback = next;
   }
-  listeners.forEach((listener) => listener());
+  listeners.forEach(listener => listener());
 }
 
 interface LocaleProviderProps {

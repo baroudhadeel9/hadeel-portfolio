@@ -6,26 +6,14 @@ import { motion } from 'framer-motion';
 import { Eye, Star, ShieldCheck } from 'lucide-react';
 import type { CertificateItem } from '@/types';
 
-interface FilterTab {
-  key: string;
-  label: string;
-  count: number;
-}
-
 interface CertificatesGridViewProps {
-  filteredCerts: CertificateItem[];
-  filterTabs: FilterTab[];
-  activeCategory: string;
-  setActiveCategory: (cat: string) => void;
+  certificates: CertificateItem[];
   isAr: boolean;
   onInspect: (cert: CertificateItem) => void;
 }
 
 export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
-  filteredCerts,
-  filterTabs,
-  activeCategory,
-  setActiveCategory,
+  certificates,
   isAr,
   onInspect,
 }) => {
@@ -35,39 +23,9 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-50px' }}
       transition={{ duration: 0.5 }}
-      className="space-y-6"
     >
-      {/* Category Filter Pills with Dynamic Counts */}
-      <div className="flex flex-wrap items-center justify-center gap-2 font-sans">
-        {filterTabs.map((tab) => {
-          const isActive = activeCategory === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => setActiveCategory(tab.key)}
-              className={`min-h-[40px] sm:min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                isActive
-                  ? 'bg-accent text-white shadow-xs'
-                  : 'bg-surface text-ink-secondary border border-border-hairline hover:bg-surface-subtle'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono ${
-                  isActive ? 'bg-white/15 text-white' : 'bg-surface-subtle text-ink-muted'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-        {filteredCerts.map((cert, cIdx) => (
+        {certificates.map((cert, cIdx) => (
           <motion.div
             key={cert.id}
             initial={{ opacity: 0, y: 20 }}
@@ -78,7 +36,9 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
           >
             <button
               type="button"
-              aria-label={isAr ? `تكبير شهادة ${cert.titleAr}` : `Inspect ${cert.title} certificate`}
+              aria-label={
+                isAr ? `تكبير شهادة ${cert.titleAr}` : `Inspect ${cert.title} certificate`
+              }
               onClick={() => onInspect(cert)}
               className="relative aspect-[16/11] w-full bg-surface-subtle border-b border-border-hairline cursor-pointer overflow-hidden text-start"
             >

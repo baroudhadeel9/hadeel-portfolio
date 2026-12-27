@@ -11,7 +11,7 @@ import { SpotlightCard } from '@/components/common/SpotlightCard';
 import { Dictionary, SkillsData } from '@/lib/schemas';
 
 const SkillInspectorModal = dynamic(
-  () => import('./SkillInspectorModal').then((mod) => mod.SkillInspectorModal),
+  () => import('./SkillInspectorModal').then(mod => mod.SkillInspectorModal),
   { ssr: false }
 );
 
@@ -68,7 +68,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
   const allSkills: SkillDetail[] = useMemo(() => {
     const list: SkillDetail[] = [];
     skillsData.forEach((categoryGroup, catIdx) => {
-      categoryGroup.skills.forEach((skill) => {
+      categoryGroup.skills.forEach(skill => {
         const spec = skillDetailsMap[skill.name] || {};
         list.push({
           id: spec.id || skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
@@ -114,7 +114,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
 
   const skillsByCategory = useMemo(() => {
     const grouped: Record<number, SkillDetail[]> = { 0: [], 1: [], 2: [], 3: [] };
-    allSkills.forEach((skill) => {
+    allSkills.forEach(skill => {
       const group = grouped[skill.categoryIdx];
       if (group) {
         group.push(skill);
@@ -129,7 +129,10 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
       className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       {/* Subtle Shared CSS Dot Grid Background */}
-      <div className="absolute inset-0 bg-dot-grid opacity-20 pointer-events-none -z-0" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-dot-grid opacity-20 pointer-events-none -z-0"
+        aria-hidden="true"
+      />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10 sm:space-y-12">
         {/* Editorial Chapter 03 Header */}
@@ -191,15 +194,13 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
 
                   {/* Interactive Stack Items */}
                   <div className="space-y-1.5 mt-3 font-sans flex-1">
-                    {domainSkills.map((skill) => (
+                    {domainSkills.map(skill => (
                       <button
                         key={skill.id}
                         type="button"
                         onClick={() => setInspectingSkill(skill)}
                         aria-label={
-                          isAr
-                            ? `عرض تفاصيل ${skill.name}`
-                            : `View ${skill.name} details`
+                          isAr ? `عرض تفاصيل ${skill.name}` : `View ${skill.name} details`
                         }
                         className="w-full min-h-[56px] py-3 px-3 rounded-2xl border border-transparent hover:border-border-hairline hover:bg-canvas text-start flex items-center justify-between gap-3 group transition-all cursor-pointer"
                       >

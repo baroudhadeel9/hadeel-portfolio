@@ -79,7 +79,7 @@ export const WhyMeSection: React.FC<WhyMeSectionProps> = ({ lang }) => {
 
             {/* Subtle Value Pillars */}
             <div className="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-              {pillars.map((label) => (
+              {pillars.map(label => (
                 <span
                   key={label}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-canvas border border-border-hairline text-xs font-semibold text-ink font-sans"

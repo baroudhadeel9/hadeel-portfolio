@@ -1,27 +1,17 @@
-import { ProfileData } from '@/lib/schemas';
-
-export interface BotAction {
-  label: string;
-  action: () => void;
-  variant?: 'primary' | 'secondary';
-}
-
-export interface BotFollowUp {
-  label: string;
-  query: string;
-}
+import type { ProfileData } from '@/lib/schemas';
+import type { BotActionId, BotFollowUp } from '@/lib/botActions';
 
 export interface BotResponseResult {
   text: string;
-  actions?: BotAction[];
-  followUps?: BotFollowUp[];
+  actionIds: BotActionId[];
+  followUps: BotFollowUp[];
 }
 
 /**
  * Normalizes Arabic and English queries so spelling variants (أ/إ/آ, ة/ه, ى/ي, diacritics)
  * match reliably without fragile exact string checks.
  */
-function normalizeQuery(raw: string): string {
+export function normalizeQuery(raw: string): string {
   return raw
     .toLowerCase()
     .replace(/[\u064B-\u065F\u0670]/g, '')
@@ -33,51 +23,125 @@ function normalizeQuery(raw: string): string {
     .trim();
 }
 
-function hasAny(q: string, keywords: string[]): boolean {
-  return keywords.some((kw) => q.includes(kw));
+interface ScoredIntent {
+  id: string;
+  keywords: string[];
+  priority: number;
+  build: (isAr: boolean, profile: ProfileData) => BotResponseResult;
+}
+
+function scoreKeywords(q: string, keywords: string[]): number {
+  let score = 0;
+  for (const kw of keywords) {
+    if (q === kw) {
+      score += 6;
+    } else if (/^[a-z0-9]{1,3}$/.test(kw)) {
+      const boundary = new RegExp(`(?:^|\\s)${kw}(?:\\s|$)`);
+      if (boundary.test(q)) {
+        score += 2;
+      }
+    } else if (q.includes(kw)) {
+      score += kw.includes(' ') ? 5 : kw.length >= 5 ? 3 : 2;
+    }
+  }
+  return score;
 }
 
 export const getInitialBotGreeting = (isAr: boolean): string => {
   return isAr
-    ? `أهلاً بك! أنا المساعد الذكي للمهندسة **هديل بارود** — مهندسة أنظمة حاسوب ومطورة ويب متكاملة.
+    ? `أهلاً بك! أنا الوكيل الذكي للمهندسة **هديل عماد بارود**.
 
-يمكنني إعطاؤك إجابات دقيقة ومباشرة عن معمارية مشاريعها الحية، مهاراتها، شهاداتها المعتمدة، أو مساعدتك في التخطيط لمشروعك القادم.`
-    : `Hello! I’m the AI assistant for **Eng. Hadeel Baroud** — Computer Systems Engineer & Full-Stack Developer.
+يمكنني مساعدتك في استكشاف المشاريع والخدمات والشهادات، التخطيط لمشروعك القادم، أو تنفيذ إجراءات فورية داخل الموقع مثل الانتقال لأي قسم أو تبديل اللغة.`
+    : `Welcome! I’m the intelligent assistant for **Eng. Hadeel Emad Baroud**.
 
-Ask me anything about her live systems architecture, engineering stack, verified credentials, or scoping your next project.`;
+I can explain her projects, services, credentials, help scope your next product, or run quick actions right on this page like navigating sections or switching language.`;
 };
 
 export const getQuickQuestions = (isAr: boolean): BotFollowUp[] => {
   return isAr
     ? [
-      { label: 'معمارية EduHub Gaza', query: 'كيف تم بناء منصة EduHub Gaza وما هي معماريتها؟' },
-      { label: 'مشاريع الويب الثلاثة', query: 'أخبرني عن جميع مشاريع هديل المنفذة' },
-      { label: 'الشهادات والاعتمادات', query: 'ما هي شهادات واعتمادات هديل البرمجية؟' },
-      { label: 'تخطيط مشروع وتواصل', query: 'أريد تخطيط مشروع جديد أو التوظيف' },
-    ]
+        { label: 'ماذا تقدم هديل؟', query: 'ما هي الخدمات التي تقدمها هديل؟' },
+        { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
+        { label: 'كيف يبدأ العمل؟', query: 'ما هي خطوات وآلية العمل معك؟' },
+        { label: 'الشهادات المعتمدة', query: 'ما هي شهادات واعتمادات هديل؟' },
+      ]
     : [
-      { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered and architected?' },
-      { label: 'All Live Projects', query: 'Tell me about all three live projects' },
-      { label: 'Verified Credentials', query: 'What are Hadeel’s verified certifications?' },
-      { label: 'Scope a Project', query: 'Help me plan a project or hire Hadeel' },
-    ];
+        { label: 'Services Offered', query: 'What services does Hadeel offer?' },
+        { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered?' },
+        { label: 'Work Process', query: 'How does the work process start?' },
+        { label: 'Verified Credentials', query: 'What are Hadeel’s certifications?' },
+      ];
 };
 
-export const generateAIResponse = (
-  userQuery: string,
-  isAr: boolean,
-  profile: ProfileData,
-  closeBotAndScroll: (sectionId: string) => void
-): BotResponseResult => {
-  const q = normalizeQuery(userQuery);
-  const cleanPhone = (profile.contact.phoneIntl || '970598642728').replace(/[^0-9]/g, '');
-
-  const openExternal = (url: string) => () =>
-    window.open(url, '_blank', 'noopener,noreferrer');
-
-  // 1. Certifications & Academics (checked BEFORE Coach Space so "شهادة" never misroutes)
-  if (
-    hasAny(q, [
+const INTENTS: ScoredIntent[] = [
+  {
+    id: 'switch_english',
+    priority: 12,
+    keywords: [
+      'انجليزي',
+      'انجلش',
+      'switch to english',
+      'english mode',
+      'lang en',
+      'change language',
+    ],
+    build: () => ({
+      text: `بكل سرور! يمكنك التبديل إلى الواجهة الإنجليزية من الزر أدناه.`,
+      actionIds: ['switch_lang_en'],
+      followUps: [{ label: 'Explore Projects', query: 'Tell me about all three live projects' }],
+    }),
+  },
+  {
+    id: 'switch_arabic',
+    priority: 12,
+    keywords: ['حول للعربي', 'بالعربي', 'عربي', 'switch to arabic', 'arabic mode', 'lang ar'],
+    build: () => ({
+      text: `Sure! You can switch the entire portfolio to Arabic (RTL) right below.`,
+      actionIds: ['switch_lang_ar'],
+      followUps: [{ label: 'استعراض المشاريع', query: 'أخبرني عن جميع المشاريع' }],
+    }),
+  },
+  {
+    id: 'greeting',
+    priority: 5,
+    keywords: [
+      'مرحبا',
+      'اهلا',
+      'السلام عليكم',
+      'سلام',
+      'هلا',
+      'صباح',
+      'مساء',
+      'hello',
+      'hey',
+      'hi',
+    ],
+    build: isAr => ({
+      text: isAr
+        ? `أهلاً بك! يسعدني مساعدتك. عن ماذا تود أن تسأل اليوم؟`
+        : `Hello! Happy to help. What would you like to explore today?`,
+      actionIds: ['navigate_projects', 'navigate_contact'],
+      followUps: getQuickQuestions(isAr).slice(0, 3),
+    }),
+  },
+  {
+    id: 'thanks',
+    priority: 5,
+    keywords: ['شكرا', 'يسلمو', 'ممتاز', 'رائع', 'thanks', 'thank you', 'awesome', 'great'],
+    build: isAr => ({
+      text: isAr
+        ? `العفو! إذا كنت جاهزاً لمناقشة مشروعك أو لديك سؤال إضافي، أنا هنا دائماً.`
+        : `You’re very welcome! Reach out anytime when you’re ready to start your project.`,
+      actionIds: ['open_whatsapp', 'navigate_contact'],
+      followUps: isAr
+        ? [{ label: 'تخطيط مشروع', query: 'ساعدني في تخطيط مشروعي الجديد' }]
+        : [{ label: 'Scope a Project', query: 'Help me plan my new project' }],
+    }),
+  },
+  {
+    id: 'certifications',
+    priority: 11,
+    keywords: [
       'شهاده',
       'شهادات',
       'اعتماد',
@@ -90,216 +154,237 @@ export const generateAIResponse = (
       'icdl',
       'step',
       'cert',
+      'certificate',
+      'certification',
       'credential',
       'degree',
       'university',
       'education',
-    ])
-  ) {
-    return {
+    ],
+    build: (isAr, profile) => ({
       text: isAr
-        ? `**الخلفية الأكاديمية والاعتمادات الموثقة (+320 ساعة تدريب):**
+        ? `**الخلفية الأكاديمية والاعتمادات الموثّقة (+320 ساعة):**
 
 • **الدرجة العلمية:** ${profile.education.degree.ar} — **${profile.education.university.ar}**.
 • **أبرز الشهادات المعتمدة:**
   1. 3 شهادات دولية في الذكاء الاصطناعي من **Anthropic** (Claude Code 101, Claude API, AI Fluency).
-  2. زمالة **كود ماب 2026 (CodeMap)** في معمارية البرمجيات (144 ساعة).
+  2. زمالة **كود ماب 2026 (CodeMap)** في معمارية البرمجيات (144 ساعة — موثقة برابط رسمي).
   3. برنامج **تطوير الواجهات CODE TECH** (120 ساعة عملية).
   4. برنامج **STEP في بايثون وهياكل البيانات** (30 ساعة).
-  5. 4 شهادات تخصصية متقدمة في JavaScript الحديثة و **ICDL**.`
-        : `**Academic Background & Verified Credentials (320+ training hours):**
+  5. 4 شهادات متقدمة في JavaScript من **Almdrasa** + شهادة **ICDL**.`
+        : `**Academic Background & Verified Credentials (320+ hours):**
 
 • **Degree:** ${profile.education.degree.en} — **${profile.education.university.en}**.
 • **Accredited Programs:**
   1. 3 official AI certifications from **Anthropic** (Claude Code 101, Claude API, AI Fluency).
-  2. **CodeMap 2026 Software Architecture** Fellowship (144 hours).
-  3. **CODE TECH Professional Frontend** Program (120 hands-on hours).
-  4. **STEP Python & Data Algorithms** (30 hours).
-  5. 4 advanced JavaScript certifications plus international **ICDL**.`,
-      actions: [
-        {
-          label: isAr ? 'فتح كتاب الشهادات' : 'Open Certificates Book',
-          action: () => closeBotAndScroll('certificates'),
-          variant: 'primary',
-        },
-      ],
+  2. **CodeMap 2026 Software Architecture** Fellowship at TAQAT (144h — officially verifiable).
+  3. **CODE TECH Professional Frontend** Program (120h).
+  4. **STEP Python & Data Algorithms** (30h).
+  5. 4 advanced JavaScript certifications (Almdrasa) + international **ICDL**.`,
+      actionIds: ['navigate_certificates'],
       followUps: isAr
         ? [
-          { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
-          { label: 'التوظيف والتواصل', query: 'كيف أتواصل مع هديل؟' },
-        ]
+            { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
+            { label: 'تواصل مع هديل', query: 'كيف أتواصل مع هديل؟' },
+          ]
         : [
-          { label: 'EduHub Architecture', query: 'How was EduHub Gaza built?' },
-          { label: 'Contact Hadeel', query: 'How can I hire Hadeel?' },
-        ],
-    };
-  }
-
-  // 2. EduHub Gaza
-  if (hasAny(q, ['eduhub', 'اديوهب', 'اديهوب', 'غزه', 'حجز', 'مقاعد', 'طاقه', 'شمسي'])) {
-    return {
+            { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered?' },
+            { label: 'Contact Hadeel', query: 'How can I hire Hadeel?' },
+          ],
+    }),
+  },
+  {
+    id: 'eduhub',
+    priority: 10,
+    keywords: ['eduhub', 'اديوهب', 'اديهوب', 'غزه', 'حجز', 'مقاعد', 'طاقه', 'شمسي', 'gazaeduhub'],
+    build: isAr => ({
       text: isAr
         ? `**منصة EduHub Gaza** — نظام إدارة مساحة عمل وتدريب تقني ([gazaeduhub.com](https://gazaeduhub.com)):
 
-• **المعمارية:** واجهة بـ \`Next.js 16\` و \`React 19\` متصلة بخادم \`Laravel 11 REST API\` وقاعدة بيانات \`PostgreSQL\` مع بروكسي عكسي آمن.
-• **منع تضارب الحجوزات:** استخدام القفل التشاؤمي (\`lockForUpdate\`) لحجز المقاعد بشكل متزامن وآمن.
-• **حماية الطاقة الشمسية:** التحقق التلقائي من قدرة شواحن اللابتوب وبث الإشعارات عبر **Brevo API**.
-• **دعم ثنائي اللغة:** عربي RTL وإنجليزي LTR.`
-        : `**EduHub Gaza** — live co-working & training management platform ([gazaeduhub.com](https://gazaeduhub.com)):
+• **المعمارية:** \`Next.js 16\` + \`React 19\` مع بروكسي عكسي آمن وخادم \`Laravel 11 REST API\` و\`PostgreSQL\`.
+• **منع تضارب الحجوزات:** قفل تشاؤمي (\`lockForUpdate\`) لضمان عدم حجز المقعد مرتين.
+• **حماية الطاقة الشمسية:** تدقيق قدرة شواحن اللابتوب (<65W) وإرسال الإشعارات عبر **Brevo API**.`
+        : `**EduHub Gaza** — live co-working & training management system ([gazaeduhub.com](https://gazaeduhub.com)):
 
-• **Architecture:** \`Next.js 16\` + \`React 19\` front-end connected via a resilient reverse proxy to \`Laravel 11 REST API\` and \`PostgreSQL\`.
-• **Concurrency Safety:** Pessimistic database locking (\`lockForUpdate\`) prevents double-booked seats under concurrent load.
-• **Solar Protection & Alerts:** Automated charger wattage screening plus email/SMS broadcasts via **Brevo API**.`,
-      actions: [
-        {
-          label: isAr ? 'زيارة EduHub الحي' : 'Visit Live EduHub',
-          action: openExternal('https://gazaeduhub.com'),
-          variant: 'primary',
-        },
-        {
-          label: isAr ? 'قسم المشاريع' : 'View Projects',
-          action: () => closeBotAndScroll('projects'),
-        },
-      ],
+• **Architecture:** \`Next.js 16\` + \`React 19\`, resilient reverse proxy, \`Laravel 11 REST API\`, and \`PostgreSQL\`.
+• **Concurrency Safety:** Pessimistic locking (\`lockForUpdate\`) eliminates double-booked seats.
+• **Solar Protection:** Automated charger wattage screening (<65W) plus **Brevo API** alerts.`,
+      actionIds: ['open_eduhub', 'navigate_projects'],
       followUps: isAr
         ? [
-          { label: 'Coach Space', query: 'أخبرني عن مشروع Coach Space' },
-          { label: 'تخطيط نظام مشابه', query: 'أريد تخطيط مشروع جديد' },
-        ]
+            { label: 'Coach Space', query: 'أخبرني عن مشروع Coach Space' },
+            { label: 'تخطيط نظام مشابه', query: 'أريد تخطيط مشروع جديد' },
+          ]
         : [
-          { label: 'Coach Space', query: 'Tell me about Coach Space' },
-          { label: 'Plan a Similar System', query: 'Help me plan a new project' },
-        ],
-    };
-  }
-
-  // 3. Coach Space
-  if (hasAny(q, ['coach', 'كوتش', 'lms', 'تعليم', 'دورات', 'كورسات', 'pdf'])) {
-    return {
+            { label: 'Coach Space', query: 'Tell me about Coach Space' },
+            { label: 'Build Something Similar', query: 'Help me plan a new project' },
+          ],
+    }),
+  },
+  {
+    id: 'coachspace',
+    priority: 10,
+    keywords: ['coach', 'كوتش', 'lms', 'تعليم', 'دورات', 'كورسات', 'pdf'],
+    build: isAr => ({
       text: isAr
-        ? `**منصة Coach Space** — منصة تعليمية وتدريبية متعددة الأدوار ([coachspace-five.vercel.app](https://coachspace-five.vercel.app)):
+        ? `**منصة Coach Space** — منصة تعليمية متعددة الأدوار ([coachspace-five.vercel.app](https://coachspace-five.vercel.app)):
 
-• **ثلاث بوابات متكاملة:** للطلاب، المدربين، والإدارة.
-• **أبرز المزايا:** مسارات تعلم (\`My Path\`)، سلة مشتريات ودفع، توليد شهادات إتمام بصيغة \`PDF\` فورياً، ولوحة CMS مدعومة بالذكاء الاصطناعي.
+• **3 بوابات:** للطلاب، المدربين، والإدارة.
+• **أبرز المزايا:** مسارات تعلم (\`My Path\`)، سلة مشتريات، توليد شهادات \`PDF\` فورياً، ولوحة CMS مدعومة بالذكاء الاصطناعي.
 • **التقنيات:** \`Next.js 15\`, \`React 19\`, \`Redux Toolkit\`, \`Firebase Admin\`, \`Cloudinary\`, \`next-intl\`, \`Zod\`.`
         : `**Coach Space** — multi-role LMS & EdTech platform ([coachspace-five.vercel.app](https://coachspace-five.vercel.app)):
 
-• **Role-Based Portals:** Dedicated dashboards for Students, Instructors, and Admins.
-• **Engineering Highlights:** Learning paths (\`My Path\`), cart & checkout, instant client-side \`PDF\` certification, and an AI-assisted CMS.
+• **3 Role Portals:** Students, Instructors, and Administrators.
+• **Highlights:** Learning paths (\`My Path\`), cart & checkout, instant client-side \`PDF\` certificates, and AI-assisted CMS.
 • **Stack:** \`Next.js 15\`, \`React 19\`, \`Redux Toolkit\`, \`Firebase Admin\`, \`Cloudinary\`, \`next-intl\`, \`Zod\`.`,
-      actions: [
-        {
-          label: isAr ? 'زيارة Coach Space' : 'Visit Coach Space',
-          action: openExternal('https://coachspace-five.vercel.app'),
-          variant: 'primary',
-        },
-        {
-          label: isAr ? 'قسم المشاريع' : 'View Projects',
-          action: () => closeBotAndScroll('projects'),
-        },
-      ],
+      actionIds: ['open_coachspace', 'navigate_projects'],
       followUps: isAr
         ? [
-          { label: 'تطبيق المهام TO-Do', query: 'أخبرني عن تطبيق TO-Do' },
-          { label: 'مهارات Next.js', query: 'ما هي خبرات هديل في Next.js و React؟' },
-        ]
+            { label: 'تطبيق TO-Do', query: 'أخبرني عن تطبيق TO-Do' },
+            { label: 'التقنيات المستخدمة', query: 'ما هي التقنيات التي تستخدمها هديل؟' },
+          ]
         : [
-          { label: 'TO-Do App', query: 'Tell me about the TO-Do app' },
-          { label: 'Next.js Expertise', query: 'What is Hadeel’s expertise in Next.js?' },
-        ],
-    };
-  }
-
-  // 4. TO-Do Task Manager
-  if (hasAny(q, ['todo', 'to do', 'مهام', 'قائمه', 'انتاجيه', 'localstorage', 'task'])) {
-    return {
+            { label: 'TO-Do App', query: 'Tell me about the TO-Do app' },
+            { label: 'Core Tech Stack', query: 'What technologies does Hadeel use?' },
+          ],
+    }),
+  },
+  {
+    id: 'todo',
+    priority: 10,
+    keywords: ['todo', 'to do', 'مهام', 'قائمه', 'انتاجيه', 'localstorage', 'task'],
+    build: isAr => ({
       text: isAr
         ? `**تطبيق TO-Do Task Manager** — مدير مهام سريع وخفيف ([to-do-rho-rouge.vercel.app](https://to-do-rho-rouge.vercel.app)):
 
-• **بدون اعتماديات ثقيلة:** مبني بـ \`JavaScript ES6+\`, \`Tailwind CSS v4\`, و \`HTML5/CSS3\`.
-• **المزايا:** عدّادات إنتاجية لحظية (الإجمالي، المكتملة، المتبقية)، حفظ دائم في \`LocalStorage API\`، وتبديل سلس بين الوضع الليلي والنهاري.`
-        : `**TO-Do Task Manager** — lightweight interactive productivity app ([to-do-rho-rouge.vercel.app](https://to-do-rho-rouge.vercel.app)):
+• مبني بدون اعتماديات ثقيلة باستخدام \`JavaScript ES6+\`, \`Tailwind CSS v4\`, و\`HTML5/CSS3\`.
+• عدّادات لحظية (الإجمالي، المكتملة، المتبقية)، حفظ محلي عبر \`LocalStorage\`، ووضع ليلي/نهاري.`
+        : `**TO-Do Task Manager** — lightweight task manager ([to-do-rho-rouge.vercel.app](https://to-do-rho-rouge.vercel.app)):
 
-• **Zero Bloat:** Engineered with \`JavaScript ES6+\`, \`Tailwind CSS v4\`, and \`HTML5/CSS3\`.
-• **Features:** Real-time counters (total, completed, pending), persistent \`LocalStorage API\`, and dark/light theme switching.`,
-      actions: [
-        {
-          label: isAr ? 'تجربة التطبيق الحي' : 'Try Live App',
-          action: openExternal('https://to-do-rho-rouge.vercel.app'),
-          variant: 'primary',
-        },
-        {
-          label: isAr ? 'كود GitHub' : 'GitHub Repo',
-          action: openExternal('https://github.com/baroudhadeel9/TO-Do'),
-        },
-      ],
-    };
-  }
-
-  // 5. All Projects Overview
-  if (hasAny(q, ['مشاريع', 'اعمال', 'بورتفوليو', 'جميع', 'ثلاثه', 'projects', 'portfolio', 'all'])) {
-    return {
+• Zero bloat: \`JavaScript ES6+\`, \`Tailwind CSS v4\`, and \`HTML5/CSS3\`.
+• Real-time counters, persistent \`LocalStorage\`, and dark/light theme toggle.`,
+      actionIds: ['open_todo', 'open_github'],
+      followUps: isAr
+        ? [{ label: 'بقية المشاريع', query: 'أخبرني عن جميع المشاريع' }]
+        : [{ label: 'All Projects', query: 'Tell me about all three live projects' }],
+    }),
+  },
+  {
+    id: 'services',
+    priority: 9,
+    keywords: ['خدمه', 'خدمات', 'ماذا تقدم', 'تقدمين', 'تعملين', 'service', 'services', 'offer'],
+    build: isAr => ({
       text: isAr
-        ? `**المشاريع الرئيسية الثلاثة المنفّذة والمنشورة حياً:**
+        ? `**الخدمات التي تقدمها م. هديل بارود:**
 
-1. **Coach Space** — منصة LMS متعددة الأدوار بـ \`Next.js 15\` و \`Firebase Admin\`.
-2. **EduHub Gaza** — نظام حجوزات ومساحة عمل بـ \`Next.js 16\` و \`Laravel 11\` و \`PostgreSQL\`.
-3. **TO-Do Task Manager** — تطبيق مهام فائق الخفة بـ \`ES6+\` و \`Tailwind CSS v4\`.
+• **تطوير واجهات الويب (Frontend):** بناء واجهات سريعة، متجاوبة، ودقيقة التفاصيل (\`React 19\`, \`Next.js 16\`, \`Tailwind CSS\`).
+• **أنظمة وتطبيقات الويب (Web Systems):** تطبيقات متكاملة، ربط APIs وقواعد بيانات، ودعم أصيل للعربية RTL والإنجليزية LTR.
+• **تحسين الأداء والـ SEO:** رفع سرعة التحميل، مؤشرات Core Web Vitals، وإمكانية الوصول WCAG.`
+        : `**Services Offered by Eng. Hadeel:**
 
-اضغط على أي مشروع لاستعراض دراسة الحالة الكاملة والمعمارية.`
-        : `**Three Featured Live Production Systems:**
-
-1. **Coach Space** — Multi-role LMS built with \`Next.js 15\` & \`Firebase Admin\`.
-2. **EduHub Gaza** — Co-working & booking engine with \`Next.js 16\`, \`Laravel 11\`, & \`PostgreSQL\`.
-3. **TO-Do Task Manager** — Zero-bloat task manager in \`ES6+\` & \`Tailwind CSS v4\`.`,
-      actions: [
-        {
-          label: isAr ? 'الانتقال لقسم الأعمال' : 'Explore Projects',
-          action: () => closeBotAndScroll('projects'),
-          variant: 'primary',
-        },
-      ],
+• **Front-End Development:** Fast, responsive, pixel-perfect UIs (\`React 19\`, \`Next.js 16\`, \`Tailwind CSS\`).
+• **Web Systems & Applications:** Full-stack builds, API & database integration, and native RTL/LTR bilingual support.
+• **Performance & SEO:** Load speed tuning, Core Web Vitals, semantic SEO, and WCAG accessibility.`,
+      actionIds: ['navigate_services', 'navigate_process', 'navigate_contact'],
       followUps: isAr
         ? [
-          { label: 'تفاصيل EduHub', query: 'معمارية EduHub Gaza' },
-          { label: 'تفاصيل Coach Space', query: 'معمارية Coach Space' },
-          { label: 'تفاصيل TO-Do', query: 'تطبيق TO-Do' },
-        ]
+            { label: 'كيف يبدأ العمل؟', query: 'ما هي آلية وخطوات العمل؟' },
+            { label: 'تخطيط مشروع', query: 'أريد تخطيط مشروع جديد' },
+          ]
         : [
-          { label: 'EduHub Details', query: 'EduHub Gaza architecture' },
-          { label: 'Coach Space Details', query: 'Coach Space architecture' },
-          { label: 'TO-Do Details', query: 'TO-Do app details' },
-        ],
-    };
-  }
-
-  // 6. AI & Agentic Engineering
-  if (hasAny(q, ['ذكاء', 'ai', 'prompt', 'agent', 'وكيل', 'claude', 'llm', 'اصطناعي'])) {
-    return {
+            { label: 'How We Start', query: 'How does the work process start?' },
+            { label: 'Scope a Project', query: 'Help me plan my new project' },
+          ],
+    }),
+  },
+  {
+    id: 'process',
+    priority: 9,
+    keywords: [
+      'اليه العمل',
+      'كيف يبدا',
+      'خطوات',
+      'مراحل',
+      'طريقه العمل',
+      'process',
+      'workflow',
+      'steps',
+      'how does it work',
+    ],
+    build: isAr => ({
       text: isAr
-        ? `**خبرات هديل في الذكاء الاصطناعي (AI & Agentic Engineering):**
+        ? `**آلية العمل في 4 خطوات واضحة:**
 
-• **اعتماد رسمي من Anthropic:** حاصلة على 3 شهادات (Claude Code 101, Claude API, AI Fluency).
-• **بناء الوكلاء (Agents):** استدعاء دوال برمجية مهيكل (**Tool Calling**) مع تحقق صارم عبر \`Zod\`.
-• **هندسة المطالبات:** تصميم مخرجات JSON موثوقة وواجهات محادثة وتدفق بيانات مباشر.`
+• **01 الاستشارة واللقاء الأول:** مناقشة فكرة المشروع وأهدافه ومتطلباته الأساسية.
+• **02 التحليل والتخطيط التقني:** اختيار التقنيات المناسبة وتحديد النطاق والجدول الزمني.
+• **03 التطوير والبرمجة:** بناء الواجهات والأنظمة مع مشاركة التقدم دورياً عبر رابط تجريبي.
+• **04 الاختبار والإطلاق:** فحص الأداء والتوافقية، الإطلاق الرسمي، والمتابعة والدعم.`
+        : `**How We Work in 4 Structured Steps:**
+
+• **01 Discovery & Kickoff:** Aligning on your idea, goals, and core requirements.
+• **02 Technical Planning:** Selecting the ideal stack, scope, and timeline.
+• **03 Design & Engineering:** Building with regular live preview updates.
+• **04 Testing & Launch:** Cross-device QA, smooth launch, and post-launch support.`,
+      actionIds: ['navigate_process', 'navigate_contact'],
+      followUps: isAr
+        ? [{ label: 'تواصل الآن', query: 'كيف أتواصل مع هديل؟' }]
+        : [{ label: 'Get in Touch', query: 'How can I contact Hadeel?' }],
+    }),
+  },
+  {
+    id: 'projects',
+    priority: 8,
+    keywords: ['مشاريع', 'اعمال', 'بورتفوليو', 'جميع', 'ثلاثه', 'projects', 'portfolio', 'work'],
+    build: isAr => ({
+      text: isAr
+        ? `**المشاريع الرئيسية المنفّذة والمنشورة حياً:**
+
+1. **Coach Space** — منصة LMS متعددة الأدوار بـ \`Next.js 15\` و\`Firebase Admin\`.
+2. **EduHub Gaza** — نظام حجوزات ومساحة عمل بـ \`Next.js 16\`, \`Laravel 11\`, و\`PostgreSQL\`.
+3. **TO-Do Task Manager** — تطبيق مهام فائق الخفة بـ \`ES6+\` و\`Tailwind CSS v4\`.`
+        : `**Featured Live Production Systems:**
+
+1. **Coach Space** — Multi-role LMS (\`Next.js 15\` & \`Firebase Admin\`).
+2. **EduHub Gaza** — Co-working & booking engine (\`Next.js 16\`, \`Laravel 11\`, \`PostgreSQL\`).
+3. **TO-Do Task Manager** — Zero-bloat task manager (\`ES6+\` & \`Tailwind CSS v4\`).`,
+      actionIds: ['navigate_projects', 'open_eduhub', 'open_coachspace'],
+      followUps: isAr
+        ? [
+            { label: 'تفاصيل EduHub', query: 'معمارية EduHub Gaza' },
+            { label: 'تفاصيل Coach Space', query: 'معمارية Coach Space' },
+          ]
+        : [
+            { label: 'EduHub Details', query: 'EduHub Gaza architecture' },
+            { label: 'Coach Space Details', query: 'Coach Space architecture' },
+          ],
+    }),
+  },
+  {
+    id: 'ai',
+    priority: 8,
+    keywords: ['ذكاء', 'اصطناعي', 'ai', 'prompt', 'agent', 'وكيل', 'claude', 'llm', 'groq'],
+    build: isAr => ({
+      text: isAr
+        ? `**خبرات هديل في الذكاء الاصطناعي والوكلاء (AI & Agentic Engineering):**
+
+• حاصلة على **3 شهادات دولية من Anthropic** (Claude Code 101, Claude API, AI Fluency).
+• بناء وكلاء أذكياء يستدعون أدوات برمجية مهيّكلة (**Tool Calling**) مع تحقق صارم عبر \`Zod\`.
+• دمج نماذج المحادثة داخل واجهات React 19 — مثل هذا المساعد نفسه المربوط بـ \`/api/chat\`!`
         : `**AI & Agentic Engineering Expertise:**
 
-• **Anthropic-Certified:** Holds 3 official certifications (Claude Code 101, Claude API, AI Fluency).
-• **Agentic Tool Use:** Structured function/tool calling validated strictly via \`Zod\` schemas.
-• **Prompt Engineering:** Reliable JSON contracts, guardrails, and streaming UI integration.`,
-      actions: [
-        {
-          label: isAr ? 'مصفوفة المهارات' : 'Skills Matrix',
-          action: () => closeBotAndScroll('skills'),
-          variant: 'primary',
-        },
-      ],
-    };
-  }
-
-  // 7. Frontend & Next.js / React / Backend / Skills
-  if (
-    hasAny(q, [
+• Holds **3 official Anthropic certifications** (Claude Code 101, Claude API, AI Fluency).
+• Designs structured tool-calling agents validated strictly with \`Zod\` schemas.
+• Integrates streaming & structured LLMs into React 19 — just like this portfolio agent backed by \`/api/chat\`!`,
+      actionIds: ['navigate_skills', 'navigate_certificates'],
+      followUps: isAr
+        ? [{ label: 'التقنيات الأساسية', query: 'ما هي التقنيات التي تستخدمها هديل؟' }]
+        : [{ label: 'Tech Stack', query: 'What technologies does Hadeel use?' }],
+    }),
+  },
+  {
+    id: 'stack',
+    priority: 7,
+    keywords: [
       'react',
       'next',
       'frontend',
@@ -309,85 +394,85 @@ export const generateAIResponse = (
       'postgres',
       'typescript',
       'tailwind',
+      'redux',
+      'node',
+      'git',
       'واجهات',
       'باك',
       'بيانات',
       'مهارات',
       'تقنيات',
+      'ادوات',
       'stack',
       'skills',
-    ])
-  ) {
-    return {
+      'tech',
+      'technologies',
+    ],
+    build: isAr => ({
       text: isAr
-        ? `**حزمة التقنيات الأساسية للمهندسة هديل:**
+        ? `**التقنيات الأساسية التي تستخدمها م. هديل:**
 
-• **الواجهات الأمامية:** \`Next.js 16\`, \`React 19\`, \`TypeScript\`, \`Tailwind CSS 4\`, \`Framer Motion\`, ودعم ثنائي اللغة (RTL / LTR).
-• **الخادم وقواعد البيانات:** \`Laravel 11 REST API\`, \`Sanctum\`, \`PostgreSQL\`, \`Firebase Admin\`, و \`Zod\`.
-• **الأداء والجودة:** اختبارات \`Vitest\`, أمان الأنواع الصارم، وتحسين إمكانية الوصول (WCAG 2.2 AA).`
+• **الواجهات:** \`React 19\`, \`Next.js 16\`, \`TypeScript\`, \`JavaScript\`, \`Tailwind CSS\`, \`Redux Toolkit\`.
+• **الخادم والبيانات:** \`Node.js\`, \`Laravel 11 REST API\`, \`PostgreSQL\`, \`Supabase\`.
+• **أدوات العمل:** \`Git\`, \`GitHub\`, \`Zod\`, \`Vitest\`, ودعم كامل لـ RTL / LTR.`
         : `**Core Engineering Stack:**
 
-• **Frontend:** \`Next.js 16\`, \`React 19\`, \`TypeScript\`, \`Tailwind CSS 4\`, \`Framer Motion\`, native bilingual RTL/LTR.
-• **Backend & Data:** \`Laravel 11 REST API\`, \`Sanctum\`, \`PostgreSQL\`, \`Firebase Admin\`, \`Zod\`.
-• **Quality & Testing:** \`Vitest\`, strict type safety, and WCAG 2.2 AA accessibility.`,
-      actions: [
-        {
-          label: isAr ? 'استعراض المهارات' : 'Inspect Skills',
-          action: () => closeBotAndScroll('skills'),
-          variant: 'primary',
-        },
-      ],
-    };
-  }
-
-  // 8. Bio / Profile / About / CV
-  if (
-    hasAny(q, [
+• **Frontend:** \`React 19\`, \`Next.js 16\`, \`TypeScript\`, \`JavaScript\`, \`Tailwind CSS\`, \`Redux Toolkit\`.
+• **Backend & Data:** \`Node.js\`, \`Laravel 11 REST API\`, \`PostgreSQL\`, \`Supabase\`.
+• **Tooling:** \`Git\`, \`GitHub\`, \`Zod\`, \`Vitest\`, and native RTL/LTR engineering.`,
+      actionIds: ['navigate_tech_stack', 'navigate_skills'],
+      followUps: isAr
+        ? [{ label: 'استعراض الخدمات', query: 'ماذا تقدم هديل؟' }]
+        : [{ label: 'View Services', query: 'What services does Hadeel offer?' }],
+    }),
+  },
+  {
+    id: 'why_me',
+    priority: 7,
+    keywords: [
       'من هي',
+      'من انا',
       'عن هديل',
+      'لماذا العمل',
+      'لماذا اختار',
+      'لماذا',
       'سيره',
       'تعريف',
       'خبره',
-      'بروفايل',
       'who is',
+      'why work',
+      'why hire',
+      'why me',
       'about',
       'bio',
       'cv',
       'resume',
-      'profile',
-    ])
-  ) {
-    return {
+      'why',
+    ],
+    build: (isAr, profile) => ({
       text: isAr
         ? `**${profile.name.ar}** — ${profile.title.ar}.
 
 ${profile.subtitle.ar}
 
 • **التعليم:** ${profile.education.degree.ar}، ${profile.education.university.ar}.
-• **الموقع:** ${profile.contact.location.ar} (متاحة للعمل عن بُعد دولياً).`
+• **لماذا العمل معها؟** أداء سريع وتجاوب كامل، كود نظيف قابل للتوسع، ودقة \`pixel-perfect\` في كل تفصيلة.`
         : `**${profile.name.en}** — ${profile.title.en}.
 
 ${profile.subtitle.en}
 
 • **Education:** ${profile.education.degree.en}, ${profile.education.university.en}.
-• **Location:** ${profile.contact.location.en} (available for remote engagements worldwide).`,
-      actions: [
-        {
-          label: isAr ? 'تواصل مباشر' : 'Contact Directly',
-          action: () => closeBotAndScroll('contact'),
-          variant: 'primary',
-        },
-        {
-          label: isAr ? 'استعراض المشاريع' : 'View Projects',
-          action: () => closeBotAndScroll('projects'),
-        },
-      ],
-    };
-  }
-
-  // 9. Contact, Availability, Pricing & Hiring
-  if (
-    hasAny(q, [
+• **Why work with her?** Fast responsive builds, clean scalable code, and \`pixel-perfect\` execution.`,
+      actionIds: ['navigate_why_me', 'navigate_projects'],
+      followUps: isAr
+        ? [{ label: 'الخدمات المتاحة', query: 'ماذا تقدم هديل؟' }]
+        : [{ label: 'Services', query: 'What services does Hadeel offer?' }],
+    }),
+  },
+  {
+    id: 'contact',
+    priority: 9,
+    keywords: [
       'تواصل',
       'واتس',
       'ايميل',
@@ -409,105 +494,103 @@ ${profile.subtitle.en}
       'price',
       'cost',
       'rate',
-    ])
-  ) {
-    return {
+    ],
+    build: (isAr, profile) => ({
       text: isAr
-        ? `**المهندسة هديل متاحة للمشاريع الحرة والتطوير المتكامل والعمل عن بُعد:**
+        ? `**م. هديل متاحة للمشاريع الحرة والعمل عن بُعد:**
 
 • **واتساب / هاتف:** \`${profile.contact.phone}\`
 • **البريد:** \`${profile.contact.email}\`
 • **لينكد إن:** [LinkedIn](${profile.contact.linkedin})
 • **جيت هاب:** [GitHub](${profile.contact.github})
 
-التسعير والمدة الزمنية يتحددان حسب نطاق المشروع ومميزاته.`
-        : `**Eng. Hadeel is available for freelance builds, full-stack contracts, and remote roles:**
+التسعير والمدة الزمنية يتحددان بعد فهم نطاق المشروع.`
+        : `**Eng. Hadeel is available for freelance builds and remote roles:**
 
 • **WhatsApp / Phone:** \`${profile.contact.phone}\`
 • **Email:** \`${profile.contact.email}\`
 • **LinkedIn:** [LinkedIn](${profile.contact.linkedin})
 • **GitHub:** [GitHub](${profile.contact.github})
 
-Scope, pricing, and timeline are tailored to your project requirements.`,
-      actions: [
-        {
-          label: isAr ? 'محادثة واتساب' : 'WhatsApp Chat',
-          action: openExternal(`https://wa.me/${cleanPhone}`),
-          variant: 'primary',
-        },
-        {
-          label: isAr ? 'نموذج التواصل' : 'Contact Form',
-          action: () => closeBotAndScroll('contact'),
-        },
-      ],
-    };
-  }
-
-  // 10. Project Planning / Architecture Consultation
-  if (
-    hasAny(q, [
+Scope, pricing, and timeline are tailored to each project.`,
+      actionIds: ['open_whatsapp', 'navigate_contact', 'open_linkedin'],
+      followUps: isAr
+        ? [{ label: 'آلية العمل', query: 'كيف يبدأ العمل؟' }]
+        : [{ label: 'Work Process', query: 'How does the work process start?' }],
+    }),
+  },
+  {
+    id: 'planning',
+    priority: 8,
+    keywords: [
       'مشروع',
       'تخطيط',
       'خطه',
       'مده',
       'فكره',
-      'معمارية',
       'معماريه',
       'plan',
       'scope',
       'timeline',
       'architect',
       'build',
-    ])
-  ) {
-    return {
+    ],
+    build: isAr => ({
       text: isAr
-        ? `**تخطيط سريع لمشروعك القادم:**
+        ? `**تخطيط أولي لمشروعك القادم:**
 
-• **الواجهة الأمامية:** \`Next.js 16\` + \`React 19\` + \`Tailwind CSS\` لتجربة سريعة وثنائية اللغة (RTL / LTR).
-• **الخادم والبيانات:** \`Laravel 11 REST API\` أو خدمات سحابية مع \`PostgreSQL\` وحماية صلاحيات دقيقة.
-• **الذكاء الاصطناعي (اختياري):** دمج وكلاء ذكاء اصطناعي وأتمتة تدفقات العمل.
-• **المدة التقديرية:** من **2 إلى 4 أسابيع** للنموذج الإنتاجي الأول حسب التعقيد.`
-        : `**Quick Blueprint for Your Next Project:**
+• **الواجهة:** \`Next.js 16\` + \`React 19\` + \`Tailwind CSS\` (ثنائي اللغة RTL/LTR).
+• **الخادم والبيانات:** \`Laravel 11 REST API\` أو خدمات سحابية مع \`PostgreSQL\`.
+• **الذكاء الاصطناعي (اختياري):** وكلاء ذكاء اصطناعي وأتمتة مهام.
+• **المدة التقديرية:** من **2 إلى 4 أسابيع** للنموذج الإنتاجي الأول حسب النطاق.`
+        : `**Quick Architecture Blueprint for Your Project:**
 
-• **Frontend:** \`Next.js 16\` + \`React 19\` + \`Tailwind CSS\` with fast bilingual RTL/LTR UX.
-• **Backend & DB:** \`Laravel 11 REST API\` or cloud functions backed by \`PostgreSQL\`.
-• **AI Layer (optional):** Structured tool-calling workflows and smart automation.
-• **Estimated Delivery:** **2 to 4 weeks** for an initial production release depending on scope.`,
-      actions: [
-        {
-          label: isAr ? 'أرسل تفاصيل مشروعك' : 'Send Project Brief',
-          action: () => closeBotAndScroll('contact'),
-          variant: 'primary',
-        },
-        {
-          label: isAr ? 'محادثة واتساب' : 'WhatsApp Chat',
-          action: openExternal(`https://wa.me/${cleanPhone}`),
-        },
-      ],
-    };
+• **Frontend:** \`Next.js 16\` + \`React 19\` + \`Tailwind CSS\` (bilingual RTL/LTR).
+• **Backend & DB:** \`Laravel 11 REST API\` or cloud services backed by \`PostgreSQL\`.
+• **AI Layer (optional):** Structured tool-calling workflows.
+• **Estimated Timeline:** **2 to 4 weeks** for an initial production release depending on scope.`,
+      actionIds: ['navigate_contact', 'open_whatsapp', 'navigate_process'],
+      followUps: isAr
+        ? [{ label: 'الخدمات المتاحة', query: 'ماذا تقدم هديل؟' }]
+        : [{ label: 'View Services', query: 'What services does Hadeel offer?' }],
+    }),
+  },
+];
+
+export const generateAIResponse = (
+  userQuery: string,
+  isAr: boolean,
+  profile: ProfileData
+): BotResponseResult => {
+  const q = normalizeQuery(userQuery);
+
+  let best: ScoredIntent | null = null;
+  let bestScore = 0;
+
+  for (const intent of INTENTS) {
+    const kwScore = scoreKeywords(q, intent.keywords);
+    if (kwScore > 0) {
+      const total = kwScore * 10 + intent.priority;
+      if (total > bestScore) {
+        bestScore = total;
+        best = intent;
+      }
+    }
   }
 
-  // Friendly Fallback with Helpful Actions (never a dead end)
+  if (best) {
+    return best.build(isAr, profile);
+  }
+
   return {
     text: isAr
-      ? `سؤال رائع! هذا المساعد يجيب مباشرة من بيانات ملف **م. هديل بارود** الموثقة.
+      ? `سؤال رائع! لم أجد إجابة دقيقة داخل قاعدة بيانات ملف **م. هديل بارود** لهذا الاستفسار.
 
-يمكنك استعراض أعمالها أو شهاداتها أو التواصل معها مباشرة لتفاصيل مخصصة حول طلبك.`
-      : `Great question! This assistant answers strictly from **Eng. Hadeel Baroud’s** verified portfolio data.
+يمكنك استعراض المشاريع والخدمات أدناه أو مراسلة هديل مباشرة عبر واتساب لتفاصيل مخصصة.`
+      : `Great question! I don’t have a specific verified entry for that in **Eng. Hadeel Baroud’s** portfolio database.
 
-Explore her live work below or reach out directly for tailored details.`,
-    actions: [
-      {
-        label: isAr ? 'استعراض المشاريع' : 'View Projects',
-        action: () => closeBotAndScroll('projects'),
-        variant: 'primary',
-      },
-      {
-        label: isAr ? 'تواصل واتساب' : 'WhatsApp',
-        action: openExternal(`https://wa.me/${cleanPhone}`),
-      },
-    ],
+Explore her live work below or message her directly on WhatsApp for tailored answers.`,
+    actionIds: ['navigate_projects', 'open_whatsapp', 'navigate_contact'],
     followUps: getQuickQuestions(isAr).slice(0, 3),
   };
 };

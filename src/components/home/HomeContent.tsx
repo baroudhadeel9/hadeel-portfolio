@@ -19,7 +19,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 
 // Dynamically lazy-load AI Assistant Bot to minimize initial JS bundle size
 const AIAssistantBot = dynamic(
-  () => import('@/components/bot/AIAssistantBot').then((mod) => mod.AIAssistantBot),
+  () => import('@/components/bot/AIAssistantBot').then(mod => mod.AIAssistantBot),
   { ssr: false }
 );
 
@@ -36,7 +36,7 @@ export const HomeContent: React.FC<HomeContentProps> = ({
   certificates,
   skillsData,
 }) => {
-  const { lang, dict, toggleLanguage } = useLocale();
+  const { lang, dict, toggleLanguage, setLanguage } = useLocale();
 
   return (
     <main
@@ -63,8 +63,14 @@ export const HomeContent: React.FC<HomeContentProps> = ({
 
       {/* Verified Accreditations & 11 Certificates in Interactive Book View */}
       <ErrorBoundary
-        fallbackTitle={lang === 'ar' ? 'تعذر تحميل كتاب الشهادات' : 'Failed to load Certificates Book'}
-        fallbackMessage={lang === 'ar' ? 'حدث خطأ مؤقت أثناء تصيير كتاب الشهادات، يمكنك المحاولة مجدداً.' : 'A temporary issue occurred while rendering the certificates book. You can retry.'}
+        fallbackTitle={
+          lang === 'ar' ? 'تعذر تحميل كتاب الشهادات' : 'Failed to load Certificates Book'
+        }
+        fallbackMessage={
+          lang === 'ar'
+            ? 'حدث خطأ مؤقت أثناء تصيير كتاب الشهادات، يمكنك المحاولة مجدداً.'
+            : 'A temporary issue occurred while rendering the certificates book. You can retry.'
+        }
       >
         <CertificatesSection lang={lang} dict={dict} certificates={certificates} />
       </ErrorBoundary>
@@ -82,10 +88,8 @@ export const HomeContent: React.FC<HomeContentProps> = ({
       <Footer lang={lang} dict={dict} profile={profile} />
 
       {/* Floating Interactive AI Assistant Bot */}
-      <ErrorBoundary
-        fallback={null}
-      >
-        <AIAssistantBot lang={lang} dict={dict} profile={profile} />
+      <ErrorBoundary fallback={null}>
+        <AIAssistantBot lang={lang} dict={dict} profile={profile} onSetLang={setLanguage} />
       </ErrorBoundary>
     </main>
   );

@@ -2,14 +2,7 @@
 
 import React, { useRef } from 'react';
 import Image from 'next/image';
-import {
-  X,
-  ExternalLink,
-  Layers,
-  CheckCircle2,
-  AlertCircle,
-  Code2,
-} from 'lucide-react';
+import { X, ExternalLink, Layers, CheckCircle2, AlertCircle, Code2 } from 'lucide-react';
 import { GithubIcon } from '@/components/common/SocialIcons';
 import type { ProjectItem, Dictionary } from '@/types';
 import { useModalFocus } from '@/hooks/useModalFocus';
@@ -45,7 +38,7 @@ export const ProjectCaseStudyModal: React.FC<ProjectCaseStudyModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
         className="w-full max-w-3xl bg-surface rounded-3xl border border-border-hairline shadow-[var(--shadow-modal)] overflow-hidden max-h-[90vh] flex flex-col modal-panel-enter text-ink focus:outline-none"
       >
         {/* Header */}

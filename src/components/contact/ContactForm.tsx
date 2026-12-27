@@ -39,7 +39,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         tabIndex={-1}
         autoComplete="off"
         value={formData.botField || ''}
-        onChange={(e) => onChange({ ...formData, botField: e.target.value })}
+        onChange={e => onChange({ ...formData, botField: e.target.value })}
       />
     </div>
 
@@ -57,7 +57,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           aria-invalid={errors.name ? 'true' : 'false'}
           aria-describedby={errors.name ? 'contact-name-error' : undefined}
           value={formData.name}
-          onChange={(e) => onChange({ ...formData, name: e.target.value })}
+          onChange={e => onChange({ ...formData, name: e.target.value })}
           placeholder={dict.contact.form.namePlaceholder}
           className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-canvas border border-border-hairline text-ink placeholder:text-ink-muted/70 focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors"
         />
@@ -86,7 +86,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           aria-invalid={errors.email ? 'true' : 'false'}
           aria-describedby={errors.email ? 'contact-email-error' : undefined}
           value={formData.email}
-          onChange={(e) => onChange({ ...formData, email: e.target.value })}
+          onChange={e => onChange({ ...formData, email: e.target.value })}
           placeholder={dict.contact.form.emailPlaceholder}
           className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-canvas border border-border-hairline text-ink placeholder:text-ink-muted/70 focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors"
         />
@@ -115,13 +115,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           id="contact-project-type"
           name="projectType"
           value={formData.projectType}
-          onChange={(e) => onChange({ ...formData, projectType: e.target.value })}
+          onChange={e => onChange({ ...formData, projectType: e.target.value })}
           className="w-full min-h-[48px] appearance-none ps-4 pe-10 py-3 rounded-xl bg-canvas border border-border-hairline text-ink focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors cursor-pointer"
         >
           <option value="web-app">
-            {isAr
-              ? 'تطبيق ويب متكامل (Next.js / Full-Stack)'
-              : 'Full-Stack Web App (Next.js)'}
+            {isAr ? 'تطبيق ويب متكامل (Next.js / Full-Stack)' : 'Full-Stack Web App (Next.js)'}
           </option>
           <option value="saas">
             {isAr ? 'منصة سحابية أو تعليمية (LMS / SaaS)' : 'SaaS / Educational Platform'}
@@ -153,7 +151,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
         aria-invalid={errors.message ? 'true' : 'false'}
         aria-describedby={errors.message ? 'contact-message-error' : undefined}
         value={formData.message}
-        onChange={(e) => onChange({ ...formData, message: e.target.value })}
+        onChange={e => onChange({ ...formData, message: e.target.value })}
         placeholder={dict.contact.form.messagePlaceholder}
         className="w-full px-4 py-3.5 rounded-xl bg-canvas border border-border-hairline text-ink placeholder:text-ink-muted/70 focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors leading-relaxed resize-y"
       />

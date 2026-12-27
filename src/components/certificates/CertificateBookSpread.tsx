@@ -60,7 +60,9 @@ const FlippingLeaf: React.FC<FlippingLeafProps> = ({
   return (
     <div
       className={`${
-        foldFromLeft ? 'leaf-fold-l-to-r left-0 rounded-l-2xl' : 'leaf-fold-r-to-l left-1/2 rounded-r-2xl'
+        foldFromLeft
+          ? 'leaf-fold-l-to-r left-0 rounded-l-2xl'
+          : 'leaf-fold-r-to-l left-1/2 rounded-r-2xl'
       } absolute top-0 w-1/2 h-full z-30 pointer-events-none overflow-hidden`}
       style={{ transformOrigin: foldFromLeft ? 'right center' : 'left center' }}
     >

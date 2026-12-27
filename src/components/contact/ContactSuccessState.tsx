@@ -9,7 +9,7 @@ interface ContactSuccessStateProps {
   isAr: boolean;
   dict: Dictionary;
   email: string;
-  cleanPhone: string;
+  whatsappUrl: string;
   sentVia: 'api' | 'whatsapp' | 'email' | null;
   onReset: () => void;
 }
@@ -18,7 +18,7 @@ export const ContactSuccessState: React.FC<ContactSuccessStateProps> = ({
   isAr,
   dict,
   email,
-  cleanPhone,
+  whatsappUrl,
   sentVia,
   onReset,
 }) => (
@@ -50,7 +50,7 @@ export const ContactSuccessState: React.FC<ContactSuccessStateProps> = ({
 
     <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
       <a
-        href={`https://wa.me/${cleanPhone}`}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors shadow-xs font-sans"

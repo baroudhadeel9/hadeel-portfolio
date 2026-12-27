@@ -81,14 +81,26 @@ const TECH_ROWS: TechBadge[][] = [
   ],
   [
     { name: 'Tailwind CSS', icon: <TailwindMark /> },
-    { name: 'Redux Toolkit', icon: <Code2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" /> },
-    { name: 'Git', icon: <GitBranch className="w-4 h-4 text-[#F05032] shrink-0" aria-hidden="true" /> },
+    {
+      name: 'Redux Toolkit',
+      icon: <Code2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />,
+    },
+    {
+      name: 'Git',
+      icon: <GitBranch className="w-4 h-4 text-[#F05032] shrink-0" aria-hidden="true" />,
+    },
     { name: 'GitHub', icon: <GithubIcon className="w-4 h-4 text-ink shrink-0" /> },
   ],
   [
     { name: 'Node.js', icon: <Server className="w-4 h-4 text-live shrink-0" aria-hidden="true" /> },
-    { name: 'Laravel 11', icon: <Code2 className="w-4 h-4 text-[#FF2D20] shrink-0" aria-hidden="true" /> },
-    { name: 'PostgreSQL', icon: <Database className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" /> },
+    {
+      name: 'Laravel 11',
+      icon: <Code2 className="w-4 h-4 text-[#FF2D20] shrink-0" aria-hidden="true" />,
+    },
+    {
+      name: 'PostgreSQL',
+      icon: <Database className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />,
+    },
   ],
 ];
 
@@ -138,7 +150,7 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ lang }) => {
               dir="ltr"
               className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
             >
-              {row.map((tech) => (
+              {row.map(tech => (
                 <div
                   key={tech.name}
                   className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 rounded-full bg-canvas border border-border-hairline shadow-[0_6px_18px_-14px_rgba(35,24,41,0.22)] hover:border-accent/40 hover:-translate-y-0.5 transition-all duration-200"

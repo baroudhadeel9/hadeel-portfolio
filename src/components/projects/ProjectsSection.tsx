@@ -8,7 +8,7 @@ import type { ProjectItem, Dictionary } from '@/types';
 import { InteractiveProjectCard } from './InteractiveProjectCard';
 
 const ProjectCaseStudyModal = dynamic(
-  () => import('./ProjectCaseStudyModal').then((mod) => mod.ProjectCaseStudyModal),
+  () => import('./ProjectCaseStudyModal').then(mod => mod.ProjectCaseStudyModal),
   { ssr: false }
 );
 
@@ -81,7 +81,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, pr
                     isAr={isAr}
                     domain={domain}
                     dict={dict}
-                    onInspectCaseStudy={(p) => setSelectedProject(p)}
+                    onInspectCaseStudy={p => setSelectedProject(p)}
                   />
                 </motion.div>
               );

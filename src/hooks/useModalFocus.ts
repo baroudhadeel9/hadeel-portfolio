@@ -39,7 +39,7 @@ export function useModalFocus(
 
       const focusables = Array.from(
         container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      ).filter(el => el.offsetParent !== null || el === document.activeElement);
 
       if (focusables.length > 0) {
         focusables[0]?.focus();
@@ -61,7 +61,7 @@ export function useModalFocus(
 
         const focusables = Array.from(
           container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter((el) => el.offsetParent !== null);
+        ).filter(el => el.offsetParent !== null);
 
         if (focusables.length === 0) {
           e.preventDefault();

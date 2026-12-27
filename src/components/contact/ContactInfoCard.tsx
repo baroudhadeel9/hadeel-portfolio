@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { Phone, Mail, Copy, CheckCircle, MapPin } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, WhatsAppIcon } from '@/components/common/SocialIcons';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { getWhatsAppUrl, normalizeWhatsAppPhone } from '@/lib/site';
 import type { ProfileData, Dictionary } from '@/types';
 
 interface ContactInfoCardProps {
@@ -13,8 +15,10 @@ interface ContactInfoCardProps {
 }
 
 export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict, isAr }) => {
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const cleanPhone = (profile.contact.phoneIntl || '970598642728').replace(/[^0-9]/g, '');
+  const { isCopied, copy } = useCopyToClipboard();
+  const copiedEmail = isCopied('email');
+  const cleanPhone = normalizeWhatsAppPhone(profile.contact.phoneIntl);
+  const whatsappUrl = getWhatsAppUrl(profile.contact.phoneIntl);
 
   return (
     <div className="w-full h-full p-6 sm:p-8 rounded-[1.75rem] border border-border-hairline bg-surface shadow-[0_14px_38px_-22px_rgba(35,24,41,0.14)] flex flex-col justify-between gap-6">
@@ -70,7 +74,7 @@ export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict,
             </a>
 
             <a
-              href={`https://wa.me/${cleanPhone}`}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] px-3.5 rounded-xl bg-lime-soft hover:bg-lime/55 border border-lime-border text-ink transition-colors flex items-center gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
@@ -105,11 +109,7 @@ export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict,
 
             <button
               type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(profile.contact.email);
-                setCopiedEmail(true);
-                setTimeout(() => setCopiedEmail(false), 2000);
-              }}
+              onClick={() => void copy(profile.contact.email, 'email')}
               aria-label={dict.contact.copyEmail}
               className="min-h-[44px] px-3.5 rounded-xl bg-surface hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-ink transition-colors flex items-center gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
               title={dict.contact.copyEmail}

@@ -44,7 +44,9 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
         <span className="inline-flex items-center gap-2 text-xs font-mono font-bold text-accent-ink tracking-[0.14em] uppercase shrink-0">
           <SparkleStar className="w-3 h-3 shrink-0" />
           <span>{index}</span>
-          <span className="text-border-strong" aria-hidden="true">/</span>
+          <span className="text-border-strong" aria-hidden="true">
+            /
+          </span>
           <span className="font-sans tracking-[0.12em]">{eyebrow}</span>
         </span>
         <div className="h-px flex-1 bg-border-hairline" aria-hidden="true" />

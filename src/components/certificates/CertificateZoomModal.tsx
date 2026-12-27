@@ -33,12 +33,15 @@ export const CertificateZoomModal: React.FC<CertificateZoomModalProps> = ({
       <div
         ref={modalRef}
         tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
+        onClick={e => e.stopPropagation()}
         className="relative max-w-4xl w-full bg-surface rounded-2xl overflow-hidden shadow-[var(--shadow-modal)] border border-border-hairline p-4 sm:p-5 modal-panel-enter focus:outline-none"
       >
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-border-hairline">
           <div className="min-w-0">
-            <h4 id="cert-zoom-title" className="text-sm sm:text-base font-bold text-ink truncate font-display">
+            <h4
+              id="cert-zoom-title"
+              className="text-sm sm:text-base font-bold text-ink truncate font-display"
+            >
               {isAr ? cert.titleAr : cert.title}
             </h4>
             <span className="text-xs text-ink-muted font-sans">{cert.issuer}</span>

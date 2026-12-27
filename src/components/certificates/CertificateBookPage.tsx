@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import {
   Award,
   ShieldCheck,
@@ -129,13 +130,8 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
   onFlipPrev,
   onFlipNext,
 }) => {
-  const [copiedCode, setCopiedCode] = useState<boolean>(false);
-
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
+  const { isCopied, copy } = useCopyToClipboard();
+  const copiedCode = isCopied('code');
 
   return (
     <div className="h-full flex flex-col justify-between p-3 sm:p-6 bg-surface relative overflow-hidden select-none">
@@ -190,7 +186,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
             {isInteractive && (
               <button
                 type="button"
-                onClick={() => handleCopyCode(cert.verificationCode!)}
+                onClick={() => void copy(cert.verificationCode!, 'code')}
                 aria-label={isAr ? 'نسخ كود التحقق' : 'Copy verification code'}
                 className="min-w-[44px] min-h-[44px] rounded-lg bg-surface hover:bg-surface-subtle border border-border-hairline text-ink-secondary hover:text-ink transition-colors cursor-pointer shadow-2xs shrink-0 flex items-center justify-center"
                 title={isAr ? 'نسخ الكود' : 'Copy Code'}
@@ -241,10 +237,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           onClick={onFlipPrev}
           className="min-h-[44px] px-3.5 py-2 rounded-xl bg-surface-subtle hover:bg-accent-soft active:scale-95 text-ink text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-50"
         >
-          <ChevronRight
-            className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`}
-            aria-hidden="true"
-          />
+          <ChevronRight className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} aria-hidden="true" />
           <span>{isAr ? 'السابقة' : 'Prev'}</span>
         </button>
 
@@ -259,10 +252,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           className="min-h-[44px] px-4 py-2 rounded-xl bg-lime hover:bg-lime-hover active:scale-95 text-ink text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
         >
           <span>{isAr ? 'التالية' : 'Next'}</span>
-          <ChevronLeft
-            className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`}
-            aria-hidden="true"
-          />
+          <ChevronLeft className={`w-3.5 h-3.5 ${isAr ? '' : 'rotate-180'}`} aria-hidden="true" />
         </button>
       </div>
     </div>

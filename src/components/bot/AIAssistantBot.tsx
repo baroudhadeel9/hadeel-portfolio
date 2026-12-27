@@ -2,23 +2,33 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, ArrowUpRight, CornerDownLeft, MessageSquareText } from 'lucide-react';
+import {
+  X,
+  Send,
+  ArrowUpRight,
+  CornerDownLeft,
+  MessageSquareText,
+  CheckCircle2,
+} from 'lucide-react';
 import { SparkleStar } from '@/components/common/BrandMonogram';
+import { BOT_ACTION_META, type BotActionId, type BotFollowUp } from '@/lib/botActions';
 import { getInitialBotGreeting, getQuickQuestions, generateAIResponse } from './botKnowledge';
 import { ChatDrawerHeader } from './ChatDrawerHeader';
-import {
-  ChatMessageBubble,
-  renderInlineFormatted,
-  type ChatMessage,
-} from './ChatMessageBubble';
-import { Dictionary, ProfileData } from '@/lib/schemas';
+import { ChatMessageBubble, renderInlineFormatted, type ChatMessage } from './ChatMessageBubble';
+import { Dictionary, ProfileData, type Locale } from '@/types';
 import { useModalFocus } from '@/hooks/useModalFocus';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { getWhatsAppUrl } from '@/lib/site';
 
 interface AIAssistantBotProps {
   lang: 'ar' | 'en';
   dict?: Dictionary;
   profile: ProfileData;
+  onSetLang?: (locale: Locale) => void;
 }
+
+const SESSION_KEY = 'hadeel_ai_chat_v2';
+const MAX_INPUT_CHARS = 1200;
 
 function formatNowTime(isAr: boolean): string {
   return new Date().toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', {
@@ -27,25 +37,50 @@ function formatNowTime(isAr: boolean): string {
   });
 }
 
-export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile }) => {
+function loadSessionMessages(): ChatMessage[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed.slice(-24) as ChatMessage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile, onSetLang }) => {
   const isAr = lang === 'ar';
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [conversationMessages, setConversationMessages] = useState<ChatMessage[]>([]);
+  const [engineMode, setEngineMode] = useState<'groq' | 'local' | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  // Safe lazy initialization: AIAssistantBot is rendered client-only via dynamic({ ssr: false }).
+  const [conversationMessages, setConversationMessages] =
+    useState<ChatMessage[]>(loadSessionMessages);
+  const { isCopied, copy } = useCopyToClipboard(1800);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const messageIdCounter = useRef(0);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const messageIdCounter = useRef(conversationMessages.length);
 
   useModalFocus(isOpen, () => setIsOpen(false), drawerRef);
 
   const quickQuestions = getQuickQuestions(isAr);
   const hasConversation = conversationMessages.length > 0;
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(conversationMessages.slice(-24)));
+    } catch {
+      // sessionStorage may be unavailable in restricted contexts
+    }
+  }, [conversationMessages]);
 
   useEffect(() => {
     if (isOpen) {
@@ -56,14 +91,54 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
   useEffect(() => {
     return () => {
       abortControllerRef.current?.abort();
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     };
   }, []);
 
-  const closeBotAndScroll = (sectionId: string) => {
-    setIsOpen(false);
-    const el = document.getElementById(sectionId);
-    el?.scrollIntoView({ behavior: 'smooth' });
+  const flashNotice = (label: string) => {
+    setActionNotice(label);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setActionNotice(null), 2600);
+  };
+
+  const executeAction = (actionId: BotActionId) => {
+    const meta = BOT_ACTION_META[actionId];
+    if (!meta) return;
+
+    if (meta.switchLang) {
+      onSetLang?.(meta.switchLang);
+      flashNotice(isAr ? `تم تبديل اللغة: ${meta.labelAr}` : `Executed: ${meta.labelEn}`);
+      return;
+    }
+
+    if (meta.sectionId) {
+      const el = document.getElementById(meta.sectionId);
+      setIsOpen(false);
+      el?.scrollIntoView({ behavior: 'smooth' });
+      flashNotice(isAr ? `تم الانتقال إلى ${meta.labelAr}` : `Navigated to ${meta.labelEn}`);
+      return;
+    }
+
+    if (actionId === 'open_whatsapp') {
+      window.open(getWhatsAppUrl(profile.contact.phoneIntl), '_blank', 'noopener,noreferrer');
+      flashNotice(isAr ? 'تم فتح واتساب' : 'Opened WhatsApp');
+      return;
+    }
+
+    if (actionId === 'open_github') {
+      window.open(profile.contact.github, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (actionId === 'open_linkedin') {
+      window.open(profile.contact.linkedin, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    if (meta.externalUrl) {
+      window.open(meta.externalUrl, '_blank', 'noopener,noreferrer');
+      flashNotice(isAr ? `تم فتح ${meta.labelAr}` : `Opened ${meta.labelEn}`);
+    }
   };
 
   const handleReset = () => {
@@ -71,23 +146,22 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
     setConversationMessages([]);
     setIsTyping(false);
     setInputValue('');
+    setActionNotice(null);
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Ignore storage restrictions
+    }
     inputRef.current?.focus();
   };
 
-  const handleCopyMessage = async (id: string, text: string) => {
-    try {
-      const plain = text.replace(/\*\*/g, '').replace(/`/g, '');
-      await navigator.clipboard.writeText(plain);
-      setCopiedId(id);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopiedId(null), 1800);
-    } catch {
-      // Clipboard API unavailable in restricted contexts
-    }
+  const handleCopyMessage = (id: string, text: string) => {
+    const plain = text.replace(/\*\*/g, '').replace(/`/g, '');
+    void copy(plain, id);
   };
 
   const handleSendMessage = async (userText: string) => {
-    const trimmed = userText.trim();
+    const trimmed = userText.trim().slice(0, MAX_INPUT_CHARS);
     if (!trimmed || isTyping) return;
 
     abortControllerRef.current?.abort();
@@ -114,7 +188,8 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: nextHistory.slice(-12).map((m) => ({
+          lang,
+          messages: nextHistory.slice(-12).map(m => ({
             role: m.sender,
             text: m.text.slice(0, 1500),
           })),
@@ -123,14 +198,23 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
       });
 
       if (res.ok) {
-        const data = (await res.json()) as { success?: boolean; text?: string };
+        const data = (await res.json()) as {
+          success?: boolean;
+          text?: string;
+          actionIds?: BotActionId[];
+          followUps?: BotFollowUp[];
+        };
         if (data.success && data.text) {
           messageIdCounter.current += 1;
+          setEngineMode('groq');
           botReply = {
             id: `msg_bot_${messageIdCounter.current}`,
             sender: 'bot',
             text: data.text,
+            actionIds: data.actionIds,
+            followUps: data.followUps,
             timestamp: formatNowTime(isAr),
+            engine: 'groq',
           };
         }
       }
@@ -138,31 +222,32 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
       if (error instanceof DOMException && error.name === 'AbortError') {
         return;
       }
-      // Fall back gracefully to verified local portfolio responses
     }
 
     if (controller.signal.aborted) return;
 
     if (!botReply) {
       messageIdCounter.current += 1;
-      const fallback = generateAIResponse(trimmed, isAr, profile, closeBotAndScroll);
+      setEngineMode('local');
+      const fallback = generateAIResponse(trimmed, isAr, profile);
       botReply = {
         id: `msg_bot_${messageIdCounter.current}`,
         sender: 'bot',
         text: fallback.text,
-        actions: fallback.actions,
+        actionIds: fallback.actionIds,
         followUps: fallback.followUps,
         timestamp: formatNowTime(isAr),
+        engine: 'local',
       };
     }
 
-    setConversationMessages((prev) => [...prev, botReply]);
+    setConversationMessages(prev => [...prev, botReply]);
     setIsTyping(false);
   };
 
   return (
     <>
-      {/* Editorial Dusty Plum Floating Launcher */}
+      {/* Deep Plum Floating Launcher Pill matching Hero Title */}
       <div
         className={`fixed bottom-4 sm:bottom-6 ${
           isAr ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
@@ -172,16 +257,16 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
           type="button"
           whileHover={{ scale: 1.03, y: -2 }}
           whileTap={{ scale: 0.96 }}
-          onClick={() => setIsOpen((prev) => !prev)}
-          className="relative min-h-[48px] min-w-[48px] px-3.5 sm:px-4.5 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-canvas border border-canvas/25 shadow-[0_14px_32px_-10px_rgba(95,60,94,0.5)] flex items-center justify-center gap-2.5 cursor-pointer font-sans transition-colors"
+          onClick={() => setIsOpen(prev => !prev)}
+          className="relative min-h-[48px] min-w-[48px] px-3.5 sm:px-4.5 py-2.5 rounded-full bg-[#3c1e45] hover:bg-accent text-canvas border border-white/15 shadow-[0_14px_34px_-10px_rgba(60,30,69,0.52)] flex items-center justify-center gap-2.5 cursor-pointer font-sans transition-colors"
           aria-label={
             isOpen
               ? isAr
                 ? 'إغلاق المساعد الذكي'
                 : 'Close AI assistant'
               : isAr
-                ? 'اسأل المساعد الذكي'
-                : 'Ask AI assistant'
+                ? 'اسأل الوكيل الذكي'
+                : 'Ask AI agent'
           }
           aria-expanded={isOpen}
           aria-haspopup="dialog"
@@ -192,12 +277,12 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
             <SparkleStar className="w-4 h-4 shrink-0" />
           )}
           <span className="text-xs font-semibold hidden sm:inline tracking-tight">
-            {isOpen ? (isAr ? 'إغلاق' : 'Close') : isAr ? 'مساعد هديل الذكي' : 'Ask HB Assistant'}
+            {isOpen ? (isAr ? 'إغلاق' : 'Close') : isAr ? 'اسأل الوكيل الذكي' : 'Ask AI Agent'}
           </span>
         </motion.button>
       </div>
 
-      {/* Accessible Slide-over Editorial Assistant Drawer */}
+      {/* Slide-over Agentic Assistant Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -212,14 +297,36 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
             transition={{ type: 'spring', damping: 28, stiffness: 360 }}
             className={`fixed bottom-20 sm:bottom-24 ${
               isAr ? 'left-4 sm:left-6' : 'right-4 sm:right-6'
-            } z-50 w-[calc(100vw-2rem)] sm:w-[416px] max-h-[80vh] h-[580px] bg-surface rounded-[1.75rem] border border-border-hairline shadow-[0_28px_70px_-20px_rgba(35,24,41,0.3)] flex flex-col overflow-hidden text-ink font-sans focus:outline-none`}
+            } z-50 ${
+              isExpanded
+                ? 'w-[calc(100vw-2rem)] sm:w-[540px] h-[min(740px,84vh)]'
+                : 'w-[calc(100vw-2rem)] sm:w-[420px] h-[min(590px,80vh)]'
+            } bg-surface rounded-[1.75rem] border border-border-hairline shadow-[0_28px_70px_-20px_rgba(35,24,41,0.34)] flex flex-col overflow-hidden text-ink font-sans focus:outline-none transition-[width,height] duration-200`}
           >
             <ChatDrawerHeader
               isAr={isAr}
               hasConversation={hasConversation}
+              isExpanded={isExpanded}
+              engineMode={engineMode}
+              onToggleExpand={() => setIsExpanded(prev => !prev)}
               onReset={handleReset}
               onClose={() => setIsOpen(false)}
             />
+
+            {/* Inline Action Execution Toast */}
+            <AnimatePresence>
+              {actionNotice && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="px-4 py-2 bg-lime-soft border-b border-lime-border text-ink text-[11px] font-semibold flex items-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-live shrink-0" aria-hidden="true" />
+                  <span className="truncate">{actionNotice}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Chat Stream */}
             <div
@@ -258,15 +365,16 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
                 )}
               </div>
 
-              {conversationMessages.map((msg) => (
+              {conversationMessages.map(msg => (
                 <ChatMessageBubble
                   key={msg.id}
                   message={msg}
                   isAr={isAr}
                   isTyping={isTyping}
-                  isCopied={copiedId === msg.id}
-                  onCopy={(id, text) => void handleCopyMessage(id, text)}
-                  onFollowUp={(query) => void handleSendMessage(query)}
+                  isCopied={isCopied(msg.id)}
+                  onCopy={handleCopyMessage}
+                  onExecuteAction={executeAction}
+                  onFollowUp={query => void handleSendMessage(query)}
                 />
               ))}
 
@@ -278,7 +386,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
                     <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce [animation-delay:0.36s]" />
                   </div>
                   <span className="text-[11px] text-ink-muted font-sans">
-                    {isAr ? 'جاري التحقق والإجابة...' : 'Preparing answer...'}
+                    {isAr ? 'جاري التحليل والإجابة...' : 'Analyzing & replying...'}
                   </span>
                 </div>
               )}
@@ -312,9 +420,10 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
                 <input
                   ref={inputRef}
                   type="text"
+                  maxLength={MAX_INPUT_CHARS}
                   value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={(e) => {
+                  onChange={e => setInputValue(e.target.value)}
+                  onKeyDown={e => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
                       void handleSendMessage(inputValue);
@@ -322,8 +431,8 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
                   }}
                   placeholder={
                     isAr
-                      ? 'اسأل عن المشاريع، المهارات، أو التوظيف...'
-                      : 'Ask about projects, stack, or hiring...'
+                      ? 'اسأل عن المشاريع، الخدمات، أو اطلب الانتقال لقسم...'
+                      : 'Ask about work, services, or navigate a section...'
                   }
                   aria-label={isAr ? 'اكتب استفسارك هنا' : 'Type your message'}
                   className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-canvas border border-border-hairline focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm text-ink placeholder:text-ink-muted/75"
@@ -333,7 +442,7 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
                   onClick={() => void handleSendMessage(inputValue)}
                   disabled={!inputValue.trim() || isTyping}
                   aria-label={isAr ? 'إرسال الرسالة' : 'Send message'}
-                  className="w-11 h-11 rounded-xl bg-lime hover:bg-lime-hover text-ink disabled:opacity-40 transition-colors cursor-pointer shadow-xs active:scale-95 flex items-center justify-center shrink-0"
+                  className="w-11 h-11 rounded-xl bg-live hover:bg-[#4f6824] text-white disabled:opacity-40 transition-colors cursor-pointer shadow-xs active:scale-95 flex items-center justify-center shrink-0"
                 >
                   {isAr ? (
                     <CornerDownLeft className="w-4 h-4" aria-hidden="true" />
@@ -342,11 +451,18 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile })
                   )}
                 </button>
               </div>
-              <p className="text-[10px] text-center text-ink-muted font-sans">
-                {isAr
-                  ? 'إجابات فورية وموثّقة من بيانات ملف هديل.'
-                  : 'Instant answers grounded in verified portfolio data.'}
-              </p>
+              <div className="flex items-center justify-between text-[10px] text-ink-muted font-sans px-1">
+                <span>
+                  {isAr
+                    ? 'متصل ببيانات ملف هديل الموثّقة — يدعم الإجراءات الفورية.'
+                    : 'Grounded in verified portfolio data — supports live page actions.'}
+                </span>
+                {inputValue.length > 900 && (
+                  <span className="font-mono">
+                    {inputValue.length}/{MAX_INPUT_CHARS}
+                  </span>
+                )}
+              </div>
             </div>
           </motion.div>
         )}

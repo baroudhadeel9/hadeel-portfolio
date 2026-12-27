@@ -1,12 +1,15 @@
 'use client';
 
 import React from 'react';
-import { X, RotateCcw } from 'lucide-react';
+import { X, RotateCcw, Maximize2, Minimize2 } from 'lucide-react';
 import { BrandMonogram } from '@/components/common/BrandMonogram';
 
 interface ChatDrawerHeaderProps {
   isAr: boolean;
   hasConversation: boolean;
+  isExpanded: boolean;
+  engineMode: 'groq' | 'local' | null;
+  onToggleExpand: () => void;
   onReset: () => void;
   onClose: () => void;
 }
@@ -14,38 +17,82 @@ interface ChatDrawerHeaderProps {
 export const ChatDrawerHeader: React.FC<ChatDrawerHeaderProps> = ({
   isAr,
   hasConversation,
+  isExpanded,
+  engineMode,
+  onToggleExpand,
   onReset,
   onClose,
 }) => (
-  <div className="px-4 py-3.5 bg-accent text-canvas flex items-center justify-between gap-2 border-b border-accent-hover">
+  <div className="px-4 py-3.5 bg-[#3c1e45] text-canvas flex items-center justify-between gap-2 border-b border-white/10">
     <div className="flex items-center gap-3 min-w-0">
-      <div className="w-10 h-10 rounded-xl bg-accent-hover border border-canvas/20 flex items-center justify-center p-1.5 shrink-0">
+      <div className="w-10 h-10 rounded-xl bg-accent border border-canvas/20 flex items-center justify-center p-1.5 shrink-0">
         <BrandMonogram variant="dark" className="w-full h-auto" />
       </div>
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <h3
             id="ai-assistant-title"
             className="text-sm font-bold font-display text-canvas truncate"
           >
-            {isAr ? 'مساعد هديل الذكي' : 'Hadeel’s AI Assistant'}
+            {isAr ? 'الوكيل الذكي لهديل' : 'Hadeel’s AI Agent'}
           </h3>
-          <span className="w-2 h-2 rounded-full bg-lime shrink-0" aria-hidden="true" />
+          <span
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/12 border border-white/15 text-[10px] font-mono text-canvas shrink-0"
+            title={
+              engineMode === 'groq'
+                ? isAr
+                  ? 'متصل بنموذج Groq الحي'
+                  : 'Powered by live Groq LLM'
+                : isAr
+                  ? 'قاعدة المعرفة الموثّقة'
+                  : 'Verified knowledge engine'
+            }
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-lime shrink-0" aria-hidden="true" />
+            <span>{engineMode === 'groq' ? 'AI' : isAr ? 'موثّق' : 'KB'}</span>
+          </span>
         </div>
-        <span className="text-[11px] text-canvas/85 block font-mono truncate">
-          {isAr ? 'إجابات موثقة من بيانات البورتفوليو' : 'Grounded in verified portfolio'}
+        <span className="text-[11px] text-canvas/80 block font-sans truncate">
+          {engineMode === 'groq'
+            ? isAr
+              ? 'ذكاء اصطناعي حي + تنفيذ إجراءات'
+              : 'Live LLM + page actions'
+            : isAr
+              ? 'إجابات موثّقة + تنفيذ إجراءات'
+              : 'Verified answers + page actions'}
         </span>
       </div>
     </div>
 
-    <div className="flex items-center gap-1.5 shrink-0">
+    <div className="flex items-center gap-1 shrink-0">
+      <button
+        type="button"
+        onClick={onToggleExpand}
+        title={isExpanded ? (isAr ? 'تصغير' : 'Compact') : isAr ? 'توسيع' : 'Expand'}
+        aria-label={
+          isExpanded
+            ? isAr
+              ? 'تصغير نافذة المساعد'
+              : 'Compact chat window'
+            : isAr
+              ? 'توسيع نافذة المساعد'
+              : 'Expand chat window'
+        }
+        className="hidden sm:flex w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-canvas items-center justify-center transition-colors cursor-pointer"
+      >
+        {isExpanded ? (
+          <Minimize2 className="w-4 h-4" aria-hidden="true" />
+        ) : (
+          <Maximize2 className="w-4 h-4" aria-hidden="true" />
+        )}
+      </button>
       {hasConversation && (
         <button
           type="button"
           onClick={onReset}
           title={isAr ? 'محادثة جديدة' : 'New chat'}
           aria-label={isAr ? 'بدء محادثة جديدة' : 'Reset conversation'}
-          className="w-9 h-9 rounded-xl bg-accent-hover/80 hover:bg-canvas/20 text-canvas flex items-center justify-center transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-canvas flex items-center justify-center transition-colors cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -54,7 +101,7 @@ export const ChatDrawerHeader: React.FC<ChatDrawerHeaderProps> = ({
         type="button"
         onClick={onClose}
         aria-label={isAr ? 'إغلاق نافذة المساعد الذكي' : 'Close AI assistant drawer'}
-        className="w-9 h-9 rounded-xl bg-accent-hover/80 hover:bg-ink text-canvas flex items-center justify-center transition-colors cursor-pointer"
+        className="w-9 h-9 rounded-xl bg-white/10 hover:bg-accent text-canvas flex items-center justify-center transition-colors cursor-pointer"
       >
         <X className="w-4 h-4" aria-hidden="true" />
       </button>

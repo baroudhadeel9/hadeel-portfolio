@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Globe } from 'lucide-react';
 import { BrandMonogram } from '@/components/common/BrandMonogram';
 import { Dictionary } from '@/lib/schemas';
@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
     if (element) {
       const headerOffset = 80;
       const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+      const offsetPosition = elementPosition + window.scrollY - headerOffset;
 
       window.scrollTo({
         top: offsetPosition,
@@ -64,9 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
       {/* Directional RTL/LTR Scroll Progress Hairline in Plum */}
       <div className="h-[2.5px] w-full bg-transparent overflow-hidden">
         <div
-          className={`h-full w-full bg-accent transition-transform duration-150 ${
-            isAr ? 'origin-right' : 'origin-left'
-          }`}
+          className={`h-full w-full bg-accent transition-transform duration-150 ${isAr ? 'origin-right' : 'origin-left'
+            }`}
           style={{ transform: `scaleX(${Math.min(1, Math.max(0, scrollProgress / 100))})` }}
         />
       </div>
@@ -74,11 +73,10 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
       {/* Warm Cream Editorial Sticky Navbar */}
       <nav
         aria-label={isAr ? 'القائمة الرئيسية' : 'Primary Navigation'}
-        className={`w-full transition-all duration-200 border-b ${
-          scrolled
+        className={`w-full transition-all duration-200 border-b ${scrolled
             ? 'bg-canvas/95 backdrop-blur-md border-border-hairline shadow-[var(--shadow-card)] py-2.5'
             : 'bg-canvas/90 backdrop-blur-md border-border-hairline py-3 sm:py-3.5'
-        }`}
+          }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Bespoke Orbital HB Brand Lockup */}
@@ -113,11 +111,10 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-2 text-xs lg:text-sm transition-colors duration-200 cursor-pointer ${
-                    isActive
+                  className={`relative py-2 text-xs lg:text-sm transition-colors duration-200 cursor-pointer ${isActive
                       ? 'text-ink font-semibold'
                       : 'text-ink-muted hover:text-ink font-medium'
-                  }`}
+                    }`}
                 >
                   <span>{link.label}</span>
                   {isActive && (
@@ -148,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, 'contact')}
-              className="min-h-[42px] px-5 py-2 rounded-xl text-xs lg:text-sm font-bold text-ink bg-lime hover:bg-lime-hover transition-colors duration-200 shadow-2xs flex items-center gap-1.5 cursor-pointer font-sans active:scale-95"
+              className="min-h-[42px] px-5 py-2 rounded-xl text-xs lg:text-sm font-bold text-ink bg-lime hover:bg-lime-hover transition-all duration-200 shadow-2xs flex items-center gap-1.5 cursor-pointer font-sans hover:-translate-y-0.5 active:translate-y-0"
             >
               <span>{isAr ? 'لنتحدث' : "Let's talk"}</span>
             </a>
@@ -190,46 +187,51 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
         </div>
       </nav>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-nav-menu"
-          className="md:hidden border-b border-border-hairline bg-canvas/98 backdrop-blur-xl px-4 py-4 space-y-1.5 shadow-xl drawer-slide-down font-sans"
-        >
-          <div className="space-y-1">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link.id)}
-                  className={`min-h-[44px] flex items-center justify-between px-3.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer ${
-                    isActive
-                      ? 'text-ink bg-surface font-bold border border-border-hairline'
-                      : 'text-ink-secondary hover:text-ink hover:bg-surface-subtle/60'
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {isActive && (
-                    <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-                  )}
-                </a>
-              );
-            })}
-          </div>
+      {/* Smooth Animated Mobile Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden border-b border-border-hairline bg-canvas backdrop-blur-xl px-4 py-4 space-y-1.5 shadow-[0_18px_40px_-20px_rgba(35,24,41,0.22)] font-sans"
+          >
+            <div className="space-y-1">
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.id)}
+                    className={`min-h-[44px] flex items-center justify-between px-3.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer ${isActive
+                        ? 'text-ink bg-surface font-bold border border-border-hairline'
+                        : 'text-ink-secondary hover:text-ink hover:bg-surface-subtle/60'
+                      }`}
+                  >
+                    <span>{link.label}</span>
+                    {isActive && (
+                      <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+                    )}
+                  </a>
+                );
+              })}
+            </div>
 
-          <div className="pt-2.5 border-t border-border-hairline">
-            <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, 'contact')}
-              className="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-bold text-ink bg-lime hover:bg-lime-hover shadow-xs transition-colors duration-200 cursor-pointer"
-            >
-              <span>{isAr ? 'لنتحدث — ' + dict.nav.hireMe : "Let's talk — " + dict.nav.hireMe}</span>
-            </a>
-          </div>
-        </div>
-      )}
+            <div className="pt-2.5 border-t border-border-hairline">
+              <a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, 'contact')}
+                className="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-bold text-ink bg-lime hover:bg-lime-hover shadow-xs transition-colors duration-200 cursor-pointer"
+              >
+                <span>{isAr ? 'لنتحدث — ' + dict.nav.hireMe : "Let's talk — " + dict.nav.hireMe}</span>
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

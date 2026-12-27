@@ -66,7 +66,7 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
         {filteredCerts.map((cert, cIdx) => (
           <motion.div
             key={cert.id}
@@ -74,7 +74,7 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.45, delay: (cIdx % 6) * 0.06 }}
-            className="rounded-2xl bg-surface border border-border-hairline shadow-[var(--shadow-card)] hover:border-border-strong hover:shadow-[var(--shadow-card-hover)] transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between overflow-hidden group"
+            className="h-full rounded-[1.75rem] bg-surface border border-border-hairline shadow-[0_14px_34px_-22px_rgba(35,24,41,0.14)] hover:border-accent/40 hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.22)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden group"
           >
             <button
               type="button"
@@ -104,16 +104,16 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
             </button>
 
             <div className="p-5 flex flex-col justify-between flex-1 space-y-3">
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-accent-ink block font-sans">
+              <div className="space-y-1.5 min-h-[3.75rem]">
+                <span className="text-[11px] font-semibold text-accent-ink block font-sans">
                   {isAr ? cert.categoryLabel.ar : cert.categoryLabel.en}
                 </span>
-                <h3 className="text-sm font-bold text-ink line-clamp-2 font-display">
+                <h3 className="text-sm font-bold text-ink line-clamp-2 font-display leading-snug">
                   {isAr ? cert.titleAr : cert.title}
                 </h3>
               </div>
 
-              <p className="text-xs text-ink-secondary line-clamp-2 font-sans leading-relaxed">
+              <p className="text-xs text-ink-secondary line-clamp-2 min-h-[2.3rem] font-sans leading-relaxed">
                 {isAr ? cert.description.ar : cert.description.en}
               </p>
 

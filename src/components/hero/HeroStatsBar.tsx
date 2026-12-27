@@ -82,7 +82,7 @@ interface HeroStatsBarProps {
 
 export const HeroStatsBar: React.FC<HeroStatsBarProps> = ({ stats, isAr }) => {
   return (
-    <div className="rounded-2xl bg-surface border border-border-hairline shadow-[var(--shadow-card)] max-w-xl mx-auto lg:mx-0 grid grid-cols-3 divide-x divide-border-hairline rtl:divide-x-reverse overflow-hidden">
+    <div className="pt-5 border-t border-border-hairline max-w-lg mx-auto lg:mx-0 grid grid-cols-3 gap-4 sm:gap-6">
       {stats.slice(0, 3).map((st, idx: number) => {
         const localizedLabel =
           typeof st.label === 'object' ? (isAr ? st.label.ar : st.label.en) : st.label;
@@ -90,12 +90,12 @@ export const HeroStatsBar: React.FC<HeroStatsBarProps> = ({ stats, isAr }) => {
         return (
           <div
             key={idx}
-            className="px-2.5 sm:px-4 py-3.5 flex flex-col justify-center items-center text-center"
+            className="flex flex-col justify-start items-center lg:items-start text-center lg:text-start"
           >
-            <div className="text-xl sm:text-3xl font-extrabold text-ink tracking-tight font-mono">
+            <div className="text-2xl sm:text-[1.95rem] font-extrabold text-ink tracking-tight font-mono leading-none">
               <AnimatedStatNumber index={idx} isAr={isAr} />
             </div>
-            <div className="text-xs text-ink-muted mt-1 font-medium leading-snug font-sans">
+            <div className="text-[11px] sm:text-xs text-ink-muted mt-1.5 font-medium leading-snug font-sans">
               {localizedLabel}
             </div>
           </div>

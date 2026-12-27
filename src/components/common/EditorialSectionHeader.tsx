@@ -55,7 +55,7 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
         <div className="lg:col-span-7">
           <h2 className="font-display tracking-[-0.025em] text-3xl sm:text-4xl lg:text-[3.1rem] leading-[1.08] break-words">
             <span className="font-bold text-ink">{titleLead} </span>
-            <span className="font-medium italic text-accent">{titleAccent}</span>
+            <span className="font-medium italic rtl:not-italic text-accent">{titleAccent}</span>
           </h2>
         </div>
 

@@ -2,19 +2,14 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Send,
-  CheckCircle,
-  AlertCircle,
-  Lock,
-  ChevronDown,
-} from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import { SparkleStar } from '@/components/common/BrandMonogram';
-import { WhatsAppIcon } from '@/components/common/SocialIcons';
 import { SpotlightCard } from '@/components/common/SpotlightCard';
 import { ContactFormSchema, ContactFormData, Dictionary, ProfileData } from '@/lib/schemas';
 import { ContactInfoCard } from './ContactInfoCard';
+import { ContactSuccessState } from './ContactSuccessState';
+import { ContactForm } from './ContactForm';
 
 interface ContactSectionProps {
   lang: 'ar' | 'en';
@@ -22,43 +17,44 @@ interface ContactSectionProps {
   profile: ProfileData;
 }
 
+const INITIAL_FORM_DATA: ContactFormData = {
+  name: '',
+  email: '',
+  projectType: 'web-app',
+  message: '',
+  botField: '',
+};
+
+const PROJECT_TYPE_LABELS: Record<string, { ar: string; en: string }> = {
+  'web-app': {
+    ar: 'تطبيق ويب متكامل (Next.js / Full-Stack)',
+    en: 'Full-Stack Web App (Next.js)',
+  },
+  saas: { ar: 'منصة سحابية أو تعليمية (LMS / SaaS)', en: 'SaaS / Educational Platform' },
+  'ai-agent': {
+    ar: 'تكامل ذكاء اصطناعي وأتمتة (AI & LLMs)',
+    en: 'AI Integration & Automation',
+  },
+  consulting: {
+    ar: 'استشارة هندسية أو مراجعة كود',
+    en: 'Architecture Consulting / Code Review',
+  },
+};
+
 export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, profile }) => {
   const isAr = lang === 'ar';
   const cleanPhone = (profile.contact.phoneIntl || '970598642728').replace(/[^0-9]/g, '');
 
-  const [formData, setFormData] = useState<ContactFormData>({
-    name: '',
-    email: '',
-    projectType: 'web-app',
-    message: '',
-    botField: '',
-  });
-
+  const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
   const [sentVia, setSentVia] = useState<'api' | 'whatsapp' | 'email' | null>(null);
 
   const formatMessageText = () => {
-    const projectLabels: Record<string, { ar: string; en: string }> = {
-      'web-app': {
-        ar: 'تطبيق ويب متكامل (Next.js / Full-Stack)',
-        en: 'Full-Stack Web App (Next.js)',
-      },
-      saas: { ar: 'منصة سحابية أو تعليمية (LMS / SaaS)', en: 'SaaS / Educational Platform' },
-      'ai-agent': {
-        ar: 'تكامل ذكاء اصطناعي وأتمتة (AI & LLMs)',
-        en: 'AI Integration & Automation',
-      },
-      consulting: {
-        ar: 'استشارة هندسية أو مراجعة كود',
-        en: 'Architecture Consulting / Code Review',
-      },
-    };
-
     const typeLabel =
-      projectLabels[formData.projectType]?.[isAr ? 'ar' : 'en'] || formData.projectType;
+      PROJECT_TYPE_LABELS[formData.projectType]?.[isAr ? 'ar' : 'en'] || formData.projectType;
 
     if (isAr) {
       return `مرحباً م. هديل بارود\nلدي طلب استشارة / مشروع جديد عبر بورتفوليو:\n\n• الاسم: ${formData.name}\n• البريد الإلكتروني: ${formData.email}\n• نوع المشروع: ${typeLabel}\n• تفاصيل الرسالة:\n${formData.message}`;
@@ -99,8 +95,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
 
   const handleDirectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
-    if (!validate()) return;
+    if (isSubmitting || !validate()) return;
 
     setIsSubmitting(true);
     setApiError(null);
@@ -125,18 +120,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
       if (response.ok && result.success) {
         setSubmitSuccess(true);
         setSentVia('api');
+      } else if (response.status === 429) {
+        setApiError(dict.contact.rateLimitError);
+      } else if (result.error) {
+        setApiError(typeof result.error === 'string' ? result.error : dict.contact.genericError);
       } else {
-        if (response.status === 429) {
-          setApiError(dict.contact.rateLimitError);
-        } else if (result.error) {
-          setApiError(
-            typeof result.error === 'string' ? result.error : dict.contact.genericError
-          );
-        } else {
-          setSentVia('email');
-          setSubmitSuccess(true);
-          openGmailFallback();
-        }
+        setSentVia('email');
+        setSubmitSuccess(true);
+        openGmailFallback();
       }
     } catch (err: unknown) {
       clearTimeout(timeoutId);
@@ -153,8 +144,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
   };
 
   const handleSendViaWhatsApp = () => {
-    if (isSubmitting) return;
-    if (!validate()) return;
+    if (isSubmitting || !validate()) return;
 
     setIsSubmitting(true);
     setSubmitSuccess(true);
@@ -164,13 +154,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
     setIsSubmitting(false);
   };
 
+  const handleReset = () => {
+    setSubmitSuccess(false);
+    setFormData(INITIAL_FORM_DATA);
+  };
+
   return (
     <section
       id="contact"
       className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Editorial Chapter 04 Header */}
         <EditorialSectionHeader
           index="04"
           eyebrow={dict.contact.badge}
@@ -180,7 +174,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* Direct Channels Column */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -191,7 +184,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
             <ContactInfoCard profile={profile} dict={dict} isAr={isAr} />
           </motion.div>
 
-          {/* Contact Form Column */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -214,266 +206,28 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
                   </span>
                 </div>
 
-              {submitSuccess ? (
-                <div
-                  role="status"
-                  className="p-7 sm:p-9 rounded-2xl bg-lime-soft border border-lime-border text-center space-y-4"
-                >
-                  <div className="w-12 h-12 rounded-full bg-lime/60 text-ink flex items-center justify-center mx-auto shadow-2xs">
-                    <CheckCircle className="w-7 h-7" aria-hidden="true" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h4 className="text-base sm:text-lg font-bold text-ink font-display">
-                      {isAr ? 'تم إرسال رسالتك بنجاح!' : 'Message Sent Successfully!'}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-ink-secondary font-sans max-w-md mx-auto leading-relaxed">
-                      {sentVia === 'api'
-                        ? isAr
-                          ? `تم إرسال بيانات مشروعك تلقائياً إلى البريد الإلكتروني للمهندسة هديل (${profile.contact.email}). ستقوم بمراجعة طلبك والرد عليك في أقرب وقت.`
-                          : `Your inquiry has been delivered directly to Eng. Hadeel’s inbox (${profile.contact.email}). She will get back to you shortly.`
-                        : sentVia === 'whatsapp'
-                          ? isAr
-                            ? 'تم فتح محادثة واتساب المباشرة مع المهندسة هديل وبها كافة تفاصيل مشروعك. اضغط "إرسال" داخل واتساب لتصلها الرسالة فوراً على هاتفها.'
-                            : 'WhatsApp has been opened with your inquiry pre-filled. Press "Send" to reach Eng. Hadeel instantly.'
-                          : isAr
-                            ? `تم فتح بريد Gmail في نافذة جديدة بمسودة مكتملة وموجهة إلى ${profile.contact.email}. اضغط "إرسال" ليصلها إشعار بريدي مباشر.`
-                            : `Gmail composer has opened with your inquiry pre-filled. Press "Send" to deliver directly to ${profile.contact.email}.`}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                    <a
-                      href={`https://wa.me/${cleanPhone}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors shadow-xs font-sans"
-                    >
-                      <WhatsAppIcon className="w-4 h-4" />
-                      <span>{dict.contact.fastTrackWhatsApp}</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitSuccess(false);
-                        setFormData({
-                          name: '',
-                          email: '',
-                          projectType: 'web-app',
-                          message: '',
-                        });
-                      }}
-                      className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border-strong text-xs font-bold text-ink hover:bg-surface-subtle transition-colors cursor-pointer shadow-2xs font-sans"
-                    >
-                      <span>{dict.contact.sendAnother}</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleDirectSubmit} className="space-y-5 pt-1 font-sans" noValidate>
-                  {/* Invisible Honeypot Field */}
-                  <div className="hidden" aria-hidden="true" style={{ display: 'none' }}>
-                    <label htmlFor="botField">Do not fill this field</label>
-                    <input
-                      type="text"
-                      id="botField"
-                      name="botField"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={formData.botField || ''}
-                      onChange={(e) => setFormData({ ...formData, botField: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                    {/* Name Input */}
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="contact-name"
-                        className="block text-xs font-semibold text-ink-secondary"
-                      >
-                        {dict.contact.form.nameLabel}
-                      </label>
-                      <input
-                        id="contact-name"
-                        name="name"
-                        type="text"
-                        required
-                        aria-required="true"
-                        aria-invalid={errors.name ? 'true' : 'false'}
-                        aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder={dict.contact.form.namePlaceholder}
-                        className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-canvas border border-border-hairline text-ink placeholder:text-ink-muted/70 focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors"
-                      />
-                      {errors.name && (
-                        <p
-                          id="contact-name-error"
-                          role="alert"
-                          className="text-xs text-danger flex items-center gap-1.5 mt-1 font-medium"
-                        >
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{errors.name}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Email Input */}
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="contact-email"
-                        className="block text-xs font-semibold text-ink-secondary"
-                      >
-                        {dict.contact.form.emailLabel}
-                      </label>
-                      <input
-                        id="contact-email"
-                        name="email"
-                        type="email"
-                        required
-                        aria-required="true"
-                        aria-invalid={errors.email ? 'true' : 'false'}
-                        aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder={dict.contact.form.emailPlaceholder}
-                        className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-canvas border border-border-hairline text-ink placeholder:text-ink-muted/70 focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors"
-                      />
-                      {errors.email && (
-                        <p
-                          id="contact-email-error"
-                          role="alert"
-                          className="text-xs text-danger flex items-center gap-1.5 mt-1 font-medium"
-                        >
-                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{errors.email}</span>
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Custom-styled Accessible Project Type Select */}
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="contact-project-type"
-                      className="block text-xs font-semibold text-ink-secondary"
-                    >
-                      {dict.contact.form.projectTypeLabel}
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="contact-project-type"
-                        name="projectType"
-                        value={formData.projectType}
-                        onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                        className="w-full min-h-[48px] appearance-none ps-4 pe-10 py-3 rounded-xl bg-canvas border border-border-hairline text-ink focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors cursor-pointer"
-                      >
-                        <option value="web-app">
-                          {isAr
-                            ? 'تطبيق ويب متكامل (Next.js / Full-Stack)'
-                            : 'Full-Stack Web App (Next.js)'}
-                        </option>
-                        <option value="saas">
-                          {isAr
-                            ? 'منصة سحابية أو تعليمية (LMS / SaaS)'
-                            : 'SaaS / Educational Platform'}
-                        </option>
-                        <option value="ai-agent">
-                          {isAr
-                            ? 'تكامل ذكاء اصطناعي وأتمتة (AI & LLMs)'
-                            : 'AI Integration & Automation'}
-                        </option>
-                        <option value="consulting">
-                          {isAr
-                            ? 'استشارة هندسية أو مراجعة كود'
-                            : 'Architecture Consulting / Code Review'}
-                        </option>
-                      </select>
-                      <ChevronDown
-                        className="w-4 h-4 text-ink-muted pointer-events-none absolute top-1/2 -translate-y-1/2 end-3.5"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Message Input */}
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-xs font-semibold text-ink-secondary"
-                    >
-                      {dict.contact.form.messageLabel}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      name="message"
-                      rows={4}
-                      required
-                      aria-required="true"
-                      aria-invalid={errors.message ? 'true' : 'false'}
-                      aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder={dict.contact.form.messagePlaceholder}
-                      className="w-full px-4 py-3.5 rounded-xl bg-canvas border border-border-hairline text-ink placeholder:text-ink-muted/70 focus:outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent/15 text-xs sm:text-sm transition-colors leading-relaxed resize-y"
-                    ></textarea>
-                    {errors.message && (
-                      <p
-                        id="contact-message-error"
-                        role="alert"
-                        className="text-xs text-danger flex items-center gap-1.5 mt-1 font-medium"
-                      >
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{errors.message}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  {/* API Error Feedback Banner */}
-                  {apiError && (
-                    <div
-                      role="alert"
-                      className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2 modal-panel-enter"
-                    >
-                      <AlertCircle
-                        className="w-4 h-4 shrink-0 text-danger mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <div className="flex-1 font-sans leading-relaxed">{apiError}</div>
-                    </div>
-                  )}
-
-                  {/* Balanced Action Buttons Row */}
-                  <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="min-h-[48px] w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-ink bg-lime hover:bg-lime-hover transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50 font-sans hover:-translate-y-0.5 active:translate-y-0"
-                    >
-                      <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>
-                        {isSubmitting ? dict.contact.delivering : dict.contact.sendToEmail}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleSendViaWhatsApp}
-                      disabled={isSubmitting}
-                      className="min-h-[48px] w-full py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm text-ink bg-canvas hover:bg-lime-soft border border-border-hairline hover:border-lime-border transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50 font-sans hover:-translate-y-0.5 active:translate-y-0"
-                    >
-                      <WhatsAppIcon className="w-4 h-4 text-live" />
-                      <span>{dict.contact.directWhatsApp}</span>
-                    </button>
-                  </div>
-
-                  <p className="text-xs text-ink-muted text-center font-sans pt-1 flex items-center justify-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-ink-muted shrink-0" aria-hidden="true" />
-                    <span>{dict.contact.secureNote}</span>
-                  </p>
-                </form>
-              )}
+                {submitSuccess ? (
+                  <ContactSuccessState
+                    isAr={isAr}
+                    dict={dict}
+                    email={profile.contact.email}
+                    cleanPhone={cleanPhone}
+                    sentVia={sentVia}
+                    onReset={handleReset}
+                  />
+                ) : (
+                  <ContactForm
+                    isAr={isAr}
+                    dict={dict}
+                    formData={formData}
+                    errors={errors}
+                    apiError={apiError}
+                    isSubmitting={isSubmitting}
+                    onChange={setFormData}
+                    onSubmit={(e) => void handleDirectSubmit(e)}
+                    onWhatsApp={handleSendViaWhatsApp}
+                  />
+                )}
               </div>
             </SpotlightCard>
           </motion.div>

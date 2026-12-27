@@ -3,7 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
-import { Cpu, Bot, Layout, Server, ArrowUpRight, Briefcase, ExternalLink } from 'lucide-react';
+import { Cpu, Bot, Layout, Server, ArrowUpRight } from 'lucide-react';
 import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import { SkillDetail } from './types';
 import { skillDetailsMap } from '@/data/skills/skillDetailsData';
@@ -126,7 +126,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
   return (
     <section
       id="skills"
-      className="py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       {/* Subtle Shared CSS Dot Grid Background */}
       <div className="absolute inset-0 bg-dot-grid opacity-20 pointer-events-none -z-0" aria-hidden="true" />
@@ -145,51 +145,6 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
           }
         />
 
-        {/* Verified Practical Experience Strip (TAQAT / CodeMap 2026) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.45 }}
-          className="rounded-[1.75rem] border border-accent-border bg-accent-soft/55 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 font-sans"
-        >
-          <div className="flex items-start gap-4 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-accent text-canvas flex items-center justify-center shrink-0 shadow-xs">
-              <Briefcase className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent-ink">
-                  {isAr ? 'خبرة عملية موثقة' : 'Practical Experience'}
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-surface border border-border-hairline text-[11px] font-mono text-ink-secondary">
-                  {isAr ? 'يوليو – نوفمبر 2026' : 'Jul – Nov 2026'}
-                </span>
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-ink font-display leading-snug">
-                {isAr
-                  ? 'متدربة تطوير واجهات أمامية — طاقات (برنامج CodeMap 2026)'
-                  : 'Front-End Developer Intern — TAQAT (CodeMap 2026)'}
-              </h3>
-              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                {isAr
-                  ? '144 ساعة تدريبية عملية في هندسة الواجهات، معمارية البرمجيات القابلة للتوسع، وتنظيم الشيفرة.'
-                  : '144 accredited hours focused on front-end architecture, clean code organization, and scalable systems.'}
-              </p>
-            </div>
-          </div>
-
-          <a
-            href="https://taqat.academy/verify/TQ-2026-00639"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-surface hover:bg-lime-soft border border-border-hairline hover:border-lime-border text-ink text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors shrink-0 self-start md:self-center shadow-2xs"
-          >
-            <span>{isAr ? 'تحقق من الاعتماد' : 'Verify Credential'}</span>
-            <ExternalLink className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-          </a>
-        </motion.div>
-
         {/* 4-Domain Architectural Bento Matrix */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
           {Object.entries(categoryMeta).map(([idxStr, meta]) => {
@@ -205,7 +160,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
                 transition={{ duration: 0.45, delay: idx * 0.08 }}
                 className="h-full"
               >
-                <SpotlightCard className="h-full rounded-[1.75rem] border border-border-hairline bg-canvas p-5 sm:p-6 shadow-[0_14px_36px_-22px_rgba(35,24,41,0.12)] hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.2)] hover:border-accent/35 transition-all">
+                <SpotlightCard className="h-full rounded-[1.75rem] border border-border-hairline bg-surface p-5 sm:p-6 shadow-[0_14px_36px_-22px_rgba(35,24,41,0.12)] hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.2)] hover:border-accent/35 transition-all">
                   {/* Domain Header */}
                   <div className="space-y-3 pb-4 border-b border-border-hairline">
                     <div className="flex items-center justify-between gap-2">
@@ -223,13 +178,13 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
                         </div>
                       </div>
 
-                      <span className="text-xs font-mono font-semibold text-ink-muted bg-surface px-2.5 py-1 rounded-full border border-border-hairline shrink-0">
+                      <span className="text-xs font-mono font-semibold text-ink-muted bg-canvas px-2.5 py-1 rounded-full border border-border-hairline shrink-0">
                         {domainSkills.length} {dict.skills.skillsCount}
                       </span>
                     </div>
 
                     {/* Architectural Mission Callout */}
-                    <p className="text-xs text-ink-secondary bg-surface px-3.5 py-2.5 rounded-xl border border-border-hairline border-s-2 border-s-accent font-sans leading-relaxed">
+                    <p className="text-xs text-ink-secondary bg-canvas px-3.5 py-2.5 rounded-xl border border-border-hairline border-s-2 border-s-accent font-sans leading-relaxed">
                       {isAr ? meta.missionAr : meta.missionEn}
                     </p>
                   </div>
@@ -246,7 +201,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
                             ? `عرض تفاصيل ${skill.name}`
                             : `View ${skill.name} details`
                         }
-                        className="w-full min-h-[56px] py-3 px-3 rounded-2xl border border-transparent hover:border-border-hairline hover:bg-surface text-start flex items-center justify-between gap-3 group transition-all cursor-pointer"
+                        className="w-full min-h-[56px] py-3 px-3 rounded-2xl border border-transparent hover:border-border-hairline hover:bg-canvas text-start flex items-center justify-between gap-3 group transition-all cursor-pointer"
                       >
                         <div className="min-w-0 flex-1 space-y-1">
                           <span className="block text-xs sm:text-sm font-bold text-ink group-hover:text-accent transition-colors font-display">
@@ -258,7 +213,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
                         </div>
 
                         <div
-                          className="w-8 h-8 rounded-xl bg-surface group-hover:bg-accent group-hover:text-canvas text-ink-secondary flex items-center justify-center transition-colors border border-border-hairline group-hover:border-accent shrink-0"
+                          className="w-8 h-8 rounded-xl bg-canvas group-hover:bg-accent group-hover:text-canvas text-ink-secondary flex items-center justify-center transition-colors border border-border-hairline group-hover:border-accent shrink-0"
                           aria-hidden="true"
                         >
                           <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />

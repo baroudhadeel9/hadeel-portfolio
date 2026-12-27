@@ -42,7 +42,7 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
   const artDir = IMAGE_ART_DIRECTION[proj.id] ?? { imgClass: 'object-top' };
 
   return (
-    <SpotlightCard className="group h-full w-full rounded-[1.75rem] border border-border-hairline bg-canvas hover:border-accent/40 shadow-[0_14px_36px_-20px_rgba(35,24,41,0.13)] hover:shadow-[0_24px_52px_-18px_rgba(95,60,94,0.22)] transition-all duration-300 hover:-translate-y-1">
+    <SpotlightCard className="group h-full w-full rounded-[1.75rem] border border-border-hairline bg-surface hover:border-accent/40 shadow-[0_14px_36px_-20px_rgba(35,24,41,0.13)] hover:shadow-[0_24px_52px_-18px_rgba(95,60,94,0.22)] transition-all duration-300 hover:-translate-y-1">
       {/* Full-Bleed Architectural Media Showcase */}
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-subtle border-b border-border-hairline">
         {proj.image && (
@@ -196,7 +196,7 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
                     ? `مستودع جيت هاب لمشروع ${proj.titleAr}`
                     : `GitHub repository for ${proj.title}`
                 }
-                className="w-11 h-11 rounded-xl bg-surface hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-ink-secondary hover:text-accent-ink flex items-center justify-center transition-colors shrink-0"
+                className="w-11 h-11 rounded-xl bg-canvas hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-ink-secondary hover:text-accent-ink flex items-center justify-center transition-colors shrink-0"
               >
                 <GithubIcon className="w-4 h-4" />
               </a>

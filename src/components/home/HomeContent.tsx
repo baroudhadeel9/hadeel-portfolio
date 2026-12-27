@@ -6,9 +6,13 @@ import { useLocale } from '@/components/providers/LocaleProvider';
 import type { ProfileData, ProjectItem, CertificateItem, SkillsData } from '@/types';
 import { Navbar } from '@/components/layout/Navbar';
 import { Hero } from '@/components/hero/Hero';
+import { WhyMeSection } from '@/components/home/WhyMeSection';
+import { ServicesSection } from '@/components/home/ServicesSection';
+import { TechStackSection } from '@/components/home/TechStackSection';
 import { ProjectsSection } from '@/components/projects/ProjectsSection';
 import { CertificatesSection } from '@/components/certificates/CertificatesSection';
 import { SkillsSection } from '@/components/skills/SkillsSection';
+import { WorkProcessSection } from '@/components/home/WorkProcessSection';
 import { ContactSection } from '@/components/contact/ContactSection';
 import { Footer } from '@/components/layout/Footer';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
@@ -45,6 +49,15 @@ export const HomeContent: React.FC<HomeContentProps> = ({
       {/* Hero Section */}
       <Hero lang={lang} dict={dict} profile={profile} />
 
+      {/* Why Work With Me / About Narrative */}
+      <WhyMeSection lang={lang} />
+
+      {/* What I Offer — Services */}
+      <ServicesSection lang={lang} />
+
+      {/* Core Technologies Pill Strip */}
+      <TechStackSection lang={lang} />
+
       {/* Featured Projects (Coach Space & EduHub) */}
       <ProjectsSection lang={lang} dict={dict} projects={projects} />
 
@@ -58,6 +71,9 @@ export const HomeContent: React.FC<HomeContentProps> = ({
 
       {/* Skills Matrix & Engineering Tools */}
       <SkillsSection lang={lang} dict={dict} skillsData={skillsData} />
+
+      {/* How We Work Together — 4-Step Process */}
+      <WorkProcessSection lang={lang} />
 
       {/* Contact Section */}
       <ContactSection lang={lang} dict={dict} profile={profile} />

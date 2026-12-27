@@ -74,7 +74,7 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.45, delay: (cIdx % 6) * 0.06 }}
-            className="h-full rounded-[1.75rem] bg-surface border border-border-hairline shadow-[0_14px_34px_-22px_rgba(35,24,41,0.14)] hover:border-accent/40 hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.22)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden group"
+            className="h-full rounded-[1.75rem] bg-canvas border border-border-hairline shadow-[0_14px_34px_-22px_rgba(35,24,41,0.14)] hover:border-accent/40 hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.22)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden group"
           >
             <button
               type="button"

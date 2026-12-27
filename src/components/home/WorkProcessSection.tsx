@@ -64,7 +64,7 @@ export const WorkProcessSection: React.FC<WorkProcessSectionProps> = ({ lang }) 
   return (
     <section
       id="process"
-      className="py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="cv-auto py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14 sm:space-y-16">
         {/* Centered Header */}

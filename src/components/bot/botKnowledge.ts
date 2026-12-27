@@ -5,6 +5,7 @@ export interface BotResponseResult {
   text: string;
   actionIds: BotActionId[];
   followUps: BotFollowUp[];
+  traceSteps: string[];
 }
 
 /**
@@ -27,8 +28,75 @@ interface ScoredIntent {
   id: string;
   keywords: string[];
   priority: number;
-  build: (isAr: boolean, profile: ProfileData) => BotResponseResult;
+  build: (isAr: boolean, profile: ProfileData) => Omit<BotResponseResult, 'traceSteps'>;
 }
+
+const INTENT_TRACES: Record<string, { ar: string[]; en: string[] }> = {
+  switch_english: {
+    ar: ['فهم أمر تبديل اللغة', 'تجهيز إجراء التبديل للإنجليزية'],
+    en: ['Detected language command', 'Prepared English switch tool'],
+  },
+  switch_arabic: {
+    ar: ['فهم أمر تبديل اللغة', 'تجهيز إجراء التبديل للعربية'],
+    en: ['Detected language command', 'Prepared Arabic RTL switch tool'],
+  },
+  greeting: {
+    ar: ['تحليل التحية', 'تجهيز مقترحات البدء السريع'],
+    en: ['Recognized greeting', 'Prepared quick-start options'],
+  },
+  thanks: {
+    ar: ['تحليل رسالة الشكر', 'إظهار خطوات التواصل التالية'],
+    en: ['Recognized appreciation', 'Surfaced next-step actions'],
+  },
+  certifications: {
+    ar: ['مطابقة استفسار الشهادات', 'استرجاع 11 شهادة و320+ ساعة معتمدة'],
+    en: ['Matched credentials intent', 'Retrieved 11 credentials & 320+ hours'],
+  },
+  eduhub: {
+    ar: ['قراءة دراسة حالة EduHub Gaza', 'استخراج معمارية Next.js 16 وLaravel 11'],
+    en: ['Loaded EduHub Gaza case study', 'Extracted Next.js 16 & Laravel 11 stack'],
+  },
+  coachspace: {
+    ar: ['قراءة دراسة حالة Coach Space', 'استخراج معمارية LMS متعددة الأدوار'],
+    en: ['Loaded Coach Space case study', 'Extracted multi-role LMS architecture'],
+  },
+  todo: {
+    ar: ['قراءة بيانات TO-Do Task Manager', 'استخراج تفاصيل LocalStorage والتصميم'],
+    en: ['Loaded TO-Do Task Manager', 'Extracted LocalStorage & UI details'],
+  },
+  services: {
+    ar: ['استرجاع قائمة الخدمات (3 مسارات)', 'ربط رابط آلية العمل والتواصل'],
+    en: ['Loaded 3 service offerings', 'Attached process & contact actions'],
+  },
+  process: {
+    ar: ['قراءة خطوات آلية العمل (01–04)', 'تجهيز رابط التنقل للقسم'],
+    en: ['Loaded 4-step process', 'Attached section navigation tool'],
+  },
+  projects: {
+    ar: ['مسح جميع المشاريع الحية (3)', 'ترتيب الروابط المباشرة'],
+    en: ['Indexed all 3 live projects', 'Prepared live preview links'],
+  },
+  ai: {
+    ar: ['استرجاع اعتمادات Anthropic', 'تجميع خبرات الوكلاء واستدعاء الأدوات'],
+    en: ['Checked Anthropic certifications', 'Compiled agentic tool-calling skills'],
+  },
+  stack: {
+    ar: ['قراءة مصفوفة التقنيات الموثّقة', 'تجميع أدوات Frontend وBackend'],
+    en: ['Loaded verified tech stack', 'Grouped Frontend & Backend tools'],
+  },
+  why_me: {
+    ar: ['قراءة ملف التعريف (profile.json)', 'استخراج نقاط التميّز الهندسي'],
+    en: ['Read verified profile data', 'Extracted key differentiators'],
+  },
+  contact: {
+    ar: ['استرجاع قنوات التواصل الموثّقة', 'تجهيز روابط واتساب والبريد وLinkedIn'],
+    en: ['Retrieved verified contact channels', 'Prepared WhatsApp, email & LinkedIn'],
+  },
+  planning: {
+    ar: ['تقدير المعمارية والمدة الزمنية', 'تجهيز مخطّط المشروع التفاعلي'],
+    en: ['Estimated stack & timeline', 'Prepared Interactive Project Scoper'],
+  },
+};
 
 function scoreKeywords(q: string, keywords: string[]): number {
   let score = 0;
@@ -60,17 +128,17 @@ I can explain her projects, services, credentials, help scope your next product,
 export const getQuickQuestions = (isAr: boolean): BotFollowUp[] => {
   return isAr
     ? [
-        { label: 'ماذا تقدم هديل؟', query: 'ما هي الخدمات التي تقدمها هديل؟' },
-        { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
-        { label: 'كيف يبدأ العمل؟', query: 'ما هي خطوات وآلية العمل معك؟' },
-        { label: 'الشهادات المعتمدة', query: 'ما هي شهادات واعتمادات هديل؟' },
-      ]
+      { label: 'ماذا تقدم هديل؟', query: 'ما هي الخدمات التي تقدمها هديل؟' },
+      { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
+      { label: 'كيف يبدأ العمل؟', query: 'ما هي خطوات وآلية العمل معك؟' },
+      { label: 'الشهادات المعتمدة', query: 'ما هي شهادات واعتمادات هديل؟' },
+    ]
     : [
-        { label: 'Services Offered', query: 'What services does Hadeel offer?' },
-        { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered?' },
-        { label: 'Work Process', query: 'How does the work process start?' },
-        { label: 'Verified Credentials', query: 'What are Hadeel’s certifications?' },
-      ];
+      { label: 'Services Offered', query: 'What services does Hadeel offer?' },
+      { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered?' },
+      { label: 'Work Process', query: 'How does the work process start?' },
+      { label: 'Verified Credentials', query: 'What are Hadeel’s certifications?' },
+    ];
 };
 
 const INTENTS: ScoredIntent[] = [
@@ -184,13 +252,13 @@ const INTENTS: ScoredIntent[] = [
       actionIds: ['navigate_certificates'],
       followUps: isAr
         ? [
-            { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
-            { label: 'تواصل مع هديل', query: 'كيف أتواصل مع هديل؟' },
-          ]
+          { label: 'معمارية EduHub', query: 'كيف تم بناء منصة EduHub Gaza؟' },
+          { label: 'تواصل مع هديل', query: 'كيف أتواصل مع هديل؟' },
+        ]
         : [
-            { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered?' },
-            { label: 'Contact Hadeel', query: 'How can I hire Hadeel?' },
-          ],
+          { label: 'EduHub Architecture', query: 'How was EduHub Gaza engineered?' },
+          { label: 'Contact Hadeel', query: 'How can I hire Hadeel?' },
+        ],
     }),
   },
   {
@@ -212,13 +280,13 @@ const INTENTS: ScoredIntent[] = [
       actionIds: ['open_eduhub', 'navigate_projects'],
       followUps: isAr
         ? [
-            { label: 'Coach Space', query: 'أخبرني عن مشروع Coach Space' },
-            { label: 'تخطيط نظام مشابه', query: 'أريد تخطيط مشروع جديد' },
-          ]
+          { label: 'Coach Space', query: 'أخبرني عن مشروع Coach Space' },
+          { label: 'تخطيط نظام مشابه', query: 'أريد تخطيط مشروع جديد' },
+        ]
         : [
-            { label: 'Coach Space', query: 'Tell me about Coach Space' },
-            { label: 'Build Something Similar', query: 'Help me plan a new project' },
-          ],
+          { label: 'Coach Space', query: 'Tell me about Coach Space' },
+          { label: 'Build Something Similar', query: 'Help me plan a new project' },
+        ],
     }),
   },
   {
@@ -240,13 +308,13 @@ const INTENTS: ScoredIntent[] = [
       actionIds: ['open_coachspace', 'navigate_projects'],
       followUps: isAr
         ? [
-            { label: 'تطبيق TO-Do', query: 'أخبرني عن تطبيق TO-Do' },
-            { label: 'التقنيات المستخدمة', query: 'ما هي التقنيات التي تستخدمها هديل؟' },
-          ]
+          { label: 'تطبيق TO-Do', query: 'أخبرني عن تطبيق TO-Do' },
+          { label: 'التقنيات المستخدمة', query: 'ما هي التقنيات التي تستخدمها هديل؟' },
+        ]
         : [
-            { label: 'TO-Do App', query: 'Tell me about the TO-Do app' },
-            { label: 'Core Tech Stack', query: 'What technologies does Hadeel use?' },
-          ],
+          { label: 'TO-Do App', query: 'Tell me about the TO-Do app' },
+          { label: 'Core Tech Stack', query: 'What technologies does Hadeel use?' },
+        ],
     }),
   },
   {
@@ -288,13 +356,13 @@ const INTENTS: ScoredIntent[] = [
       actionIds: ['navigate_services', 'navigate_process', 'navigate_contact'],
       followUps: isAr
         ? [
-            { label: 'كيف يبدأ العمل؟', query: 'ما هي آلية وخطوات العمل؟' },
-            { label: 'تخطيط مشروع', query: 'أريد تخطيط مشروع جديد' },
-          ]
+          { label: 'كيف يبدأ العمل؟', query: 'ما هي آلية وخطوات العمل؟' },
+          { label: 'تخطيط مشروع', query: 'أريد تخطيط مشروع جديد' },
+        ]
         : [
-            { label: 'How We Start', query: 'How does the work process start?' },
-            { label: 'Scope a Project', query: 'Help me plan my new project' },
-          ],
+          { label: 'How We Start', query: 'How does the work process start?' },
+          { label: 'Scope a Project', query: 'Help me plan my new project' },
+        ],
     }),
   },
   {
@@ -350,13 +418,13 @@ const INTENTS: ScoredIntent[] = [
       actionIds: ['navigate_projects', 'open_eduhub', 'open_coachspace'],
       followUps: isAr
         ? [
-            { label: 'تفاصيل EduHub', query: 'معمارية EduHub Gaza' },
-            { label: 'تفاصيل Coach Space', query: 'معمارية Coach Space' },
-          ]
+          { label: 'تفاصيل EduHub', query: 'معمارية EduHub Gaza' },
+          { label: 'تفاصيل Coach Space', query: 'معمارية Coach Space' },
+        ]
         : [
-            { label: 'EduHub Details', query: 'EduHub Gaza architecture' },
-            { label: 'Coach Space Details', query: 'Coach Space architecture' },
-          ],
+          { label: 'EduHub Details', query: 'EduHub Gaza architecture' },
+          { label: 'Coach Space Details', query: 'Coach Space architecture' },
+        ],
     }),
   },
   {
@@ -549,7 +617,7 @@ Scope, pricing, and timeline are tailored to each project.`,
 • **Backend & DB:** \`Laravel 11 REST API\` or cloud services backed by \`PostgreSQL\`.
 • **AI Layer (optional):** Structured tool-calling workflows.
 • **Estimated Timeline:** **2 to 4 weeks** for an initial production release depending on scope.`,
-      actionIds: ['navigate_contact', 'open_whatsapp', 'navigate_process'],
+      actionIds: ['open_scoper', 'navigate_contact', 'open_whatsapp'],
       followUps: isAr
         ? [{ label: 'الخدمات المتاحة', query: 'ماذا تقدم هديل؟' }]
         : [{ label: 'View Services', query: 'What services does Hadeel offer?' }],
@@ -579,7 +647,11 @@ export const generateAIResponse = (
   }
 
   if (best) {
-    return best.build(isAr, profile);
+    const trace = INTENT_TRACES[best.id];
+    return {
+      ...best.build(isAr, profile),
+      traceSteps: trace ? (isAr ? trace.ar : trace.en) : [],
+    };
   }
 
   return {
@@ -590,7 +662,10 @@ export const generateAIResponse = (
       : `Great question! I don’t have a specific verified entry for that in **Eng. Hadeel Baroud’s** portfolio database.
 
 Explore her live work below or message her directly on WhatsApp for tailored answers.`,
-    actionIds: ['navigate_projects', 'open_whatsapp', 'navigate_contact'],
+    actionIds: ['navigate_projects', 'open_scoper', 'open_whatsapp'],
     followUps: getQuickQuestions(isAr).slice(0, 3),
+    traceSteps: isAr
+      ? ['البحث في قاعدة بيانات البورتفوليو', 'اقتراح بدائل وتخطيط تفاعلي']
+      : ['Searched verified portfolio knowledge base', 'Surfaced helpful actions & scoper'],
   };
 };

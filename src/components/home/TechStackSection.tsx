@@ -110,7 +110,7 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ lang }) => {
   return (
     <section
       id="tech-stack"
-      className="py-16 sm:py-22 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="cv-auto py-16 sm:py-22 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-9 text-center">
         <motion.div

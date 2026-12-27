@@ -3,6 +3,7 @@
 import React, { useRef } from 'react';
 import { X, Code2, Copy, Check, Terminal, ExternalLink, CheckCircle2 } from 'lucide-react';
 import { SkillDetail } from './types';
+import { skillDetailsMap } from '@/data/skills/skillDetailsData';
 import { useModalFocus } from '@/hooks/useModalFocus';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
@@ -13,7 +14,7 @@ interface SkillInspectorModalProps {
 }
 
 export const SkillInspectorModal: React.FC<SkillInspectorModalProps> = ({
-  skill,
+  skill: baseSkill,
   onClose,
   isAr,
 }) => {
@@ -21,9 +22,23 @@ export const SkillInspectorModal: React.FC<SkillInspectorModalProps> = ({
   const copiedCode = isCopied('code');
   const modalRef = useRef<HTMLDivElement>(null);
 
-  useModalFocus(Boolean(skill), onClose, modalRef);
+  useModalFocus(Boolean(baseSkill), onClose, modalRef);
 
-  if (!skill) return null;
+  if (!baseSkill) return null;
+
+  const spec = skillDetailsMap[baseSkill.name] || {};
+  const skill: SkillDetail = {
+    ...baseSkill,
+    ...spec,
+    id: spec.id || baseSkill.id,
+    role: spec.role || baseSkill.role,
+    runtime: spec.runtime || baseSkill.runtime,
+    benchmark: spec.benchmark || baseSkill.benchmark,
+    projectLink: spec.projectLink || baseSkill.projectLink,
+    codeSnippet: spec.codeSnippet || baseSkill.codeSnippet,
+    codeLang: spec.codeLang || baseSkill.codeLang,
+    bulletPoints: spec.bulletPoints || baseSkill.bulletPoints,
+  };
 
   return (
     <div

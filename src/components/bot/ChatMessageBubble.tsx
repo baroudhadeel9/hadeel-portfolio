@@ -4,6 +4,7 @@ import React from 'react';
 import { Copy, Check, ArrowUpRight, Zap } from 'lucide-react';
 import { SparkleStar } from '@/components/common/BrandMonogram';
 import { BOT_ACTION_META, type BotActionId, type BotFollowUp } from '@/lib/botActions';
+import { AgentToolTrace } from './AgentToolTrace';
 
 export interface ChatMessage {
   id: string;
@@ -11,6 +12,7 @@ export interface ChatMessage {
   text: string;
   actionIds?: BotActionId[];
   followUps?: BotFollowUp[];
+  traceSteps?: string[];
   timestamp?: string;
   engine?: 'groq' | 'local';
 }
@@ -64,6 +66,8 @@ interface ChatMessageBubbleProps {
   message: ChatMessage;
   isAr: boolean;
   isTyping: boolean;
+  isStreaming?: boolean;
+  displayText?: string;
   isCopied: boolean;
   onCopy: (id: string, text: string) => void;
   onExecuteAction: (actionId: BotActionId) => void;
@@ -74,100 +78,115 @@ export const ChatMessageBubble: React.FC<ChatMessageBubbleProps> = ({
   message,
   isAr,
   isTyping,
+  isStreaming = false,
+  displayText,
   isCopied,
   onCopy,
   onExecuteAction,
   onFollowUp,
-}) => (
-  <div className={`flex flex-col ${message.sender === 'user' ? 'items-end' : 'items-start'}`}>
-    <div
-      className={`group/msg max-w-[92%] rounded-2xl leading-relaxed text-xs ${
-        message.sender === 'user'
-          ? 'px-4 py-3 bg-[#3c1e45] text-canvas rounded-ee-xs shadow-xs'
-          : 'p-3.5 bg-surface text-ink-secondary rounded-es-xs border border-border-hairline shadow-[var(--shadow-subtle)]'
-      }`}
-    >
-      {message.sender === 'bot' && (
-        <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-border-hairline">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink font-sans">
-            <SparkleStar className="w-2.5 h-2.5 shrink-0" />
-            <span>{isAr ? 'الوكيل الذكي' : 'AI Agent'}</span>
-            {message.engine && (
-              <span className="px-1.5 py-0.5 rounded bg-canvas border border-border-hairline text-[9px] font-mono font-semibold text-ink-muted uppercase">
-                {message.engine === 'groq' ? 'Groq' : isAr ? 'موثّق' : 'KB'}
-              </span>
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={() => onCopy(message.id, message.text)}
-            aria-label={isAr ? 'نسخ الرد' : 'Copy reply'}
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium text-ink-muted hover:text-accent-ink hover:bg-canvas transition-colors cursor-pointer"
-          >
-            {isCopied ? (
-              <>
-                <Check className="w-3 h-3 text-live" aria-hidden="true" />
-                <span>{isAr ? 'تم النسخ' : 'Copied'}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3 h-3" aria-hidden="true" />
-                <span>{isAr ? 'نسخ' : 'Copy'}</span>
-              </>
-            )}
-          </button>
+}) => {
+  const renderedText = displayText ?? message.text;
+  return (
+    <div className={`flex flex-col ${message.sender === 'user' ? 'items-end' : 'items-start'}`}>
+      <div
+        className={`group/msg max-w-[92%] rounded-2xl leading-relaxed text-xs ${
+          message.sender === 'user'
+            ? 'px-4 py-3 bg-[#3c1e45] text-canvas rounded-ee-xs shadow-xs'
+            : 'p-3.5 bg-surface text-ink-secondary rounded-es-xs border border-border-hairline shadow-[var(--shadow-subtle)]'
+        }`}
+      >
+        {message.sender === 'bot' && (
+          <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-border-hairline">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink font-sans">
+              <SparkleStar className="w-2.5 h-2.5 shrink-0" />
+              <span>{isAr ? 'الوكيل الذكي' : 'AI Agent'}</span>
+              {message.engine && (
+                <span className="px-1.5 py-0.5 rounded bg-canvas border border-border-hairline text-[9px] font-mono font-semibold text-ink-muted uppercase">
+                  {message.engine === 'groq' ? 'Groq' : isAr ? 'موثّق' : 'KB'}
+                </span>
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={() => onCopy(message.id, message.text)}
+              aria-label={isAr ? 'نسخ الرد' : 'Copy reply'}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium text-ink-muted hover:text-accent-ink hover:bg-canvas transition-colors cursor-pointer"
+            >
+              {isCopied ? (
+                <>
+                  <Check className="w-3 h-3 text-live" aria-hidden="true" />
+                  <span>{isAr ? 'تم النسخ' : 'Copied'}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3 h-3" aria-hidden="true" />
+                  <span>{isAr ? 'نسخ' : 'Copy'}</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
+
+        {message.sender === 'bot' && message.traceSteps && message.traceSteps.length > 0 && (
+          <AgentToolTrace steps={message.traceSteps} isAr={isAr} />
+        )}
+
+        <div className="whitespace-pre-line leading-relaxed font-normal">
+          {message.sender === 'bot' ? renderInlineFormatted(renderedText) : renderedText}
+          {isStreaming && (
+            <span
+              aria-hidden="true"
+              className="inline-block w-1.5 h-3.5 ms-0.5 align-middle bg-accent animate-pulse rounded-[1px]"
+            />
+          )}
+        </div>
+
+        {!isStreaming && message.actionIds && message.actionIds.length > 0 && (
+          <div className="mt-3 pt-2.5 border-t border-border-hairline flex flex-wrap gap-1.5 font-sans">
+            {message.actionIds.map(actionId => {
+              const meta = BOT_ACTION_META[actionId];
+              if (!meta) return null;
+              const label = isAr ? meta.labelAr : meta.labelEn;
+              const isPrimary = meta.variant === 'primary';
+              return (
+                <button
+                  key={actionId}
+                  type="button"
+                  onClick={() => onExecuteAction(actionId)}
+                  className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer active:scale-95 inline-flex items-center gap-1 ${
+                    isPrimary
+                      ? 'bg-live hover:bg-[#4f6824] text-white border border-live'
+                      : 'bg-canvas hover:bg-accent-soft text-ink-secondary hover:text-accent-ink border border-border-hairline hover:border-accent-border'
+                  }`}
+                >
+                  <Zap className="w-3 h-3 shrink-0 opacity-85" aria-hidden="true" />
+                  <span>{label}</span>
+                  <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {!isStreaming && message.followUps && message.followUps.length > 0 && !isTyping && (
+        <div className="flex flex-wrap gap-1.5 mt-2">
+          {message.followUps.map((fup, fIdx) => (
+            <button
+              key={fIdx}
+              type="button"
+              onClick={() => onFollowUp(fup.query)}
+              className="min-h-[30px] px-2.5 py-1 rounded-full bg-surface hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-[11px] font-medium text-ink-secondary hover:text-accent-ink transition-colors cursor-pointer"
+            >
+              {fup.label}
+            </button>
+          ))}
         </div>
       )}
 
-      <div className="whitespace-pre-line leading-relaxed font-normal">
-        {message.sender === 'bot' ? renderInlineFormatted(message.text) : message.text}
-      </div>
-
-      {message.actionIds && message.actionIds.length > 0 && (
-        <div className="mt-3 pt-2.5 border-t border-border-hairline flex flex-wrap gap-1.5 font-sans">
-          {message.actionIds.map(actionId => {
-            const meta = BOT_ACTION_META[actionId];
-            if (!meta) return null;
-            const label = isAr ? meta.labelAr : meta.labelEn;
-            const isPrimary = meta.variant === 'primary';
-            return (
-              <button
-                key={actionId}
-                type="button"
-                onClick={() => onExecuteAction(actionId)}
-                className={`min-h-[34px] px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer active:scale-95 inline-flex items-center gap-1 ${
-                  isPrimary
-                    ? 'bg-live hover:bg-[#4f6824] text-white border border-live'
-                    : 'bg-canvas hover:bg-accent-soft text-ink-secondary hover:text-accent-ink border border-border-hairline hover:border-accent-border'
-                }`}
-              >
-                <Zap className="w-3 h-3 shrink-0 opacity-85" aria-hidden="true" />
-                <span>{label}</span>
-                <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
-              </button>
-            );
-          })}
-        </div>
+      {message.timestamp && (
+        <span className="text-[10px] text-ink-muted mt-1 px-1 font-mono">{message.timestamp}</span>
       )}
     </div>
-
-    {message.followUps && message.followUps.length > 0 && !isTyping && (
-      <div className="flex flex-wrap gap-1.5 mt-2">
-        {message.followUps.map((fup, fIdx) => (
-          <button
-            key={fIdx}
-            type="button"
-            onClick={() => onFollowUp(fup.query)}
-            className="min-h-[30px] px-2.5 py-1 rounded-full bg-surface hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-[11px] font-medium text-ink-secondary hover:text-accent-ink transition-colors cursor-pointer"
-          >
-            {fup.label}
-          </button>
-        ))}
-      </div>
-    )}
-
-    {message.timestamp && (
-      <span className="text-[10px] text-ink-muted mt-1 px-1 font-mono">{message.timestamp}</span>
-    )}
-  </div>
-);
+  );
+};

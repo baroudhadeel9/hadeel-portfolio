@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, dict, profile }) => {
   };
 
   return (
-    <footer className="border-t border-border-hairline bg-surface text-ink-muted pt-14 sm:pt-16 pb-24 sm:pb-12 relative overflow-hidden font-sans">
+    <footer className="cv-auto border-t border-border-hairline bg-surface text-ink-muted pt-14 sm:pt-16 pb-24 sm:pb-12 relative overflow-hidden font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
         {/* Signature Closing Dusty Plum Editorial Band (Echoes Hero Arch) */}
         <div className="relative rounded-[2rem] bg-accent text-canvas p-7 sm:p-10 lg:p-12 overflow-hidden shadow-[0_24px_56px_-24px_rgba(95,60,94,0.45)] flex flex-col lg:flex-row items-center lg:items-end justify-between gap-7 text-center lg:text-start">

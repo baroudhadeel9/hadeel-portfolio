@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Lock } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import { SparkleStar } from '@/components/common/BrandMonogram';
 import { SpotlightCard } from '@/components/common/SpotlightCard';
@@ -52,6 +52,29 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [sentVia, setSentVia] = useState<'api' | 'whatsapp' | 'email' | null>(null);
+  const [prefilledByAgent, setPrefilledByAgent] = useState(false);
+
+  // Listen for AI Agent auto-fill events from AgentProjectScoper
+  useEffect(() => {
+    const handleAgentPrefill = (event: Event) => {
+      const custom = event as CustomEvent<{
+        projectType?: ContactFormData['projectType'];
+        message?: string;
+      }>;
+      if (!custom.detail) return;
+      setSubmitSuccess(false);
+      setApiError(null);
+      setErrors({});
+      setFormData(prev => ({
+        ...prev,
+        projectType: custom.detail.projectType || prev.projectType,
+        message: custom.detail.message || prev.message,
+      }));
+      setPrefilledByAgent(true);
+    };
+    window.addEventListener('hadeel:prefill-contact', handleAgentPrefill);
+    return () => window.removeEventListener('hadeel:prefill-contact', handleAgentPrefill);
+  }, []);
 
   const formatMessageText = () => {
     const typeLabel =
@@ -156,6 +179,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
 
   const handleReset = () => {
     setSubmitSuccess(false);
+    setPrefilledByAgent(false);
     setFormData(INITIAL_FORM_DATA);
   };
 
@@ -216,17 +240,32 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
                     onReset={handleReset}
                   />
                 ) : (
-                  <ContactForm
-                    isAr={isAr}
-                    dict={dict}
-                    formData={formData}
-                    errors={errors}
-                    apiError={apiError}
-                    isSubmitting={isSubmitting}
-                    onChange={setFormData}
-                    onSubmit={e => void handleDirectSubmit(e)}
-                    onWhatsApp={handleSendViaWhatsApp}
-                  />
+                  <>
+                    {prefilledByAgent && (
+                      <div
+                        role="status"
+                        className="p-3 rounded-xl bg-lime-soft border border-lime-border text-ink text-xs flex items-center gap-2 font-medium"
+                      >
+                        <Sparkles className="w-4 h-4 text-live shrink-0" aria-hidden="true" />
+                        <span>
+                          {isAr
+                            ? 'تمت تعبئة تفاصيل المشروع من الوكيل الذكي — أضف اسمك وبريدك ثم اضغط إرسال.'
+                            : 'Pre-filled by the AI Agent — add your name & email, then hit Send.'}
+                        </span>
+                      </div>
+                    )}
+                    <ContactForm
+                      isAr={isAr}
+                      dict={dict}
+                      formData={formData}
+                      errors={errors}
+                      apiError={apiError}
+                      isSubmitting={isSubmitting}
+                      onChange={setFormData}
+                      onSubmit={e => void handleDirectSubmit(e)}
+                      onWhatsApp={handleSendViaWhatsApp}
+                    />
+                  </>
                 )}
               </div>
             </SpotlightCard>

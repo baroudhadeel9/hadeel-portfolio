@@ -21,6 +21,7 @@ export const ALLOWED_ACTION_IDS = [
   'open_linkedin',
   'switch_lang_ar',
   'switch_lang_en',
+  'open_scoper',
 ] as const;
 
 export const BotActionIdSchema = z.enum(ALLOWED_ACTION_IDS);
@@ -39,6 +40,7 @@ export interface ActionMeta {
   sectionId?: string;
   externalUrl?: string;
   switchLang?: 'ar' | 'en';
+  drawerTab?: 'chat' | 'explore' | 'scope';
 }
 
 export const BOT_ACTION_META: Record<BotActionId, ActionMeta> = {
@@ -125,5 +127,11 @@ export const BOT_ACTION_META: Record<BotActionId, ActionMeta> = {
     labelAr: 'Switch to English',
     labelEn: 'Switch to English',
     switchLang: 'en',
+  },
+  open_scoper: {
+    labelAr: 'فتح مخطّط المشروع التفاعلي',
+    labelEn: 'Open Project Scoper',
+    variant: 'primary',
+    drawerTab: 'scope',
   },
 };

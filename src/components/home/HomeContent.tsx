@@ -10,12 +10,20 @@ import { WhyMeSection } from '@/components/home/WhyMeSection';
 import { ServicesSection } from '@/components/home/ServicesSection';
 import { TechStackSection } from '@/components/home/TechStackSection';
 import { ProjectsSection } from '@/components/projects/ProjectsSection';
-import { CertificatesSection } from '@/components/certificates/CertificatesSection';
-import { SkillsSection } from '@/components/skills/SkillsSection';
 import { WorkProcessSection } from '@/components/home/WorkProcessSection';
-import { ContactSection } from '@/components/contact/ContactSection';
 import { Footer } from '@/components/layout/Footer';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+
+// Code-split heavy below-the-fold interactive sections (keeps SSR HTML for SEO)
+const CertificatesSection = dynamic(() =>
+  import('@/components/certificates/CertificatesSection').then(mod => mod.CertificatesSection)
+);
+const SkillsSection = dynamic(() =>
+  import('@/components/skills/SkillsSection').then(mod => mod.SkillsSection)
+);
+const ContactSection = dynamic(() =>
+  import('@/components/contact/ContactSection').then(mod => mod.ContactSection)
+);
 
 // Dynamically lazy-load AI Assistant Bot to minimize initial JS bundle size
 const AIAssistantBot = dynamic(

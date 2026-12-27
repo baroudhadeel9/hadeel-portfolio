@@ -42,7 +42,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ lang }) => {
   return (
     <section
       id="services"
-      className="py-20 sm:py-24 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
+      className="cv-auto py-20 sm:py-24 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
         {/* Centered Header */}

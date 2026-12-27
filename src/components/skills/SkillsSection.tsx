@@ -6,7 +6,6 @@ import { motion } from 'framer-motion';
 import { Cpu, Bot, Layout, Server, ArrowUpRight } from 'lucide-react';
 import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import { SkillDetail } from './types';
-import { skillDetailsMap } from '@/data/skills/skillDetailsData';
 import { SpotlightCard } from '@/components/common/SpotlightCard';
 import { Dictionary, SkillsData } from '@/lib/schemas';
 
@@ -69,9 +68,8 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
     const list: SkillDetail[] = [];
     skillsData.forEach((categoryGroup, catIdx) => {
       categoryGroup.skills.forEach(skill => {
-        const spec = skillDetailsMap[skill.name] || {};
         list.push({
-          id: spec.id || skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+          id: skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
           name: skill.name,
           categoryIdx: catIdx,
           categoryName: categoryGroup.category,
@@ -83,18 +81,15 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
             ar: 'مطبق في المشاريع والأنظمة الحية',
             en: 'Applied in active production systems',
           },
-          role: spec.role || {
+          role: {
             ar: 'مكون أساسي داخل معمارية النظام لضمان الموثوقية والأداء.',
             en: 'Core building block delivering speed and resilience.',
           },
-          runtime: spec.runtime || 'Production Standard Runtime',
-          benchmark: spec.benchmark || 'High Performance Certified',
-          projectLink: spec.projectLink,
-          codeSnippet:
-            spec.codeSnippet ||
-            `// ${skill.name} Implementation Spec\nexport const config = { enabled: true, version: 'production' };`,
-          codeLang: spec.codeLang || 'typescript',
-          bulletPoints: spec.bulletPoints || {
+          runtime: 'Production Standard Runtime',
+          benchmark: 'High Performance Certified',
+          codeSnippet: `// ${skill.name} Implementation Spec\nexport const config = { enabled: true, version: 'production' };`,
+          codeLang: 'typescript',
+          bulletPoints: {
             ar: [
               'مطبق وفق أعلى المعايير الهندسية الحديثة',
               'خاضع للاختبار والمراجعة البرمجية الدقيقة',

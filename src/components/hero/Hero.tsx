@@ -41,13 +41,8 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Primary Editorial Content Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-6 text-center lg:text-start"
-          >
+          {/* Primary Editorial Content Column (immediately visible for instant FCP/LCP) */}
+          <div className="lg:col-span-7 space-y-6 text-center lg:text-start">
             {/* Soft Rounded Identity Eyebrow Pill */}
             <div className="flex items-center justify-center lg:justify-start">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-subtle/80 border border-border-hairline text-xs font-medium text-ink-secondary font-sans">
@@ -171,15 +166,10 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             <div className="pt-2">
               <HeroStatsBar stats={profile.stats} isAr={isAr} />
             </div>
-          </motion.div>
+          </div>
 
-          {/* Soft Layered Lavender Arch Portrait Frame */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex justify-center lg:justify-end"
-          >
+          {/* Soft Layered Lavender Arch Portrait Frame (immediately visible for instant LCP) */}
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <div className="relative w-full max-w-[330px] sm:max-w-[375px] lg:max-w-[390px] p-3">
               {/* Tilted Hairline Lavender Outer Frame */}
               <div
@@ -211,6 +201,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
                     alt={isAr ? 'المهندسة هديل بارود' : 'Eng. Hadeel Baroud'}
                     fill
                     priority
+                    fetchPriority="high"
                     sizes="(max-width: 640px) 310px, (max-width: 1024px) 355px, 370px"
                     className="object-cover object-center scale-[1.07] origin-[0%_90%] brightness-[0.99] contrast-[1.03] saturate-[1.04]"
                   />
@@ -222,7 +213,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

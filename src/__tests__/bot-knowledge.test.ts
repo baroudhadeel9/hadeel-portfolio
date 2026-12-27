@@ -50,6 +50,12 @@ describe('botKnowledge intent engine', () => {
     expect(thanks.actionIds).toContain('open_whatsapp');
   });
 
+  it('routes planning queries to the Interactive Project Scoper with trace steps', () => {
+    const plan = generateAIResponse('أريد تخطيط مشروع جديد', true, profile);
+    expect(plan.actionIds).toContain('open_scoper');
+    expect(plan.traceSteps.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('returns only strictly allow-listed action IDs even on fallback', () => {
     const fallback = generateAIResponse('xyz123 unrelated question', false, profile);
     expect(fallback.actionIds.length).toBeGreaterThan(0);

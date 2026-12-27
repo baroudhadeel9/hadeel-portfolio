@@ -6,7 +6,7 @@ import './globals.css';
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
-  weight: ['500', '600', '700', '800'],
+  weight: ['500', '700'],
   style: ['normal', 'italic'],
   display: 'swap',
 });
@@ -14,21 +14,20 @@ const playfairDisplay = Playfair_Display({
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  weight: ['300', '400', '500', '600', '700'],
   display: 'swap',
 });
 
 const almarai = Almarai({
   subsets: ['arabic'],
   variable: '--font-almarai',
-  weight: ['300', '400', '700', '800'],
+  weight: ['400', '700', '800'],
   display: 'swap',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
-  weight: ['400', '500', '600', '700'],
+  preload: false,
   display: 'swap',
 });
 

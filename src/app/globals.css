@@ -121,6 +121,43 @@
   line-height: 1.75;
 }
 
+/* Scoped Light / Dark theme tokens for the standalone /chat AI Agent workspace */
+[data-agent-theme='light'] {
+  --agent-canvas: #f7eee6;
+  --agent-surface: #fffcf9;
+  --agent-surface-subtle: #efe3d8;
+  --agent-border: #e1d3c7;
+  --agent-border-strong: #ccb9aa;
+  --agent-ink: #231829;
+  --agent-ink-secondary: #46394a;
+  --agent-ink-muted: #5a4b5d;
+  --agent-accent: #7a5179;
+  --agent-accent-ink: #5f3c5e;
+  --agent-accent-soft: #f0e5f0;
+  --agent-chip: #efe3d8;
+  --agent-live: #5e7a2c;
+  --agent-user-bubble: #3c1e45;
+  --agent-user-ink: #fffcf9;
+}
+
+[data-agent-theme='dark'] {
+  --agent-canvas: #16101b;
+  --agent-surface: #201727;
+  --agent-surface-subtle: #2a1e33;
+  --agent-border: #3a2b46;
+  --agent-border-strong: #533e63;
+  --agent-ink: #f7eee6;
+  --agent-ink-secondary: #dfd2e4;
+  --agent-ink-muted: #b6a4be;
+  --agent-accent: #b98cb8;
+  --agent-accent-ink: #e0b8df;
+  --agent-accent-soft: #31213b;
+  --agent-chip: #2f2238;
+  --agent-live: #b7ce76;
+  --agent-user-bubble: #7a5179;
+  --agent-user-ink: #fffcf9;
+}
+
 /* Semantic surface utilities */
 .surface-card {
   background-color: var(--surface-elevated);
@@ -265,6 +302,11 @@
     0 2px 0 #e1d3c7,
     0 3px 0 #ccb9aa,
     0 16px 36px -10px rgba(35, 24, 41, 0.22);
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 680px;
 }
 
 /* Custom Scrollbar for Warm Cream Theme */

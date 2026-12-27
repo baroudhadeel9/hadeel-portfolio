@@ -64,7 +64,7 @@ This repository houses the personal engineering portfolio of **Eng. Hadeel Emad 
   - **English Headings:** **Space Grotesk** (`font-space-grotesk`), engineering & architectural aesthetic.
   - **English Body:** **Inter** (`font-inter`), crisp multi-screen UI body text.
   - **Code & Tech Badges:** **JetBrains Mono** (`font-jetbrains-mono`).
-- **Automated i18n Verification:** Custom verification script (`scripts/verify-i18n.mjs`) ensuring 100% symmetry across 99 keys in `data/locales/ar.json` and `data/locales/en.json`, failing CI if any key is missing or empty.
+- **Automated i18n Verification:** Custom verification script (`scripts/verify-i18n.mjs`) ensuring 100% symmetry across 203 keys in `data/locales/ar.json` and `data/locales/en.json`, failing CI if any key is missing or empty.
 
 ### 2. 3D Credential Album & Verification Matrix
 - Realistic 180° page-turning flip animation for accredited certificates.
@@ -226,6 +226,37 @@ npm run test
 
 ---
 
+## 🤖 AI Portfolio Agent Setup & Architecture
+
+The portfolio includes a full-stack **AI Digital Representative** at `/chat` and a protected control center at `/admin/agent` powered by **Vercel AI SDK v7 (`ToolLoopAgent`)**, **Google Gemini API** (with optional **Groq** fallback via `src/core/ai/provider.ts`), and **PostgreSQL + `pgvector`**.
+
+### Architecture Highlights
+- `src/core/db/` — Drizzle ORM schema (`9` tables incl. `knowledge_chunks` with `vector(768)` HNSW index + `simple` `tsvector` GIN index) and portable SQL migration (`drizzle/0000_ai_portfolio_agent.sql`).
+- `src/core/rag/` — Bilingual overlapping chunker, `gemini-embedding-001` (`768` dims), `data/*.json` / `PDF` (`unpdf`) / `GitHub` ingestion, and hybrid RRF retrieval enforcing `visibility = 'public'` in SQL. Private docs are **never** embedded.
+- `src/core/ai/` — Swappable provider adapter, hardened bilingual prompts, deterministic honest `job-matcher.ts`, 5 Zod-validated tools (`searchKnowledgeBase`, `getProjectDetails`, `matchJobRequirements`, `getContactAndCV`, `logKnowledgeGap`), `ToolLoopAgent` (`isStepCount(5)` cap), and anonymized telemetry / daily token budgets.
+- `src/core/security/` — `scrypt` password hashing, HMAC-SHA256 `HttpOnly` admin sessions, same-origin CSRF checks, bilingual prompt-injection guard, and PostgreSQL-backed distributed rate limiting.
+- `src/app/chat/page.tsx` — Standalone shareable chat UI with streaming SSE (`useChat` + `DefaultChatTransport`), XSS-safe Markdown/code blocks, project cards, honest job-fit tables, copy/regenerate/feedback, and scoped Light/Dark mode.
+- `src/app/admin/agent/page.tsx` — `noindex` protected dashboard for portfolio/GitHub sync, CV PDF upload, manual public/private knowledge CRUD, live persona/model/budget/kill-switch settings, and anonymized analytics.
+
+### Activation Steps (Supabase or Neon)
+1. Provision a PostgreSQL 15+ database with `pgvector` enabled (Supabase or Neon free tier).
+2. Run [`drizzle/0000_ai_portfolio_agent.sql`](drizzle/0000_ai_portfolio_agent.sql) against your database.
+3. Generate your admin password hash locally (never commit the password or hash):
+   ```bash
+   node -e "const c=require('crypto');const p=process.argv[1];const s=c.randomBytes(16).toString('hex');console.log('scrypt$'+s+'$'+c.scryptSync(p,s,64).toString('hex'))" "YourStrongPasswordHere"
+   ```
+4. Configure these **server-only** variables in `.env.local` (and Vercel Project Settings) — **never** prefix secrets with `NEXT_PUBLIC_`:
+   - `DATABASE_URL`
+   - `GOOGLE_GENERATIVE_AI_API_KEY` *(optional `GROQ_API_KEY` fallback)*
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` (min 32 random chars)
+   - `VISITOR_HASH_SALT` (min 16 random chars)
+5. Optional: drop your CV PDF into `public/cv/` and/or upload it directly from `/admin/agent`.
+6. Open `/admin/agent`, sign in, and click **Sync Portfolio JSON** to populate vector & full-text indexes.
+
+*(Without `DATABASE_URL` or AI keys, the portfolio and `/chat` remain operational using the verified local knowledge fallback, while `/admin/agent` stays fail-closed.)*
+
+---
+
 ## 🔒 Security Posture Summary
 
 1. **Zero Secret Leakage:** Strict server-side route handler encapsulation for third-party keys.
@@ -247,9 +278,9 @@ npm run test
 *Al-Azhar University, Gaza*
 
 - **GitHub:** [@baroudhadeel9](https://github.com/baroudhadeel9)
-- **LinkedIn:** [Hadeel Baroud](https://www.linkedin.com/in/hadeel-baroud-236b28372/)
+- **LinkedIn:** [Hadeel Baroud](https://www.linkedin.com/in/hadeel-baroud-0a48a1380/)
 - **Email:** [baroudhadeel9@gmail.com](mailto:baroudhadeel9@gmail.com)
-- **Phone / WhatsApp:** [+972 59-455-8321](https://wa.me/972594558321)
+- **Phone / WhatsApp:** [+970 59-864-2728](https://wa.me/970598642728)
 
 ---
 

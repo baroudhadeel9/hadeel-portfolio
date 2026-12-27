@@ -18,5 +18,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
     },
+    {
+      url: `${baseUrl}/chat`,
+      lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      alternates: {
+        languages: {
+          ar: `${baseUrl}/chat?lang=ar`,
+          en: `${baseUrl}/chat?lang=en`,
+        },
+      },
+    },
   ];
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { X, RotateCcw, Maximize2, Minimize2 } from 'lucide-react';
+import Link from 'next/link';
+import { X, RotateCcw, Maximize2, Minimize2, ExternalLink } from 'lucide-react';
 import { BrandMonogram } from '@/components/common/BrandMonogram';
 
 interface ChatDrawerHeaderProps {
@@ -65,6 +66,14 @@ export const ChatDrawerHeader: React.FC<ChatDrawerHeaderProps> = ({
     </div>
 
     <div className="flex items-center gap-1 shrink-0">
+      <Link
+        href="/chat"
+        title={isAr ? 'فتح صفحة المحادثة الكاملة' : 'Open full-screen chat'}
+        aria-label={isAr ? 'فتح صفحة المحادثة الكاملة' : 'Open full-screen chat'}
+        className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-canvas flex items-center justify-center transition-colors"
+      >
+        <ExternalLink className="w-4 h-4" aria-hidden="true" />
+      </Link>
       <button
         type="button"
         onClick={onToggleExpand}

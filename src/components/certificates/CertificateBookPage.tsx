@@ -12,6 +12,7 @@ import {
   ChevronRight,
   ChevronLeft,
   Star,
+  ExternalLink,
 } from 'lucide-react';
 import { CertificateItem, Dictionary } from '@/lib/schemas';
 
@@ -210,10 +211,25 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
         )}
 
         {cert.hours && (
-          <div className="flex items-center gap-2 text-xs text-ink-secondary font-medium px-3 py-2 rounded-xl bg-surface-subtle border border-border-hairline font-sans">
-            <Clock className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-            <span>{isAr ? cert.hoursAr : cert.hours}</span>
+          <div className="flex items-center justify-between gap-2 text-xs text-ink-secondary font-medium px-3 py-2 rounded-xl bg-surface-subtle border border-border-hairline font-sans">
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <Clock className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+              <span className="truncate">{isAr ? cert.hoursAr : cert.hours}</span>
+            </span>
           </div>
+        )}
+
+        {cert.verifyUrl && isInteractive && (
+          <a
+            href={cert.verifyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[40px] w-full px-3 py-2 rounded-xl bg-lime-soft hover:bg-lime/60 border border-lime-border text-ink text-xs font-bold flex items-center justify-center gap-1.5 transition-colors font-sans"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-live shrink-0" aria-hidden="true" />
+            <span>{isAr ? 'تحقق رسمي من المصدر' : 'Verify Online'}</span>
+            <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+          </a>
         )}
       </div>
 

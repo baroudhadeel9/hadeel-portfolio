@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Eye, Star } from 'lucide-react';
+import { Eye, Star, ShieldCheck } from 'lucide-react';
 import type { CertificateItem } from '@/types';
 
 interface FilterTab {
@@ -129,15 +129,33 @@ export const CertificatesGridView: React.FC<CertificatesGridViewProps> = ({
                   )}
                 </div>
 
-                {/* Persistent touch-friendly Inspect action */}
-                <button
-                  type="button"
-                  onClick={() => onInspect(cert)}
-                  className="min-h-[36px] px-3 py-1 rounded-lg bg-surface-subtle hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-ink hover:text-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 font-sans"
-                >
-                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{isAr ? 'تكبير' : 'Zoom'}</span>
-                </button>
+                {/* Persistent touch-friendly Verify + Inspect actions */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {cert.verifyUrl && (
+                    <a
+                      href={cert.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={isAr ? 'تحقق من الشهادة رسمياً' : 'Verify Credential'}
+                      aria-label={
+                        isAr
+                          ? `التحقق الرسمي من شهادة ${cert.titleAr}`
+                          : `Verify ${cert.title} officially`
+                      }
+                      className="w-9 h-9 rounded-lg bg-lime-soft hover:bg-lime/60 border border-lime-border text-ink flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-live" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onInspect(cert)}
+                    className="min-h-[36px] px-3 py-1 rounded-lg bg-surface-subtle hover:bg-accent-soft border border-border-hairline hover:border-accent-border text-ink hover:text-accent-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 font-sans"
+                  >
+                    <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isAr ? 'تكبير' : 'Zoom'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </motion.div>

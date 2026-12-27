@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react';
 import Image from 'next/image';
-import { X } from 'lucide-react';
+import { X, ShieldCheck, ExternalLink } from 'lucide-react';
 import { CertificateItem } from '@/lib/schemas';
 import { useModalFocus } from '@/hooks/useModalFocus';
 
@@ -63,10 +63,29 @@ export const CertificateZoomModal: React.FC<CertificateZoomModalProps> = ({
           />
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted font-sans">
-          <span>{cert.verificationType}</span>
-          {cert.verificationCode && (
-            <span className="font-mono text-ink font-semibold">{cert.verificationCode}</span>
+        <div className="mt-3 pt-3 border-t border-border-hairline flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted font-sans">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
+              <ShieldCheck className="w-4 h-4 text-live shrink-0" aria-hidden="true" />
+              <span>{cert.verificationType}</span>
+            </span>
+            {cert.verificationCode && (
+              <span className="font-mono text-ink font-semibold bg-canvas px-2 py-0.5 rounded-md border border-border-hairline">
+                {cert.verificationCode}
+              </span>
+            )}
+          </div>
+
+          {cert.verifyUrl && (
+            <a
+              href={cert.verifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-lime hover:bg-lime-hover text-ink text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-2xs shrink-0"
+            >
+              <span>{isAr ? 'تحقق من الشهادة رسمياً' : 'Verify Credential'}</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </a>
           )}
         </div>
       </div>

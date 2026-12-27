@@ -31,7 +31,10 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadeelbaroud.dev';
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  'https://hadeel-portfolio-pied.vercel.app';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -119,7 +122,7 @@ const jsonLd = {
       },
       "sameAs": [
         "https://github.com/baroudhadeel9",
-        "https://linkedin.com/in/hadeel-baroud-178652251",
+        "https://www.linkedin.com/in/hadeel-baroud-0a48a1380/",
         "https://coachspace-five.vercel.app/",
         "https://gazaeduhub.com"
       ],

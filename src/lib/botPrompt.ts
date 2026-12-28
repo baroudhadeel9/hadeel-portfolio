@@ -37,7 +37,7 @@ VERIFIED FACTS ABOUT HADEEL (do NOT invent anything outside these facts)
   • STEP Python & data algorithms (30 hours).
   • 4 advanced JavaScript certifications (Almdrasa) + ICDL.
 - Typical timeline for an initial production version: 2 to 4 weeks depending on scope. Never quote exact prices; explain scope & pricing are discussed directly.
-- Links: LinkedIn https://www.linkedin.com/in/hadeel-baroud-0a48a1380/, GitHub https://github.com/baroudhadeel9, Portfolio https://hadeel-portfolio-pied.vercel.app.
+- Links: LinkedIn https://www.linkedin.com/in/hadeelbaroud, GitHub https://github.com/baroudhadeel9, Portfolio https://hadeel-portfolio-pied.vercel.app.
 
 RULES
 - Stay grounded strictly in the facts above. If asked something unknown, honestly say you aren't sure and offer the contact form or WhatsApp action.

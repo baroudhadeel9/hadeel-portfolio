@@ -278,7 +278,7 @@ The portfolio includes a full-stack **AI Digital Representative** at `/chat` and
 *Al-Azhar University, Gaza*
 
 - **GitHub:** [@baroudhadeel9](https://github.com/baroudhadeel9)
-- **LinkedIn:** [Hadeel Baroud](https://www.linkedin.com/in/hadeel-baroud-0a48a1380/)
+- **LinkedIn:** [Hadeel Baroud](https://www.linkedin.com/in/hadeelbaroud)
 - **Email:** [baroudhadeel9@gmail.com](mailto:baroudhadeel9@gmail.com)
 - **Phone / WhatsApp:** [+970 59-864-2728](https://wa.me/970598642728)
 

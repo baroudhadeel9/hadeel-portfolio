@@ -123,7 +123,7 @@ const jsonLd = {
       },
       sameAs: [
         'https://github.com/baroudhadeel9',
-        'https://www.linkedin.com/in/hadeel-baroud-0a48a1380/',
+        'https://www.linkedin.com/in/hadeelbaroud',
         'https://coachspace-five.vercel.app/',
         'https://gazaeduhub.com',
       ],

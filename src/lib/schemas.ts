@@ -82,8 +82,8 @@ export const ProfileSchema = z.object({
     university: z.object({ ar: z.string(), en: z.string() }),
   }),
   contact: z.object({
-    phone: z.string(),
-    phoneIntl: z.string(),
+    phone: z.string().optional(),
+    phoneIntl: z.string().optional(),
     email: z.string().email(),
     location: z.object({ ar: z.string(), en: z.string() }),
     github: z.string().url(),

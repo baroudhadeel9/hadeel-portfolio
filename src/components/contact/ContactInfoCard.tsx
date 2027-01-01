@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Phone, Mail, Copy, CheckCircle, MapPin } from 'lucide-react';
+import { Mail, Copy, CheckCircle, MapPin } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '@/components/common/SocialIcons';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import type { ProfileData, Dictionary } from '@/types';
@@ -16,7 +16,6 @@ interface ContactInfoCardProps {
 export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict, isAr }) => {
   const { isCopied, copy } = useCopyToClipboard();
   const copiedEmail = isCopied('email');
-  const cleanPhone = (profile.contact.phoneIntl ?? '').replace(/\D/g, '');
 
   return (
     <div className="w-full h-full p-6 sm:p-8 rounded-[1.75rem] border border-border-hairline bg-surface shadow-[0_14px_38px_-22px_rgba(35,24,41,0.14)] flex flex-col justify-between gap-6">
@@ -50,28 +49,6 @@ export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict,
         </div>
 
         <div className="space-y-3.5 font-sans">
-          {/* Direct Phone Call */}
-          <div className="p-4 rounded-2xl bg-canvas border border-border-hairline flex items-center justify-between gap-3 hover:border-accent/35 transition-colors">
-            <a
-              href={`tel:${profile.contact.phoneIntl || cleanPhone}`}
-              className="flex items-center gap-3.5 flex-1 min-w-0 min-h-[44px] cursor-pointer group"
-              title={isAr ? 'اضغط للاتصال الهاتفي المباشر' : 'Tap to call directly'}
-              aria-label={isAr ? 'اتصال هاتفي مباشر' : 'Direct phone call'}
-            >
-              <div className="w-10 h-10 rounded-xl bg-surface text-accent border border-border-hairline group-hover:border-accent-border flex items-center justify-center transition-colors shrink-0">
-                <Phone className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div>
-                <div className="text-[11px] text-ink-muted font-medium">
-                  {dict.contact.directContact.phone}
-                </div>
-                <div className="text-xs sm:text-sm font-bold text-ink font-mono mt-0.5">
-                  {profile.contact.phone}
-                </div>
-              </div>
-            </a>
-          </div>
-
           {/* Email & One-Click Copy */}
           <div className="p-4 rounded-2xl bg-canvas border border-border-hairline flex items-center justify-between gap-3 hover:border-accent/35 transition-colors">
             <a

@@ -216,7 +216,6 @@ export function createPortfolioTools(callbacks: PortfolioToolCallbacks = {}) {
           name: profileJson.name,
           location: profileJson.contact.location,
           email: profileJson.contact.email,
-          phoneIntl: profileJson.contact.phoneIntl,
           githubUrl: profileJson.contact.github,
           linkedinUrl: profileJson.contact.linkedin,
           portfolioUrl: getSiteUrl(),

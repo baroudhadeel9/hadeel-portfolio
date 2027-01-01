@@ -11,8 +11,6 @@ interface ProfileData {
   subtitle: { ar: string; en: string };
   education: { degree: { ar: string; en: string }; university: { ar: string; en: string } };
   contact: {
-    phone: string;
-    phoneIntl: string;
     email: string;
     location: { ar: string; en: string };
     github: string;
@@ -99,7 +97,6 @@ export function buildPortfolioKnowledgeDocuments(
       `Education (AR): ${profile.education.degree.ar}، ${profile.education.university.ar}`,
       `Location: ${profile.contact.location.en} / ${profile.contact.location.ar}`,
       `Email: ${profile.contact.email}`,
-      `Phone: ${profile.contact.phoneIntl}`,
       `GitHub: ${profile.contact.github}`,
       `LinkedIn: ${profile.contact.linkedin}`,
       `Portfolio URL: ${siteUrl}`,

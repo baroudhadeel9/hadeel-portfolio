@@ -805,7 +805,6 @@ ${profile.subtitle.en}
       text: isAr
         ? `**م. هديل متاحة للمشاريع الحرة والعمل عن بُعد:**
 
-• **هاتف:** \`${profile.contact.phone}\`
 • **البريد:** \`${profile.contact.email}\`
 • **لينكد إن:** [LinkedIn](${profile.contact.linkedin})
 • **جيت هاب:** [GitHub](${profile.contact.github})
@@ -813,7 +812,6 @@ ${profile.subtitle.en}
 التسعير والمدة الزمنية يتحددان بعد فهم نطاق المشروع.`
         : `**Eng. Hadeel is available for freelance builds and remote roles:**
 
-• **Phone:** \`${profile.contact.phone}\`
 • **Email:** \`${profile.contact.email}\`
 • **LinkedIn:** [LinkedIn](${profile.contact.linkedin})
 • **GitHub:** [GitHub](${profile.contact.github})

@@ -362,6 +362,158 @@
   animation-play-state: paused;
 }
 
+/* Subtle Editorial Micro-Motion Utilities (GPU-composited transform/opacity only) */
+@keyframes gentleFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes gentleFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+@keyframes softTwinkle {
+  0%,
+  100% {
+    opacity: 0.38;
+    transform: scale(0.82) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(16deg);
+  }
+}
+
+@keyframes slowOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ambientOrbDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(26px, -22px, 0) scale(1.08);
+  }
+}
+
+@keyframes ambientOrbDriftAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 18px, 0) scale(1.06);
+  }
+}
+
+@keyframes archDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3.5deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(-1.2deg);
+  }
+}
+
+@keyframes archDriftRtl {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(3.5deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(1.2deg);
+  }
+}
+
+.motion-float-a {
+  animation: gentleFloatA 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.motion-float-b {
+  animation: gentleFloatB 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.motion-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: softTwinkle 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.motion-twinkle-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: softTwinkle 3.6s ease-in-out 1s infinite;
+  will-change: transform, opacity;
+}
+
+.motion-orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slowOrbitSpin 16s linear infinite;
+  will-change: transform;
+}
+
+.motion-orb-a {
+  animation: ambientOrbDrift 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.motion-orb-b {
+  animation: ambientOrbDriftAlt 13s ease-in-out infinite;
+  will-change: transform;
+}
+
+.motion-arch-drift {
+  animation: archDrift 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+[dir='rtl'] .motion-arch-drift {
+  animation-name: archDriftRtl;
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(320%) skewX(-18deg);
+}
+
 /* Custom Scrollbar for Warm Cream Theme */
 ::-webkit-scrollbar {
   width: 8px;
@@ -398,8 +550,20 @@
   .modal-backdrop-enter,
   .modal-panel-enter,
   .tech-marquee-track-left,
-  .tech-marquee-track-right {
+  .tech-marquee-track-right,
+  .motion-float-a,
+  .motion-float-b,
+  .motion-twinkle,
+  .motion-twinkle-delay,
+  .motion-orbit-spin,
+  .motion-orb-a,
+  .motion-orb-b,
+  .motion-arch-drift {
     animation: none !important;
+  }
+
+  .btn-sheen::after {
+    display: none;
   }
 
   .tech-marquee-mask {

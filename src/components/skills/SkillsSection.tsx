@@ -144,17 +144,17 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
             return (
               <motion.article
                 key={idx}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.4, delay: idx * 0.06 }}
-                className="flex flex-col gap-4 rounded-2xl bg-surface/90 border border-border-hairline/85 p-5 sm:p-6 shadow-[0_8px_24px_-20px_rgba(35,24,41,0.16)] hover:border-accent-border transition-colors"
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                className="flex flex-col gap-4 rounded-2xl bg-surface/90 border border-border-hairline/85 p-5 sm:p-6 shadow-[0_8px_24px_-20px_rgba(35,24,41,0.16)] hover:border-accent-border hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-20px_rgba(95,60,94,0.2)] transition-all duration-300"
               >
                 {/* Quiet Single-Line Header */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 hover:scale-105 ${
                         isLive ? 'bg-lime-soft text-live' : 'bg-accent-soft text-accent'
                       }`}
                     >
@@ -187,7 +187,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
                       onClick={() => setInspectingSkill(skill)}
                       title={isAr ? skill.application.ar : skill.application.en}
                       aria-label={isAr ? `عرض تفاصيل ${skill.name}` : `View ${skill.name} details`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-canvas/85 hover:bg-accent-soft border border-border-hairline/90 hover:border-accent-border px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-accent-ink transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-canvas/85 hover:bg-accent-soft border border-border-hairline/90 hover:border-accent-border px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-accent-ink hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full shrink-0 ${

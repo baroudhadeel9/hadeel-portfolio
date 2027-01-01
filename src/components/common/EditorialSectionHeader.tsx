@@ -33,10 +33,10 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
 }) => {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className="mb-12 sm:mb-14 space-y-5"
     >
       {/* Index Eyebrow + Hairline Editorial Rule */}
@@ -49,7 +49,14 @@ export const EditorialSectionHeader: React.FC<EditorialSectionHeaderProps> = ({
           </span>
           <span className="font-sans tracking-[0.12em]">{eyebrow}</span>
         </span>
-        <div className="h-px flex-1 bg-border-hairline" aria-hidden="true" />
+        <motion.div
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.75, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="h-px flex-1 bg-border-hairline origin-left rtl:origin-right"
+          aria-hidden="true"
+        />
       </div>
 
       {/* Split Editorial Title & Subtitle Row */}

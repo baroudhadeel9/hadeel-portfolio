@@ -101,7 +101,10 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
             className="absolute top-3 end-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold font-mono tracking-wide bg-surface/95 backdrop-blur-sm text-ink border border-lime-border hover:bg-lime-soft transition-colors shadow-sm"
             title={isAr ? 'المشروع متاح ويعمل مباشرة' : 'Live Production'}
           >
-            <span className="w-2 h-2 rounded-full bg-live shrink-0" aria-hidden="true" />
+            <span className="relative flex w-2 h-2 shrink-0" aria-hidden="true">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-live opacity-60" />
+              <span className="relative inline-flex rounded-full w-2 h-2 bg-live" />
+            </span>
             <span>LIVE</span>
           </a>
         )}

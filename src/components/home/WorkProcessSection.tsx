@@ -106,21 +106,29 @@ export const WorkProcessSection: React.FC<WorkProcessSectionProps> = ({ lang }) 
             return (
               <motion.div
                 key={step.num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
+                initial={{ opacity: 0, y: 28, scale: 0.92 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: idx * 0.12, ease: [0.16, 1, 0.3, 1] }}
                 className="relative flex flex-col items-center text-center"
               >
                 {/* Dashed Connector Line + Arrowhead between circles (Desktop) */}
                 {hasConnector && (
-                  <div
+                  <motion.div
                     aria-hidden="true"
-                    className="hidden lg:flex items-center absolute top-8 start-[calc(50%+2.6rem)] end-[calc(-50%+2.2rem)] pointer-events-none z-0"
+                    initial={{ scaleX: 0, opacity: 0 }}
+                    whileInView={{ scaleX: 1, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: idx * 0.12 + 0.18,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="hidden lg:flex items-center absolute top-8 start-[calc(50%+2.6rem)] end-[calc(-50%+2.2rem)] origin-left rtl:origin-right pointer-events-none z-0"
                   >
                     <div className="flex-1 border-t border-dashed border-border-strong" />
                     <StepArrow className="w-3.5 h-3.5 text-border-strong -ms-1.5 shrink-0" />
-                  </div>
+                  </motion.div>
                 )}
 
                 {/* Numbered Circle Badge with Corner Mini-Icon */}

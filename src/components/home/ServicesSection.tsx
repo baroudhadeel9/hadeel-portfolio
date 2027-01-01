@@ -80,14 +80,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ lang }) => {
           {services.map((service, idx) => (
             <motion.div
               key={service.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              className="h-full rounded-[1.75rem] bg-surface border border-border-hairline p-7 sm:p-8 text-center flex flex-col items-center justify-start gap-4 shadow-[0_14px_34px_-22px_rgba(35,24,41,0.14)] hover:border-accent/40 hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.2)] hover:-translate-y-1 transition-all duration-300"
+              initial={{ opacity: 0, y: 34, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: idx * 0.11, ease: [0.16, 1, 0.3, 1] }}
+              className="group h-full rounded-[1.75rem] bg-surface border border-border-hairline p-7 sm:p-8 text-center flex flex-col items-center justify-start gap-4 shadow-[0_14px_34px_-22px_rgba(35,24,41,0.14)] hover:border-accent/40 hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.2)] hover:-translate-y-1.5 transition-all duration-300"
             >
               <div
-                className={`w-14 h-14 rounded-2xl ${service.iconBg} flex items-center justify-center shadow-sm shrink-0`}
+                className={`w-14 h-14 rounded-2xl ${service.iconBg} flex items-center justify-center shadow-sm shrink-0 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3`}
               >
                 {service.icon}
               </div>

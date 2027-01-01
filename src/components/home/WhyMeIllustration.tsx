@@ -20,27 +20,31 @@ export const WhyMeIllustration: React.FC = () => (
 
     {/* Floating Minimal React Atom (Top-Left) */}
     <g transform="translate(78, 102)">
-      <circle cx="0" cy="0" r="29" fill="#FFFCF9" stroke="#E1D3C7" strokeWidth="1.5" />
-      <ellipse cx="0" cy="0" rx="17" ry="6.8" stroke="#7A5179" strokeWidth="2.1" />
-      <ellipse
-        cx="0"
-        cy="0"
-        rx="17"
-        ry="6.8"
-        stroke="#7A5179"
-        strokeWidth="2.1"
-        transform="rotate(60)"
-      />
-      <ellipse
-        cx="0"
-        cy="0"
-        rx="17"
-        ry="6.8"
-        stroke="#7A5179"
-        strokeWidth="2.1"
-        transform="rotate(-60)"
-      />
-      <circle cx="0" cy="0" r="3.4" fill="#B7CE76" />
+      <g className="motion-float-a">
+        <circle cx="0" cy="0" r="29" fill="#FFFCF9" stroke="#E1D3C7" strokeWidth="1.5" />
+        <g className="motion-orbit-spin">
+          <ellipse cx="0" cy="0" rx="17" ry="6.8" stroke="#7A5179" strokeWidth="2.1" />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="17"
+            ry="6.8"
+            stroke="#7A5179"
+            strokeWidth="2.1"
+            transform="rotate(60)"
+          />
+          <ellipse
+            cx="0"
+            cy="0"
+            rx="17"
+            ry="6.8"
+            stroke="#7A5179"
+            strokeWidth="2.1"
+            transform="rotate(-60)"
+          />
+        </g>
+        <circle cx="0" cy="0" r="3.4" fill="#B7CE76" />
+      </g>
     </g>
 
     {/* Desktop Monitor Stand */}
@@ -87,40 +91,42 @@ export const WhyMeIllustration: React.FC = () => (
     <rect x="246" y="171" width="58" height="11" rx="4" fill="#B7CE76" />
 
     {/* Monitor Chin Indicator */}
-    <circle cx="223" cy="209.5" r="2.2" fill="#B7CE76" />
+    <circle className="motion-twinkle" cx="223" cy="209.5" r="2.2" fill="#B7CE76" />
 
     {/* Floating Code Window Card (Top-Right) */}
     <g transform="translate(282, 34)">
-      <rect
-        x="0"
-        y="0"
-        width="96"
-        height="68"
-        rx="12"
-        fill="#FFFCF9"
-        stroke="#D7C0D6"
-        strokeWidth="1.5"
-      />
-      <rect x="0" y="0" width="96" height="18" rx="12" fill="#7A5179" />
-      <rect x="0" y="10" width="96" height="8" fill="#7A5179" />
-      <circle cx="13" cy="9" r="2.4" fill="#F7EEE6" />
-      <circle cx="22" cy="9" r="2.4" fill="#B7CE76" />
-      {/* Geometric </> Symbol */}
-      <path
-        d="M36 37L26 44.5L36 52"
-        stroke="#7A5179"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M52 33L44 56" stroke="#B7CE76" strokeWidth="3.2" strokeLinecap="round" />
-      <path
-        d="M60 37L70 44.5L60 52"
-        stroke="#7A5179"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g className="motion-float-b">
+        <rect
+          x="0"
+          y="0"
+          width="96"
+          height="68"
+          rx="12"
+          fill="#FFFCF9"
+          stroke="#D7C0D6"
+          strokeWidth="1.5"
+        />
+        <rect x="0" y="0" width="96" height="18" rx="12" fill="#7A5179" />
+        <rect x="0" y="10" width="96" height="8" fill="#7A5179" />
+        <circle cx="13" cy="9" r="2.4" fill="#F7EEE6" />
+        <circle cx="22" cy="9" r="2.4" fill="#B7CE76" />
+        {/* Geometric </> Symbol */}
+        <path
+          d="M36 37L26 44.5L36 52"
+          stroke="#7A5179"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M52 33L44 56" stroke="#B7CE76" strokeWidth="3.2" strokeLinecap="round" />
+        <path
+          d="M60 37L70 44.5L60 52"
+          stroke="#7A5179"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
     </g>
 
     {/* Overlapping Responsive Laptop (Bottom-Left) */}
@@ -153,10 +159,12 @@ export const WhyMeIllustration: React.FC = () => (
 
     {/* Signature 4-Point Botanical Lime Sparkle Stars */}
     <path
+      className="motion-twinkle"
       d="M114 34C115.1 41.2 119.2 45.3 126.4 46.4C119.2 47.5 115.1 51.6 114 58.8C112.9 51.6 108.8 47.5 101.6 46.4C108.8 45.3 112.9 41.2 114 34Z"
       fill="#B7CE76"
     />
     <path
+      className="motion-twinkle-delay"
       d="M388 122C388.7 126.8 391.4 129.5 396.2 130.2C391.4 130.9 388.7 133.6 388 138.4C387.3 133.6 384.6 130.9 379.8 130.2C384.6 129.5 387.3 126.8 388 122Z"
       fill="#B7CE76"
     />

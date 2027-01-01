@@ -75,8 +75,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    locale: 'ar_AR',
-    alternateLocale: ['en_US'],
+    locale: 'en_US',
+    alternateLocale: ['ar_AR'],
     url: siteUrl,
     siteName: 'Eng. Hadeel Emad Baroud Portfolio',
     title: 'Eng. Hadeel Emad Baroud | Computer Systems Engineer & Full-Stack Developer',

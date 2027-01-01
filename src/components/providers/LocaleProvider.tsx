@@ -22,7 +22,8 @@ interface LocaleContextType {
 
 const LocaleContext = createContext<LocaleContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'hadeel_portfolio_locale';
+const LEGACY_STORAGE_KEY = 'hadeel_portfolio_locale';
+const STORAGE_KEY = 'hadeel_portfolio_locale_v2';
 const listeners = new Set<() => void>();
 let inMemoryFallback: Locale | null = null;
 
@@ -83,6 +84,15 @@ export const LocaleProvider: React.FC<LocaleProviderProps> = ({
     () => readStoredLocale(initialLocale),
     () => initialLocale
   );
+
+  // Clear obsolete storage key that previously forced returning visitors back to Arabic
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+  }, []);
 
   // Sync document attributes and font styling on language change
   useEffect(() => {

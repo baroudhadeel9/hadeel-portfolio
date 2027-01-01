@@ -72,37 +72,74 @@ const TailwindMark = () => (
   </svg>
 );
 
-const TECH_ROWS: TechBadge[][] = [
-  [
-    { name: 'React', icon: <ReactMark /> },
-    { name: 'Next.js', icon: <NextMark /> },
-    { name: 'TypeScript', icon: <TsMark /> },
-    { name: 'JavaScript', icon: <JsMark /> },
-  ],
-  [
-    { name: 'Tailwind CSS', icon: <TailwindMark /> },
-    {
-      name: 'Redux Toolkit',
-      icon: <Code2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />,
-    },
-    {
-      name: 'Git',
-      icon: <GitBranch className="w-4 h-4 text-[#F05032] shrink-0" aria-hidden="true" />,
-    },
-    { name: 'GitHub', icon: <GithubIcon className="w-4 h-4 text-ink shrink-0" /> },
-  ],
-  [
-    { name: 'Node.js', icon: <Server className="w-4 h-4 text-live shrink-0" aria-hidden="true" /> },
-    {
-      name: 'Laravel 11',
-      icon: <Code2 className="w-4 h-4 text-[#FF2D20] shrink-0" aria-hidden="true" />,
-    },
-    {
-      name: 'PostgreSQL',
-      icon: <Database className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />,
-    },
-  ],
+const ROW_ONE: TechBadge[] = [
+  { name: 'React 19', icon: <ReactMark /> },
+  { name: 'Next.js 16', icon: <NextMark /> },
+  { name: 'TypeScript', icon: <TsMark /> },
+  { name: 'JavaScript', icon: <JsMark /> },
+  { name: 'Tailwind CSS', icon: <TailwindMark /> },
+  {
+    name: 'Redux Toolkit',
+    icon: <Code2 className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />,
+  },
 ];
+
+const ROW_TWO: TechBadge[] = [
+  { name: 'Node.js', icon: <Server className="w-4 h-4 text-live shrink-0" aria-hidden="true" /> },
+  {
+    name: 'Laravel 11',
+    icon: <Code2 className="w-4 h-4 text-[#FF2D20] shrink-0" aria-hidden="true" />,
+  },
+  {
+    name: 'PostgreSQL',
+    icon: <Database className="w-4 h-4 text-accent-ink shrink-0" aria-hidden="true" />,
+  },
+  {
+    name: 'Git',
+    icon: <GitBranch className="w-4 h-4 text-[#F05032] shrink-0" aria-hidden="true" />,
+  },
+  { name: 'GitHub', icon: <GithubIcon className="w-4 h-4 text-ink shrink-0" /> },
+];
+
+const TechPill: React.FC<{ tech: TechBadge }> = ({ tech }) => (
+  <div className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 rounded-full bg-canvas border border-border-hairline shadow-[0_6px_18px_-14px_rgba(35,24,41,0.18)] hover:border-accent/45 hover:bg-surface hover:-translate-y-0.5 transition-all duration-200 shrink-0">
+    {tech.icon}
+    <span className="text-xs sm:text-sm font-semibold text-ink font-sans whitespace-nowrap">
+      {tech.name}
+    </span>
+  </div>
+);
+
+interface MarqueeRowProps {
+  items: TechBadge[];
+  direction: 'left' | 'right';
+}
+
+const MarqueeRow: React.FC<MarqueeRowProps> = ({ items, direction }) => {
+  const trackClass = direction === 'left' ? 'tech-marquee-track-left' : 'tech-marquee-track-right';
+
+  return (
+    <div dir="ltr" className="overflow-hidden py-1">
+      <div className={trackClass}>
+        {/* Primary accessible list */}
+        <div className="flex items-center gap-3 sm:gap-3.5 pe-3 sm:pe-3.5 shrink-0">
+          {items.map(tech => (
+            <TechPill key={`a-${tech.name}`} tech={tech} />
+          ))}
+        </div>
+        {/* Seamless loop duplicate hidden from screen readers */}
+        <div
+          aria-hidden="true"
+          className="flex items-center gap-3 sm:gap-3.5 pe-3 sm:pe-3.5 shrink-0 motion-reduce:hidden"
+        >
+          {items.map(tech => (
+            <TechPill key={`b-${tech.name}`} tech={tech} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const TechStackSection: React.FC<TechStackSectionProps> = ({ lang }) => {
   const isAr = lang === 'ar';
@@ -110,11 +147,11 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ lang }) => {
   return (
     <section
       id="tech-stack"
-      className="cv-auto py-16 sm:py-22 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="cv-auto py-14 sm:py-20 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-9 text-center">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.45 }}
@@ -136,34 +173,11 @@ export const TechStackSection: React.FC<TechStackSectionProps> = ({ lang }) => {
           </p>
         </motion.div>
 
-        {/* Staggered Centered Pill Rows (4 / 4 / 3) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.5, delay: 0.08 }}
-          className="space-y-3 sm:space-y-3.5"
-        >
-          {TECH_ROWS.map((row, rowIdx) => (
-            <div
-              key={rowIdx}
-              dir="ltr"
-              className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
-            >
-              {row.map(tech => (
-                <div
-                  key={tech.name}
-                  className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 rounded-full bg-canvas border border-border-hairline shadow-[0_6px_18px_-14px_rgba(35,24,41,0.22)] hover:border-accent/40 hover:-translate-y-0.5 transition-all duration-200"
-                >
-                  {tech.icon}
-                  <span className="text-xs sm:text-sm font-semibold text-ink font-sans whitespace-nowrap">
-                    {tech.name}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ))}
-        </motion.div>
+        {/* Smooth Opposite-Direction Dual Marquee (Pauses on Hover) */}
+        <div className="tech-marquee-mask space-y-3 sm:space-y-3.5">
+          <MarqueeRow items={ROW_ONE} direction="left" />
+          <MarqueeRow items={ROW_TWO} direction="right" />
+        </div>
       </div>
     </section>
   );

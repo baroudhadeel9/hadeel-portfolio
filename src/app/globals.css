@@ -309,6 +309,57 @@
   contain-intrinsic-size: auto 680px;
 }
 
+/* Smooth GPU-accelerated dual-row Tech Stack marquee */
+@keyframes techMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes techMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tech-marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+}
+
+.tech-marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: techMarqueeLeft 30s linear infinite;
+  will-change: transform;
+}
+
+.tech-marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: techMarqueeRight 34s linear infinite;
+  will-change: transform;
+}
+
+.tech-marquee-mask:hover .tech-marquee-track-left,
+.tech-marquee-mask:hover .tech-marquee-track-right,
+.tech-marquee-mask:focus-within .tech-marquee-track-left,
+.tech-marquee-mask:focus-within .tech-marquee-track-right {
+  animation-play-state: paused;
+}
+
 /* Custom Scrollbar for Warm Cream Theme */
 ::-webkit-scrollbar {
   width: 8px;
@@ -343,7 +394,21 @@
   .leaf-fold-l-to-r,
   .leaf-fold-r-to-l,
   .modal-backdrop-enter,
-  .modal-panel-enter {
+  .modal-panel-enter,
+  .tech-marquee-track-left,
+  .tech-marquee-track-right {
     animation: none !important;
+  }
+
+  .tech-marquee-mask {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .tech-marquee-track-left,
+  .tech-marquee-track-right {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }

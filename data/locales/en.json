@@ -85,8 +85,8 @@
     "directWhatsApp": "Direct Instant Chat via WhatsApp",
     "secureNote": "Your message is delivered securely and directly to Eng. Hadeel’s inbox",
     "rateLimitError": "Rate limit exceeded. Please wait 15 minutes before trying again.",
-    "timeoutError": "Request timed out. Please check your network or reach out via WhatsApp.",
-    "genericError": "Submission failed. You can use WhatsApp or Email.",
+    "timeoutError": "Request timed out. Please check your network and try again.",
+    "genericError": "Submission failed. You can reach out directly via email.",
     "copyEmail": "Copy email address",
     "copied": "Copied!",
     "copy": "Copy",
@@ -107,7 +107,7 @@
     },
     "directContact": {
       "title": "Direct Contact Channels",
-      "phone": "Phone / WhatsApp:",
+      "phone": "Phone:",
       "email": "Professional Email:",
       "location": "Location:"
     }
@@ -151,7 +151,7 @@
     "relevantCerts": "Relevant Credentials",
     "matchScore": "Coverage",
     "fallbackNotice": "Switched to verified local knowledge mode because no live AI provider key is configured on this server yet.",
-    "errorGeneric": "Something went wrong while replying. You can retry or reach out on WhatsApp.",
+    "errorGeneric": "Something went wrong while replying. You can retry or reach out via email.",
     "rateLimitError": "You’ve reached the temporary message limit. Please wait a few minutes.",
     "contactCta": "Contact Form",
     "whatsappCta": "WhatsApp Chat",

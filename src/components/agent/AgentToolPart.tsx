@@ -102,23 +102,23 @@ export const AgentToolPart: React.FC<AgentToolPartProps> = ({ part, isAr, labels
         />
       ) : null}
 
-      {isDone && toolName === 'getContactAndCV' && output?.whatsappUrl ? (
+      {isDone && toolName === 'getContactAndCV' && output?.email ? (
         <div className="my-2 flex flex-wrap gap-2">
           <a
-            href={(output as unknown as ContactToolPayload).whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#5e7a2c] hover:bg-[#4f6724] text-[#fffcf9] px-3.5 py-2 text-xs font-semibold transition-colors"
-          >
-            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{labels.whatsappCta}</span>
-          </a>
-          <a
             href={`mailto:${(output as unknown as ContactToolPayload).email}`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--agent-border-strong)] bg-[var(--agent-surface)] hover:bg-[var(--agent-surface-subtle)] text-[var(--agent-ink)] px-3.5 py-2 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#5e7a2c] hover:bg-[#4f6724] text-[#fffcf9] px-3.5 py-2 text-xs font-semibold transition-colors"
           >
             <Mail className="w-3.5 h-3.5" aria-hidden="true" />
             <span dir="ltr">{(output as unknown as ContactToolPayload).email}</span>
+          </a>
+          <a
+            href={(output as unknown as ContactToolPayload).linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--agent-border-strong)] bg-[var(--agent-surface)] hover:bg-[var(--agent-surface-subtle)] text-[var(--agent-ink)] px-3.5 py-2 text-xs font-semibold transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>LinkedIn</span>
           </a>
           {(output as unknown as ContactToolPayload).cvAvailable &&
           (output as unknown as ContactToolPayload).cvUrl ? (

@@ -148,8 +148,8 @@ export const INTENT_TRACES: Record<string, { ar: string[]; en: string[] }> = {
     en: ['Read verified profile data', 'Extracted key differentiators'],
   },
   contact: {
-    ar: ['استرجاع قنوات التواصل الموثّقة', 'تجهيز روابط واتساب والبريد وLinkedIn'],
-    en: ['Retrieved verified contact channels', 'Prepared WhatsApp, email & LinkedIn'],
+    ar: ['استرجاع قنوات التواصل الموثّقة', 'تجهيز روابط البريد وLinkedIn وGitHub'],
+    en: ['Retrieved verified contact channels', 'Prepared email, LinkedIn & GitHub links'],
   },
   planning: {
     ar: ['تقدير المعمارية والمدة الزمنية', 'تجهيز مخطّط المشروع التفاعلي'],

@@ -47,7 +47,7 @@ describe('botKnowledge intent engine', () => {
     expect(hi.followUps.length).toBeGreaterThan(0);
 
     const thanks = generateAIResponse('Thank you!', false, profile);
-    expect(thanks.actionIds).toContain('open_whatsapp');
+    expect(thanks.actionIds).toContain('navigate_contact');
   });
 
   it('routes planning queries to the Interactive Project Scoper with trace steps', () => {

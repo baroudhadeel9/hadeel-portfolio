@@ -99,7 +99,7 @@ export function buildPortfolioKnowledgeDocuments(
       `Education (AR): ${profile.education.degree.ar}، ${profile.education.university.ar}`,
       `Location: ${profile.contact.location.en} / ${profile.contact.location.ar}`,
       `Email: ${profile.contact.email}`,
-      `Phone / WhatsApp: ${profile.contact.phoneIntl}`,
+      `Phone: ${profile.contact.phoneIntl}`,
       `GitHub: ${profile.contact.github}`,
       `LinkedIn: ${profile.contact.linkedin}`,
       `Portfolio URL: ${siteUrl}`,
@@ -221,7 +221,7 @@ export function buildPortfolioKnowledgeDocuments(
       '2. Technical Planning & Scope (التحليل والتخطيط التقني) — choose stack, define deliverables and timeline.',
       '3. Design & Engineering (التطوير والبرمجة) — iterative delivery with live preview links.',
       '4. Testing & Launch (الاختبار والإطلاق) — performance/responsive QA, deployment, and follow-up support.',
-      'Note: Exact project pricing is not published and should be discussed directly via the contact form or WhatsApp.',
+      'Note: Exact project pricing is not published and should be discussed directly via the contact form or email.',
     ].join('\n\n'),
   });
 

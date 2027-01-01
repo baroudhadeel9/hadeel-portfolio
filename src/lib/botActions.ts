@@ -16,7 +16,6 @@ export const ALLOWED_ACTION_IDS = [
   'open_eduhub',
   'open_coachspace',
   'open_todo',
-  'open_whatsapp',
   'open_github',
   'open_linkedin',
   'switch_lang_ar',
@@ -104,11 +103,6 @@ export const BOT_ACTION_META: Record<BotActionId, ActionMeta> = {
     labelEn: 'Try TO-Do App',
     variant: 'primary',
     externalUrl: 'https://to-do-rho-rouge.vercel.app',
-  },
-  open_whatsapp: {
-    labelAr: 'محادثة واتساب',
-    labelEn: 'WhatsApp Chat',
-    variant: 'primary',
   },
   open_github: {
     labelAr: 'حساب GitHub',

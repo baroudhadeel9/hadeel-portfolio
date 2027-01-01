@@ -4,10 +4,9 @@ import React, { useRef } from 'react';
 import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowLeft, Mail } from 'lucide-react';
-import { GithubIcon, LinkedinIcon, WhatsAppIcon } from '@/components/common/SocialIcons';
+import { GithubIcon, LinkedinIcon } from '@/components/common/SocialIcons';
 import { SparkleStar } from '@/components/common/BrandMonogram';
 import { Dictionary, ProfileData } from '@/lib/schemas';
-import { getWhatsAppUrl } from '@/lib/site';
 import { HeroStatsBar } from './HeroStatsBar';
 
 interface HeroProps {
@@ -19,7 +18,6 @@ interface HeroProps {
 export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
   const isAr = lang === 'ar';
   const Arrow = isAr ? ArrowLeft : ArrowRight;
-  const whatsappUrl = getWhatsAppUrl(profile?.contact?.phoneIntl);
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -130,19 +128,6 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
               </div>
 
               <div className="flex items-center justify-center gap-2 sm:ms-1">
-                <motion.a
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-11 h-11 rounded-xl bg-surface border border-border-hairline hover:border-lime-border hover:bg-lime-soft text-ink-secondary hover:text-ink shadow-2xs flex items-center justify-center transition-colors duration-200 cursor-pointer"
-                  title="WhatsApp"
-                  aria-label={dict.hero.chatWhatsApp}
-                >
-                  <WhatsAppIcon className="w-4 h-4" />
-                </motion.a>
-
                 <motion.a
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.96 }}

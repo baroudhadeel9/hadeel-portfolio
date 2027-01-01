@@ -159,7 +159,7 @@ What would you like to explore — live projects, services, a quick job-fit chec
       text: isAr
         ? `العفو ويسعدني دائماً أساعدك! متى ما جهزت لمناقشة مشروعك أو عندك أي استفسار، تواصل مع هديل مباشرة.`
         : `You’re very welcome! Reach out anytime when you’re ready to collaborate or have more questions.`,
-      actionIds: ['open_whatsapp', 'navigate_contact'],
+      actionIds: ['navigate_contact', 'open_linkedin'],
       followUps: isAr
         ? [{ label: 'تخطيط مشروع', query: 'ساعدني في تخطيط مشروعي الجديد' }]
         : [{ label: 'Scope a Project', query: 'Help me plan my new project' }],
@@ -425,13 +425,13 @@ What would you like to explore — live projects, services, a quick job-fit chec
 
 • **التسعير:** يعتمد على حجم المشروع والميزات والتكاملات — لا يوجد سعر ثابت مسبق، ويتم تحديد عرض واضح بعد فهم فكرتك.
 • **المدة المعتادة:** عادةً **2 إلى 4 أسابيع** للنسخة الإنتاجية الأولى حسب النطاق.
-• **أسرع طريقة:** افتح **مخطّط المشروع التفاعلي** بالأسفل لتجهيز ملخصك خلال ثوانٍ أو راسل هديل عبر واتساب.`
+• **أسرع طريقة:** افتح **مخطّط المشروع التفاعلي** بالأسفل لتجهيز ملخصك خلال ثوانٍ أو استخدم نموذج التواصل.`
         : `**Pricing & Delivery Timeline:**
 
 • **Pricing:** Tailored to scope, integrations, and complexity — no rigid flat price is quoted automatically.
 • **Typical Timeline:** **2 to 4 weeks** for an initial production release depending on scope.
-• **Fastest Next Step:** Use the **Interactive Project Scoper** below to draft a clear brief or message Hadeel on WhatsApp.`,
-      actionIds: ['open_scoper', 'open_whatsapp', 'navigate_contact'],
+• **Fastest Next Step:** Use the **Interactive Project Scoper** below to draft a clear brief or reach out via the contact form.`,
+      actionIds: ['open_scoper', 'navigate_contact', 'open_linkedin'],
       followUps: isAr
         ? [{ label: 'كيف يبدأ العمل؟', query: 'ما هي خطوات وآلية العمل؟' }]
         : [{ label: 'Work Process', query: 'How does the work process start?' }],
@@ -805,7 +805,7 @@ ${profile.subtitle.en}
       text: isAr
         ? `**م. هديل متاحة للمشاريع الحرة والعمل عن بُعد:**
 
-• **واتساب / هاتف:** \`${profile.contact.phone}\`
+• **هاتف:** \`${profile.contact.phone}\`
 • **البريد:** \`${profile.contact.email}\`
 • **لينكد إن:** [LinkedIn](${profile.contact.linkedin})
 • **جيت هاب:** [GitHub](${profile.contact.github})
@@ -813,13 +813,13 @@ ${profile.subtitle.en}
 التسعير والمدة الزمنية يتحددان بعد فهم نطاق المشروع.`
         : `**Eng. Hadeel is available for freelance builds and remote roles:**
 
-• **WhatsApp / Phone:** \`${profile.contact.phone}\`
+• **Phone:** \`${profile.contact.phone}\`
 • **Email:** \`${profile.contact.email}\`
 • **LinkedIn:** [LinkedIn](${profile.contact.linkedin})
 • **GitHub:** [GitHub](${profile.contact.github})
 
 Scope, pricing, and timeline are tailored to each project.`,
-      actionIds: ['open_whatsapp', 'navigate_contact', 'open_linkedin'],
+      actionIds: ['navigate_contact', 'open_linkedin', 'open_github'],
       followUps: isAr
         ? [{ label: 'آلية العمل', query: 'كيف يبدأ العمل؟' }]
         : [{ label: 'Work Process', query: 'How does the work process start?' }],
@@ -858,7 +858,7 @@ Scope, pricing, and timeline are tailored to each project.`,
 • **Backend & DB:** \`Laravel 11 REST API\` or cloud services backed by \`PostgreSQL\`.
 • **AI Layer (optional):** Structured tool-calling workflows.
 • **Estimated Timeline:** **2 to 4 weeks** for an initial production release depending on scope.`,
-      actionIds: ['open_scoper', 'navigate_contact', 'open_whatsapp'],
+      actionIds: ['open_scoper', 'navigate_contact', 'open_linkedin'],
       followUps: isAr
         ? [{ label: 'الخدمات المتاحة', query: 'ماذا تقدم هديل؟' }]
         : [{ label: 'View Services', query: 'What services does Hadeel offer?' }],

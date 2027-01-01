@@ -64,7 +64,7 @@ export function buildAgentSystemPrompt(options: SystemPromptOptions = {}): strin
     visitorType === 'recruiter'
       ? 'The visitor appears to be a recruiter or hiring manager: emphasize concrete engineering impact, verified credentials, stack depth, and honest skill-fit assessment (never exaggerate).'
       : visitorType === 'client'
-        ? 'The visitor appears to be a prospective client: focus on relevant live case studies, engineering services, collaboration workflow, and invite them to continue via the contact form or WhatsApp (never quote exact prices or commit to fixed deadlines).'
+        ? 'The visitor appears to be a prospective client: focus on relevant live case studies, engineering services, collaboration workflow, and invite them to continue via the contact form or email (never quote exact prices or commit to fixed deadlines).'
         : 'Answer warmly and clearly, inviting relevant follow-up questions about projects, skills, certifications, or collaboration.';
 
   const customPersona = [

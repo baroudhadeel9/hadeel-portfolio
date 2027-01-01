@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { Send, AlertCircle, Lock, ChevronDown } from 'lucide-react';
-import { WhatsAppIcon } from '@/components/common/SocialIcons';
 import type { ContactFormData, Dictionary } from '@/lib/schemas';
 
 interface ContactFormProps {
@@ -14,7 +13,6 @@ interface ContactFormProps {
   isSubmitting: boolean;
   onChange: (next: ContactFormData) => void;
   onSubmit: (e: React.FormEvent) => void;
-  onWhatsApp: () => void;
 }
 
 export const ContactForm: React.FC<ContactFormProps> = ({
@@ -26,7 +24,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   isSubmitting,
   onChange,
   onSubmit,
-  onWhatsApp,
 }) => (
   <form onSubmit={onSubmit} className="space-y-5 pt-1 font-sans" noValidate>
     {/* Invisible Honeypot Field */}
@@ -177,7 +174,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       </div>
     )}
 
-    <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="pt-2">
       <button
         type="submit"
         disabled={isSubmitting}
@@ -185,16 +182,6 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       >
         <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>{isSubmitting ? dict.contact.delivering : dict.contact.sendToEmail}</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={onWhatsApp}
-        disabled={isSubmitting}
-        className="min-h-[48px] w-full py-3 px-4 rounded-xl font-semibold text-xs sm:text-sm text-ink bg-canvas hover:bg-lime-soft border border-border-hairline hover:border-lime-border transition-all flex items-center justify-center gap-2 cursor-pointer shadow-2xs disabled:opacity-50 font-sans hover:-translate-y-0.5 active:translate-y-0"
-      >
-        <WhatsAppIcon className="w-4 h-4 text-live" />
-        <span>{dict.contact.directWhatsApp}</span>
       </button>
     </div>
 

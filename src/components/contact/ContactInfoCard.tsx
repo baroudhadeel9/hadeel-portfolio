@@ -3,9 +3,8 @@
 import React from 'react';
 import Image from 'next/image';
 import { Phone, Mail, Copy, CheckCircle, MapPin } from 'lucide-react';
-import { GithubIcon, LinkedinIcon, WhatsAppIcon } from '@/components/common/SocialIcons';
+import { GithubIcon, LinkedinIcon } from '@/components/common/SocialIcons';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { getWhatsAppUrl, normalizeWhatsAppPhone } from '@/lib/site';
 import type { ProfileData, Dictionary } from '@/types';
 
 interface ContactInfoCardProps {
@@ -17,8 +16,7 @@ interface ContactInfoCardProps {
 export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict, isAr }) => {
   const { isCopied, copy } = useCopyToClipboard();
   const copiedEmail = isCopied('email');
-  const cleanPhone = normalizeWhatsAppPhone(profile.contact.phoneIntl);
-  const whatsappUrl = getWhatsAppUrl(profile.contact.phoneIntl);
+  const cleanPhone = (profile.contact.phoneIntl ?? '').replace(/\D/g, '');
 
   return (
     <div className="w-full h-full p-6 sm:p-8 rounded-[1.75rem] border border-border-hairline bg-surface shadow-[0_14px_38px_-22px_rgba(35,24,41,0.14)] flex flex-col justify-between gap-6">
@@ -52,7 +50,7 @@ export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict,
         </div>
 
         <div className="space-y-3.5 font-sans">
-          {/* Phone & WhatsApp */}
+          {/* Direct Phone Call */}
           <div className="p-4 rounded-2xl bg-canvas border border-border-hairline flex items-center justify-between gap-3 hover:border-accent/35 transition-colors">
             <a
               href={`tel:${profile.contact.phoneIntl || cleanPhone}`}
@@ -71,18 +69,6 @@ export const ContactInfoCard: React.FC<ContactInfoCardProps> = ({ profile, dict,
                   {profile.contact.phone}
                 </div>
               </div>
-            </a>
-
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[44px] px-3.5 rounded-xl bg-lime-soft hover:bg-lime/55 border border-lime-border text-ink transition-colors flex items-center gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
-              title="WhatsApp Chat"
-              aria-label={isAr ? 'محادثة عبر واتساب' : 'Chat on WhatsApp'}
-            >
-              <WhatsAppIcon className="w-3.5 h-3.5 text-live" />
-              <span>WhatsApp</span>
             </a>
           </div>
 

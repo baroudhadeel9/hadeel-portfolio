@@ -4,9 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Mail, ArrowUp, ArrowUpRight, Sparkles } from 'lucide-react';
 import { BrandMonogram, SparkleStar } from '@/components/common/BrandMonogram';
-import { GithubIcon, LinkedinIcon, WhatsAppIcon } from '@/components/common/SocialIcons';
+import { GithubIcon, LinkedinIcon } from '@/components/common/SocialIcons';
 import { Dictionary, ProfileData } from '@/lib/schemas';
-import { getWhatsAppUrl } from '@/lib/site';
 
 interface FooterProps {
   lang: 'ar' | 'en';
@@ -16,7 +15,6 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ lang, dict, profile }) => {
   const isAr = lang === 'ar';
-  const whatsappUrl = getWhatsAppUrl(profile.contact.phoneIntl);
 
   const quickLinks = [
     { href: '#about', label: dict.nav.about },
@@ -60,9 +58,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, dict, profile }) => {
 
           <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 shrink-0">
             <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#contact"
               className="min-h-[46px] px-6 py-3 rounded-xl bg-lime hover:bg-lime-hover text-ink text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-all hover:-translate-y-0.5 active:translate-y-0 shadow-sm"
             >
               <span>{isAr ? 'ابدأ محادثة الآن' : "Let's talk"}</span>
@@ -98,16 +94,6 @@ export const Footer: React.FC<FooterProps> = ({ lang, dict, profile }) => {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-11 h-11 rounded-xl bg-canvas hover:bg-lime-soft border border-border-hairline hover:border-lime-border text-ink-secondary hover:text-ink flex items-center justify-center transition-colors shadow-2xs"
-              title="WhatsApp"
-              aria-label={isAr ? 'تواصل عبر واتساب' : 'Chat on WhatsApp'}
-            >
-              <WhatsAppIcon className="w-4 h-4" />
-            </a>
             <a
               href={profile.contact.github}
               target="_blank"

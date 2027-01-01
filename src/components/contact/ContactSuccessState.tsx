@@ -1,16 +1,14 @@
 'use client';
 
 import React from 'react';
-import { CheckCircle } from 'lucide-react';
-import { WhatsAppIcon } from '@/components/common/SocialIcons';
+import { CheckCircle, Mail } from 'lucide-react';
 import type { Dictionary } from '@/lib/schemas';
 
 interface ContactSuccessStateProps {
   isAr: boolean;
   dict: Dictionary;
   email: string;
-  whatsappUrl: string;
-  sentVia: 'api' | 'whatsapp' | 'email' | null;
+  sentVia: 'api' | 'email' | null;
   onReset: () => void;
 }
 
@@ -18,7 +16,6 @@ export const ContactSuccessState: React.FC<ContactSuccessStateProps> = ({
   isAr,
   dict,
   email,
-  whatsappUrl,
   sentVia,
   onReset,
 }) => (
@@ -38,25 +35,19 @@ export const ContactSuccessState: React.FC<ContactSuccessStateProps> = ({
           ? isAr
             ? `تم إرسال بيانات مشروعك تلقائياً إلى البريد الإلكتروني للمهندسة هديل (${email}). ستقوم بمراجعة طلبك والرد عليك في أقرب وقت.`
             : `Your inquiry has been delivered directly to Eng. Hadeel’s inbox (${email}). She will get back to you shortly.`
-          : sentVia === 'whatsapp'
-            ? isAr
-              ? 'تم فتح محادثة واتساب المباشرة مع المهندسة هديل وبها كافة تفاصيل مشروعك. اضغط "إرسال" داخل واتساب لتصلها الرسالة فوراً على هاتفها.'
-              : 'WhatsApp has been opened with your inquiry pre-filled. Press "Send" to reach Eng. Hadeel instantly.'
-            : isAr
-              ? `تم فتح بريد Gmail في نافذة جديدة بمسودة مكتملة وموجهة إلى ${email}. اضغط "إرسال" ليصلها إشعار بريدي مباشر.`
-              : `Gmail composer has opened with your inquiry pre-filled. Press "Send" to deliver directly to ${email}.`}
+          : isAr
+            ? `تم فتح بريد Gmail في نافذة جديدة بمسودة مكتملة وموجهة إلى ${email}. اضغط "إرسال" ليصلها إشعار بريدي مباشر.`
+            : `Gmail composer has opened with your inquiry pre-filled. Press "Send" to deliver directly to ${email}.`}
       </p>
     </div>
 
     <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
       <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        href={`mailto:${email}`}
         className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold transition-colors shadow-xs font-sans"
       >
-        <WhatsAppIcon className="w-4 h-4" />
-        <span>{dict.contact.fastTrackWhatsApp}</span>
+        <Mail className="w-4 h-4" aria-hidden="true" />
+        <span>{isAr ? 'فتح البريد الإلكتروني' : 'Open Email'}</span>
       </a>
 
       <button

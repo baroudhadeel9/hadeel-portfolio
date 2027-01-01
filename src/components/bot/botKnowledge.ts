@@ -26,8 +26,7 @@ export const generateAIResponse = (
   // If the visitor lists multiple tech requirements or asks about an external gap skill (e.g. Docker/GraphQL/Vue),
   // immediately deliver an evidence-backed Match + Honest Gaps breakdown instead of a generic stack dump.
   const jobReport = matchJobRequirementsAgainstPortfolio(userQuery);
-  const looksLikeJobCheck =
-    jobReport.gaps.length > 0 || jobReport.matched.length >= 3;
+  const looksLikeJobCheck = jobReport.gaps.length > 0 || jobReport.matched.length >= 3;
   if (looksLikeJobCheck) {
     const trace = INTENT_TRACES.job_fit;
     const jobIntent = BOT_INTENTS.find(i => i.id === 'job_fit');
@@ -85,7 +84,7 @@ export const generateAIResponse = (
 • **Live Projects:** \`EduHub Gaza\`, \`Coach Space\`, and \`TO-Do\`.
 • **Stack & AI:** \`React 19\`, \`Next.js 16\`, \`TypeScript\`, \`Laravel 11\`, \`PostgreSQL\`, and AI agents.
 • **Job Fit or Project Scope:** Paste a role description or project idea for an instant analysis!`,
-    actionIds: ['navigate_projects', 'open_scoper', 'open_whatsapp'],
+    actionIds: ['navigate_projects', 'open_scoper', 'navigate_contact'],
     followUps: getQuickQuestions(isAr).slice(0, 3),
     traceSteps: isAr
       ? ['تحليل السؤال داخل النطاق', 'عرض أبرز محاور المساعدة والتخطيط']

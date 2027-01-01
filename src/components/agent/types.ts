@@ -23,7 +23,6 @@ export interface JobFitPayload {
 export interface ContactToolPayload {
   name: { ar: string; en: string };
   email: string;
-  whatsappUrl: string;
   githubUrl: string;
   linkedinUrl: string;
   cvAvailable: boolean;

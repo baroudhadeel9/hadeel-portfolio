@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
     if (!settings.enabled) {
       throw new AgentError(
         'AGENT_DISABLED',
-        'The AI Portfolio Agent is temporarily paused by the owner. Please use the contact form or WhatsApp.'
+        'The AI Portfolio Agent is temporarily paused by the owner. Please use the contact form or email.'
       );
     }
 

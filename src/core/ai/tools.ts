@@ -5,7 +5,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import profileJson from '../../../data/profile.json';
 import projectsJson from '../../../data/projects.json';
-import { getSiteUrl, getWhatsAppUrl } from '@/lib/site';
+import { getSiteUrl } from '@/lib/site';
 import { retrievePublicKnowledge } from '../rag/retriever';
 import type { StoredCitation } from '../db/schema';
 import { matchJobRequirementsAgainstPortfolio } from './job-matcher';
@@ -196,7 +196,7 @@ export function createPortfolioTools(callbacks: PortfolioToolCallbacks = {}) {
 
     getContactAndCV: tool({
       description:
-        'Return verified contact channels (email, WhatsApp, GitHub, LinkedIn, portfolio URL) and check whether a downloadable CV PDF file currently exists.',
+        'Return verified contact channels (email, GitHub, LinkedIn, portfolio URL) and check whether a downloadable CV PDF file currently exists.',
       inputSchema: z.object({
         intent: z
           .enum(['contact', 'cv', 'hire', 'project_inquiry'])
@@ -216,7 +216,6 @@ export function createPortfolioTools(callbacks: PortfolioToolCallbacks = {}) {
           name: profileJson.name,
           location: profileJson.contact.location,
           email: profileJson.contact.email,
-          whatsappUrl: getWhatsAppUrl(profileJson.contact.phoneIntl),
           phoneIntl: profileJson.contact.phoneIntl,
           githubUrl: profileJson.contact.github,
           linkedinUrl: profileJson.contact.linkedin,
@@ -225,7 +224,7 @@ export function createPortfolioTools(callbacks: PortfolioToolCallbacks = {}) {
           cvUrl,
           cvNote: cvUrl
             ? 'Direct PDF CV download is available.'
-            : 'No CV PDF is uploaded yet. Visitors can request the latest CV directly via email, LinkedIn, or WhatsApp.',
+            : 'No CV PDF is uploaded yet. Visitors can request the latest CV directly via email or LinkedIn.',
         };
       },
     }),

@@ -7,7 +7,6 @@ import { EditorialSectionHeader } from '@/components/common/EditorialSectionHead
 import { SparkleStar } from '@/components/common/BrandMonogram';
 import { SpotlightCard } from '@/components/common/SpotlightCard';
 import { ContactFormSchema, ContactFormData, Dictionary, ProfileData } from '@/lib/schemas';
-import { getWhatsAppUrl } from '@/lib/site';
 import { ContactInfoCard } from './ContactInfoCard';
 import { ContactSuccessState } from './ContactSuccessState';
 import { ContactForm } from './ContactForm';
@@ -44,14 +43,13 @@ const PROJECT_TYPE_LABELS: Record<string, { ar: string; en: string }> = {
 
 export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, profile }) => {
   const isAr = lang === 'ar';
-  const whatsappUrl = getWhatsAppUrl(profile.contact.phoneIntl);
 
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-  const [sentVia, setSentVia] = useState<'api' | 'whatsapp' | 'email' | null>(null);
+  const [sentVia, setSentVia] = useState<'api' | 'email' | null>(null);
   const [prefilledByAgent, setPrefilledByAgent] = useState(false);
 
   // Listen for AI Agent auto-fill events from AgentProjectScoper
@@ -167,16 +165,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
     }
   };
 
-  const handleSendViaWhatsApp = () => {
-    if (isSubmitting || !validate()) return;
-
-    setIsSubmitting(true);
-    setSubmitSuccess(true);
-    setSentVia('whatsapp');
-    window.location.href = getWhatsAppUrl(profile.contact.phoneIntl, formatMessageText());
-    setIsSubmitting(false);
-  };
-
   const handleReset = () => {
     setSubmitSuccess(false);
     setPrefilledByAgent(false);
@@ -235,7 +223,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
                     isAr={isAr}
                     dict={dict}
                     email={profile.contact.email}
-                    whatsappUrl={whatsappUrl}
                     sentVia={sentVia}
                     onReset={handleReset}
                   />
@@ -263,7 +250,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
                       isSubmitting={isSubmitting}
                       onChange={setFormData}
                       onSubmit={e => void handleDirectSubmit(e)}
-                      onWhatsApp={handleSendViaWhatsApp}
                     />
                   </>
                 )}

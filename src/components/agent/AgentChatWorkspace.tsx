@@ -6,7 +6,6 @@ import { DefaultChatTransport, type UIMessage } from 'ai';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useLocale } from '@/components/providers/LocaleProvider';
 import { generateAIResponse } from '@/components/bot/botKnowledge';
-import { getWhatsAppUrl } from '@/lib/site';
 import type { ProfileData } from '@/types';
 import { AgentEmptyState } from './AgentEmptyState';
 import { AgentMessageItem, type RenderableMessage } from './AgentMessageItem';
@@ -224,19 +223,18 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
     }
     if (errorInfo.code === 'AGENT_DISABLED') {
       return isAr
-        ? 'الوكيل متوقف مؤقتاً من لوحة التحكم. يمكنك التواصل مباشرة عبر واتساب.'
-        : 'The AI agent is temporarily paused by the owner. Please reach out via WhatsApp.';
+        ? 'الوكيل متوقف مؤقتاً من لوحة التحكم. يمكنك التواصل مباشرة عبر نموذج التواصل أو البريد الإلكتروني.'
+        : 'The AI agent is temporarily paused by the owner. Please reach out via the contact form or email.';
     }
     if (errorInfo.code === 'BUDGET_EXCEEDED') {
       return isAr
-        ? 'تم بلوغ الحد اليومي للاستخدام. يمكنك المحاولة غداً أو التواصل عبر واتساب.'
-        : 'The daily AI usage limit has been reached. Please try again tomorrow or message on WhatsApp.';
+        ? 'تم بلوغ الحد اليومي للاستخدام. يمكنك المحاولة غداً أو التواصل عبر البريد الإلكتروني.'
+        : 'The daily AI usage limit has been reached. Please try again tomorrow or reach out via email.';
     }
     return labels.errorGeneric;
   };
 
   const lastAssistantId = [...activeMessages].reverse().find(m => m.role === 'assistant')?.id;
-  const whatsappUrl = getWhatsAppUrl(profile.contact.phoneIntl);
 
   return (
     <div
@@ -317,12 +315,10 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
                     {labels.regenerate}
                   </button>
                   <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`mailto:${profile.contact.email}`}
                     className="rounded-lg border border-[var(--agent-border-strong)] px-3 py-1.5 font-semibold"
                   >
-                    {labels.whatsappCta}
+                    {labels.contactCta}
                   </a>
                 </div>
               </div>

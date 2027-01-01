@@ -16,7 +16,6 @@ import { useBotConversation } from './useBotConversation';
 import { Dictionary, ProfileData, type Locale } from '@/types';
 import { useModalFocus } from '@/hooks/useModalFocus';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { getWhatsAppUrl } from '@/lib/site';
 
 interface AIAssistantBotProps {
   lang: 'ar' | 'en';
@@ -86,12 +85,6 @@ export const AIAssistantBot: React.FC<AIAssistantBotProps> = ({ lang, profile, o
     if (meta.sectionId) {
       setIsOpen(false);
       document.getElementById(meta.sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-
-    if (actionId === 'open_whatsapp') {
-      window.open(getWhatsAppUrl(profile.contact.phoneIntl), '_blank', 'noopener,noreferrer');
-      flashNotice(isAr ? 'تم فتح واتساب' : 'Opened WhatsApp');
       return;
     }
 

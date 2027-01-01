@@ -11,6 +11,13 @@ import { AgentEmptyState } from './AgentEmptyState';
 import { AgentMessageItem, type RenderableMessage } from './AgentMessageItem';
 import { AgentChatHeader } from './AgentChatHeader';
 import { AgentChatComposer } from './AgentChatComposer';
+import { AgentChatErrorBanner } from './AgentChatErrorBanner';
+import {
+  extractPromptFromRequestInit,
+  makeLocalId,
+  resolveAgentErrorText,
+  UUID_REGEX,
+} from './agentWorkspaceHelpers';
 import {
   readStoredSessionId,
   setStoredAgentTheme,
@@ -20,31 +27,6 @@ import {
 
 interface AgentChatWorkspaceProps {
   profile: ProfileData;
-}
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function extractPromptFromRequestInit(init?: RequestInit): string {
-  if (!init || typeof init.body !== 'string') return '';
-  try {
-    const parsed = JSON.parse(init.body) as {
-      messages?: { role?: string; parts?: { type?: string; text?: string }[] }[];
-    };
-    const lastUser = [...(parsed.messages ?? [])].reverse().find(m => m.role === 'user');
-    return (
-      lastUser?.parts
-        ?.filter(p => p.type === 'text' && typeof p.text === 'string')
-        .map(p => p.text ?? '')
-        .join('\n')
-        .trim() ?? ''
-    );
-  } catch {
-    return '';
-  }
-}
-
-function makeLocalId(prefix: string): string {
-  return `${prefix}-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random()).slice(2)}`;
 }
 
 /**
@@ -214,26 +196,6 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
     }
   };
 
-  const resolveErrorText = (): string => {
-    if (errorInfo.code === 'RATE_LIMITED' || errorInfo.status === 429) return labels.rateLimitError;
-    if (errorInfo.code === 'PROMPT_REJECTED') {
-      return isAr
-        ? 'أستطيع الإجابة فقط عن الأسئلة المتعلقة بملف المهندسة هديل ومشاريعها ومهاراتها.'
-        : 'I can only answer questions about Eng. Hadeel’s portfolio, projects, skills, and collaboration.';
-    }
-    if (errorInfo.code === 'AGENT_DISABLED') {
-      return isAr
-        ? 'الوكيل متوقف مؤقتاً من لوحة التحكم. يمكنك التواصل مباشرة عبر نموذج التواصل أو البريد الإلكتروني.'
-        : 'The AI agent is temporarily paused by the owner. Please reach out via the contact form or email.';
-    }
-    if (errorInfo.code === 'BUDGET_EXCEEDED') {
-      return isAr
-        ? 'تم بلوغ الحد اليومي للاستخدام. يمكنك المحاولة غداً أو التواصل عبر البريد الإلكتروني.'
-        : 'The daily AI usage limit has been reached. Please try again tomorrow or reach out via email.';
-    }
-    return labels.errorGeneric;
-  };
-
   const lastAssistantId = [...activeMessages].reverse().find(m => m.role === 'assistant')?.id;
 
   return (
@@ -297,31 +259,17 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
             )}
 
             {error && !fallbackMode && (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b4233c]/30 bg-[var(--agent-surface)] px-4 py-3 text-xs text-[var(--agent-ink)]"
-              >
-                <span>{resolveErrorText()}</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearError();
-                      setErrorInfo({ status: 0, code: '' });
-                      regenerate();
-                    }}
-                    className="rounded-lg bg-[var(--agent-accent)] px-3 py-1.5 font-semibold text-white cursor-pointer"
-                  >
-                    {labels.regenerate}
-                  </button>
-                  <a
-                    href={`mailto:${profile.contact.email}`}
-                    className="rounded-lg border border-[var(--agent-border-strong)] px-3 py-1.5 font-semibold"
-                  >
-                    {labels.contactCta}
-                  </a>
-                </div>
-              </div>
+              <AgentChatErrorBanner
+                message={resolveAgentErrorText(errorInfo, isAr, labels)}
+                email={profile.contact.email}
+                retryLabel={labels.regenerate}
+                contactLabel={labels.contactCta}
+                onRetry={() => {
+                  clearError();
+                  setErrorInfo({ status: 0, code: '' });
+                  regenerate();
+                }}
+              />
             )}
 
             <div ref={scrollEndRef} />

@@ -18,7 +18,6 @@
     "ctaProjects": "Explore Work",
     "ctaContact": "Get in Touch",
     "locationBadge": "Available for Freelance & Web Engineering",
-    "chatWhatsApp": "Chat on WhatsApp",
     "sendEmail": "Send an email",
     "viewLinkedIn": "LinkedIn Profile",
     "viewGitHub": "GitHub Repositories"
@@ -82,7 +81,6 @@
     "sendToEmail": "Send Message to Email",
     "delivering": "Delivering Message...",
     "or": "or",
-    "directWhatsApp": "Direct Instant Chat via WhatsApp",
     "secureNote": "Your message is delivered securely and directly to Eng. Hadeel’s inbox",
     "rateLimitError": "Rate limit exceeded. Please wait 15 minutes before trying again.",
     "timeoutError": "Request timed out. Please check your network and try again.",
@@ -91,7 +89,6 @@
     "copied": "Copied!",
     "copy": "Copy",
     "sendAnother": "Send Another Inquiry",
-    "fastTrackWhatsApp": "Fast-track on WhatsApp",
     "form": {
       "nameLabel": "Your Name or Company",
       "namePlaceholder": "e.g. Sarah Connor / Tech Innovators",
@@ -154,7 +151,6 @@
     "errorGeneric": "Something went wrong while replying. You can retry or reach out via email.",
     "rateLimitError": "You’ve reached the temporary message limit. Please wait a few minutes.",
     "contactCta": "Contact Form",
-    "whatsappCta": "WhatsApp Chat",
     "disclaimer": "Responses are AI-generated from published records and do not represent binding quotes or commitments.",
     "promptRecruiterTitle": "For Recruiters",
     "promptRecruiterText": "Is Hadeel a fit for a Full-Stack role requiring Next.js, TypeScript, PostgreSQL, and Docker?",

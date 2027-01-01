@@ -1,5 +1,5 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { AgentError } from '../ai/errors';
 import { getDb } from '../db/client';
 import { knowledgeChunks, knowledgeDocuments } from '../db/schema';
@@ -62,13 +62,31 @@ export async function upsertKnowledgeDocument(
       .select({ id: knowledgeChunks.id })
       .from(knowledgeChunks)
       .where(eq(knowledgeChunks.documentId, existing.id));
-    return {
-      externalKey: doc.externalKey,
-      documentId: existing.id,
-      status: 'skipped_unchanged',
-      chunkCount: existingChunks.length,
-      embeddedCount: 0,
-    };
+
+    // Backfill embeddings if a previously lexical-only public doc is re-synced after adding Gemini key
+    const needsEmbeddingBackfill =
+      doc.visibility === 'public' &&
+      !options.skipEmbeddings &&
+      (existingChunks.length === 0 ||
+        (
+          await db
+            .select({ id: knowledgeChunks.id })
+            .from(knowledgeChunks)
+            .where(
+              and(eq(knowledgeChunks.documentId, existing.id), isNull(knowledgeChunks.embedding))
+            )
+            .limit(1)
+        ).length > 0);
+
+    if (!needsEmbeddingBackfill) {
+      return {
+        externalKey: doc.externalKey,
+        documentId: existing.id,
+        status: 'skipped_unchanged',
+        chunkCount: existingChunks.length,
+        embeddedCount: 0,
+      };
+    }
   }
 
   const chunks = chunkDocumentText(content, {

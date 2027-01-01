@@ -137,12 +137,15 @@ export function useBotConversation({ lang, profile }: UseBotConversationOptions)
       if (res.ok) {
         const data = (await res.json()) as {
           success?: boolean;
+          mode?: 'gemini' | 'groq' | 'guard';
+          model?: string;
           text?: string;
           actionIds?: BotActionId[];
           followUps?: BotFollowUp[];
         };
         if (data.success && data.text) {
           counterRef.current += 1;
+          const isGemini = data.mode === 'gemini';
           setEngineMode('groq');
           botReply = {
             id: `msg_bot_${counterRef.current}`,
@@ -150,9 +153,18 @@ export function useBotConversation({ lang, profile }: UseBotConversationOptions)
             text: data.text,
             actionIds: data.actionIds,
             followUps: data.followUps,
-            traceSteps: isAr
-              ? ['استدعاء نموذج Groq عبر /api/chat', 'تصفية الإجراءات المسموحة عبر Zod']
-              : ['Called Groq model via /api/chat', 'Validated allowed actions via Zod'],
+            traceSteps:
+              data.mode === 'guard'
+                ? isAr
+                  ? ['تفعيل حماية المحتوى والنطاق']
+                  : ['Applied safety & scope guard']
+                : isGemini
+                  ? isAr
+                    ? ['استدعاء نموذج Gemini الحي', 'تصفية الإجراءات المسموحة عبر Zod']
+                    : ['Called live Gemini model', 'Validated allowed actions via Zod']
+                  : isAr
+                    ? ['استدعاء نموذج Groq عبر /api/chat', 'تصفية الإجراءات المسموحة عبر Zod']
+                    : ['Called Groq model via /api/chat', 'Validated allowed actions via Zod'],
             timestamp: formatNowTime(isAr),
             engine: 'groq',
           };

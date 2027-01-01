@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { AgentError, toSafeErrorResponse } from '@/core/ai/errors';
 import { isDatabaseConfigured } from '@/core/db/client';
+import { getServerEnv } from '@/core/env';
 import { fetchGitHubKnowledgeDocuments } from '@/core/rag/github-source';
 import { syncKnowledgeDocuments } from '@/core/rag/ingestion';
 import { buildPortfolioKnowledgeDocuments } from '@/core/rag/portfolio-source';
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
 
     const report = await syncKnowledgeDocuments(docs, {
       force: parsed.data.force,
-      skipEmbeddings: !process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+      skipEmbeddings: !getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY,
     });
 
     await writeAdminAuditLog({

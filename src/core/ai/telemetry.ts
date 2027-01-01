@@ -175,6 +175,8 @@ export async function ensureChatSession(params: {
  * Persists a completed turn (user prompt + assistant reply + usage + latency) and updates daily rollups.
  */
 export async function recordChatTurnAndMetrics(params: {
+  /** Optional pre-generated UUID matching the `X-Agent-Message-Id` stream header for feedback. */
+  assistantMessageId?: string;
   sessionId: string | null;
   userText: string;
   assistantText: string;
@@ -202,6 +204,7 @@ export async function recordChatTurnAndMetrics(params: {
       const [savedAssistant] = await db
         .insert(chatMessages)
         .values({
+          ...(params.assistantMessageId ? { id: params.assistantMessageId } : {}),
           sessionId: params.sessionId,
           role: 'assistant',
           content: params.assistantText,

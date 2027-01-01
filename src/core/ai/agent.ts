@@ -25,6 +25,7 @@ export interface CreatePortfolioAgentOptions {
   prefetchedKnowledgeContext?: string;
   initialCitations?: StoredCitation[];
   sessionId?: string | null;
+  assistantMessageId?: string;
   latestUserText?: string;
   startedAtMs?: number;
   env?: Record<string, string | undefined>;
@@ -98,6 +99,7 @@ export function createPortfolioAgent(
       const latencyMs = Math.max(0, Date.now() - startedAtMs);
 
       await recordChatTurnAndMetrics({
+        assistantMessageId: options.assistantMessageId,
         sessionId: options.sessionId ?? null,
         userText: options.latestUserText ?? '',
         assistantText: event.text ?? '',

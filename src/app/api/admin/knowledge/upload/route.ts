@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AgentError, toSafeErrorResponse } from '@/core/ai/errors';
 import { isDatabaseConfigured } from '@/core/db/client';
+import { getServerEnv } from '@/core/env';
 import { upsertKnowledgeDocument } from '@/core/rag/ingestion';
 import { MAX_PDF_BYTES, parsePdfToKnowledgeDocument } from '@/core/rag/pdf-source';
 import { requireAdminRequest, writeAdminAuditLog } from '@/core/security/admin-guard';
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
 
     const outcome = await upsertKnowledgeDocument(doc, {
       force: true,
-      skipEmbeddings: !process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+      skipEmbeddings: !getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY,
     });
 
     await writeAdminAuditLog({

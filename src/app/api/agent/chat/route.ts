@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createAgentUIStreamResponse, type UIMessage } from 'ai';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -24,7 +25,8 @@ const MessagePartSchema = z
 const IncomingMessageSchema = z
   .object({
     id: z.string().min(1).max(120).optional(),
-    role: z.enum(['user', 'assistant', 'system']),
+    // Security invariant: never allow clients to spoof `system` role messages
+    role: z.enum(['user', 'assistant']),
     parts: z.array(MessagePartSchema).max(40),
   })
   .passthrough();
@@ -89,13 +91,27 @@ export async function POST(req: NextRequest) {
       throw new AgentError('VALIDATION_ERROR', 'User message cannot be empty.');
     }
 
-    // 4. Prompt-injection & secret-exfiltration guard
-    const guard = evaluateUserPrompt(latestUserRawText);
-    if (!guard.allowed) {
-      throw new AgentError(
-        'PROMPT_REJECTED',
-        'I can only answer questions about Eng. Hadeel Emad Baroud’s engineering portfolio, projects, skills, and collaboration.'
-      );
+    // 4. Prompt-injection & secret-exfiltration guard across ALL user messages in window
+    const sanitizedTextByIndex = new Map<number, string>();
+    for (let idx = 0; idx < trimmedMessages.length; idx += 1) {
+      const msg = trimmedMessages[idx];
+      if (!msg || msg.role !== 'user') continue;
+      const text = extractTextFromMessage(msg);
+      if (!text) continue;
+      const msgGuard = evaluateUserPrompt(text);
+      if (!msgGuard.allowed) {
+        throw new AgentError(
+          'PROMPT_REJECTED',
+          'I can only answer questions about Eng. Hadeel Emad Baroud’s engineering portfolio, projects, skills, and collaboration.'
+        );
+      }
+      sanitizedTextByIndex.set(idx, msgGuard.sanitizedText);
+    }
+
+    const lastUserIdx = trimmedMessages.lastIndexOf(lastUserMessage);
+    const sanitizedLatestText = sanitizedTextByIndex.get(lastUserIdx) ?? '';
+    if (!sanitizedLatestText) {
+      throw new AgentError('VALIDATION_ERROR', 'User message cannot be empty.');
     }
 
     // 5. Live settings Kill-Switch & daily token budget guard
@@ -117,20 +133,21 @@ export async function POST(req: NextRequest) {
 
     // 6. Language & visitor-context detection
     const uiLocale = parsed.data.lang ?? 'en';
-    const detectedLanguage = detectMessageLanguage(guard.sanitizedText, uiLocale);
-    const visitorType = detectVisitorType(guard.sanitizedText);
+    const detectedLanguage = detectMessageLanguage(sanitizedLatestText, uiLocale);
+    const visitorType = detectVisitorType(sanitizedLatestText);
 
-    // 7. Create/reuse isolated anonymized session
+    // 7. Create/reuse isolated anonymized session + deterministic DB UUID for feedback
     const sessionId = await ensureChatSession({
       sessionId: parsed.data.sessionId,
       visitorHash,
       locale: detectedLanguage,
       visitorType,
     });
+    const assistantMessageId = randomUUID();
 
     // 8. Prefetch top public RAG context once to eliminate an extra LLM round-trip
     const prefetched = await retrievePublicKnowledge({
-      query: guard.sanitizedText,
+      query: sanitizedLatestText,
       limit: 4,
     });
     const prefetchedKnowledgeContext =
@@ -154,22 +171,23 @@ export async function POST(req: NextRequest) {
       prefetchedKnowledgeContext,
       initialCitations: prefetched.citations,
       sessionId,
-      latestUserText: guard.sanitizedText,
+      assistantMessageId,
+      latestUserText: sanitizedLatestText,
       startedAtMs,
     });
 
-    // Replace raw latest user text with sanitized text before passing to the model
-    const sanitizedUIMessages: UIMessage[] = trimmedMessages.map(msg => {
-      if (msg === lastUserMessage) {
+    // Replace every user message text with its sanitized variant before passing to the model
+    const sanitizedUIMessages: UIMessage[] = trimmedMessages.map((msg, idx) => {
+      if (msg.role === 'user') {
         return {
           ...msg,
-          id: msg.id ?? `user-${Date.now()}`,
-          parts: [{ type: 'text', text: guard.sanitizedText }],
+          id: msg.id ?? `user-${Date.now()}-${idx}`,
+          parts: [{ type: 'text', text: sanitizedTextByIndex.get(idx) ?? '' }],
         } as UIMessage;
       }
       return {
         ...msg,
-        id: msg.id ?? `msg-${Math.random().toString(36).slice(2, 10)}`,
+        id: msg.id ?? `msg-${randomUUID()}`,
       } as UIMessage;
     });
 
@@ -177,6 +195,7 @@ export async function POST(req: NextRequest) {
     const headers: Record<string, string> = {
       'X-Agent-Provider': resolvedModel.provider,
       'X-Agent-Model': resolvedModel.modelId,
+      'X-Agent-Message-Id': assistantMessageId,
       'X-RateLimit-Remaining': String(limit.remaining),
       'Cache-Control': 'no-store',
     };

@@ -56,6 +56,30 @@ describe('botKnowledge intent engine', () => {
     expect(plan.traceSteps.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('understands Levantine dialect, elongated greetings, and pricing queries', () => {
+    const greet = generateAIResponse('مررررحبا كيفك؟', true, profile);
+    expect(greet.text).toContain('أهلاً');
+
+    const proj = generateAIResponse('شو مشاريعك؟', true, profile);
+    expect(proj.actionIds).toContain('navigate_projects');
+
+    const price = generateAIResponse('قديش سعر الموقع وكم ياخذ وقت؟', true, profile);
+    expect(price.actionIds).toContain('open_scoper');
+    expect(price.text).toContain('2 إلى 4 أسابيع');
+  });
+
+  it('answers pasted job requirements with verified matches AND honest gaps', () => {
+    const fit = generateAIResponse(
+      'We need React, Next.js, TypeScript, Laravel, PostgreSQL, Docker, and GraphQL',
+      false,
+      profile
+    );
+    expect(fit.text).toContain('Next.js');
+    expect(fit.text).toContain('Docker');
+    expect(fit.text).toContain('GraphQL');
+    expect(fit.text).toContain('Honest Gaps');
+  });
+
   it('returns only strictly allow-listed action IDs even on fallback', () => {
     const fallback = generateAIResponse('xyz123 unrelated question', false, profile);
     expect(fallback.actionIds.length).toBeGreaterThan(0);

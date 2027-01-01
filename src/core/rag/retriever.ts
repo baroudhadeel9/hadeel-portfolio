@@ -1,6 +1,7 @@
 import 'server-only';
 import { sql } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '../db/client';
+import { getServerEnv } from '../env';
 import type { KnowledgeCategory, StoredCitation } from '../db/schema';
 import { formatVectorLiteral, generateQueryEmbedding } from './embeddings';
 import type { RetrievalOptions, RetrievalResult, RetrievedChunk } from './types';
@@ -148,37 +149,43 @@ export async function retrievePublicKnowledge(options: RetrievalOptions): Promis
   let vectorRows: RankedCandidateRow[] = [];
   let usedVectorSearch = false;
 
-  // 1. Vector semantic search (gracefully skipped if embedding key is missing)
-  try {
-    const queryVector =
-      options.queryEmbedding ?? (await generateQueryEmbedding(cleanedQuery, { env: options.env }));
-    const vectorLiteral = formatVectorLiteral(queryVector);
+  // 1. Vector semantic search (skip cleanly without noisy logs if Gemini key is unconfigured)
+  const canEmbed =
+    Boolean(options.queryEmbedding) ||
+    Boolean(getServerEnv(options.env).GOOGLE_GENERATIVE_AI_API_KEY);
+  if (canEmbed) {
+    try {
+      const queryVector =
+        options.queryEmbedding ??
+        (await generateQueryEmbedding(cleanedQuery, { env: options.env }));
+      const vectorLiteral = formatVectorLiteral(queryVector);
 
-    const res = await db.execute<SqlChunkRow>(sql`
-      SELECT
-        kc.id AS chunk_id,
-        kc.document_id AS document_id,
-        kd.title AS title,
-        kd.category AS category,
-        kc.content AS content,
-        kd.source_url AS source_url,
-        (1 - (kc.embedding <=> ${vectorLiteral}::vector)) AS score,
-        kc.metadata AS metadata
-      FROM knowledge_chunks kc
-      INNER JOIN knowledge_documents kd ON kd.id = kc.document_id
-      WHERE kd.visibility = 'public'
-        AND kc.visibility = 'public'
-        AND kd.is_active = true
-        AND kc.embedding IS NOT NULL
-        ${categoryClause}
-      ORDER BY kc.embedding <=> ${vectorLiteral}::vector ASC
-      LIMIT ${candidatePool}
-    `);
+      const res = await db.execute<SqlChunkRow>(sql`
+        SELECT
+          kc.id AS chunk_id,
+          kc.document_id AS document_id,
+          kd.title AS title,
+          kd.category AS category,
+          kc.content AS content,
+          kd.source_url AS source_url,
+          (1 - (kc.embedding <=> ${vectorLiteral}::vector)) AS score,
+          kc.metadata AS metadata
+        FROM knowledge_chunks kc
+        INNER JOIN knowledge_documents kd ON kd.id = kc.document_id
+        WHERE kd.visibility = 'public'
+          AND kc.visibility = 'public'
+          AND kd.is_active = true
+          AND kc.embedding IS NOT NULL
+          ${categoryClause}
+        ORDER BY kc.embedding <=> ${vectorLiteral}::vector ASC
+        LIMIT ${candidatePool}
+      `);
 
-    vectorRows = res.rows.map(mapSqlRow).filter(row => row.score >= minVectorSimilarity);
-    usedVectorSearch = true;
-  } catch (error) {
-    console.warn('Vector retrieval skipped or unavailable; using lexical search:', error);
+      vectorRows = res.rows.map(mapSqlRow).filter(row => row.score >= minVectorSimilarity);
+      usedVectorSearch = true;
+    } catch (error) {
+      console.warn('Vector retrieval skipped or unavailable; using lexical search:', error);
+    }
   }
 
   // 2. Full-text lexical search (simple dictionary preserves both Arabic & English tokens)

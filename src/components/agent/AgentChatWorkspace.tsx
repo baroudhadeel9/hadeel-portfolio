@@ -23,9 +23,35 @@ interface AgentChatWorkspaceProps {
   profile: ProfileData;
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function extractPromptFromRequestInit(init?: RequestInit): string {
+  if (!init || typeof init.body !== 'string') return '';
+  try {
+    const parsed = JSON.parse(init.body) as {
+      messages?: { role?: string; parts?: { type?: string; text?: string }[] }[];
+    };
+    const lastUser = [...(parsed.messages ?? [])].reverse().find(m => m.role === 'user');
+    return (
+      lastUser?.parts
+        ?.filter(p => p.type === 'text' && typeof p.text === 'string')
+        .map(p => p.text ?? '')
+        .join('\n')
+        .trim() ?? ''
+    );
+  } catch {
+    return '';
+  }
+}
+
+function makeLocalId(prefix: string): string {
+  return `${prefix}-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random()).slice(2)}`;
+}
+
 /**
  * Full-screen AI Portfolio Agent workspace powered by AI SDK v7 `useChat` + `DefaultChatTransport`.
- * Gracefully switches to verified local knowledge replies if live AI keys are not yet configured.
+ * Syncs server `X-Agent-Message-Id` UUIDs for live feedback and gracefully falls back to verified
+ * local knowledge answers if live AI keys are not yet configured.
  */
 export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile }) => {
   const { lang, isAr, dict, toggleLanguage } = useLocale();
@@ -35,6 +61,12 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
   const [input, setInput] = useState('');
   const [fallbackMode, setFallbackMode] = useState(false);
   const [localMessages, setLocalMessages] = useState<RenderableMessage[]>([]);
+  const [dbMessageIds, setDbMessageIds] = useState<string[]>([]);
+  const [errorInfo, setErrorInfo] = useState<{ status: number; code: string }>({
+    status: 0,
+    code: '',
+  });
+
   const scrollEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -53,58 +85,54 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
           const response = await fetch(inputUrl, init);
           const sid = response.headers.get('X-Agent-Session-Id');
           if (sid) writeStoredSessionId(sid);
+
+          if (response.ok) {
+            setErrorInfo({ status: 0, code: '' });
+            const dbMsgId = response.headers.get('X-Agent-Message-Id');
+            if (dbMsgId && UUID_REGEX.test(dbMsgId)) {
+              setDbMessageIds(prev => [...prev, dbMsgId]);
+            }
+            return response;
+          }
+
+          let code = '';
+          try {
+            const payload = (await response.clone().json()) as { code?: string };
+            code = payload.code ?? '';
+          } catch {
+            // Ignore non-JSON error responses
+          }
+
+          setErrorInfo({ status: response.status, code });
+
+          if (code === 'NOT_CONFIGURED' || response.status === 503) {
+            setFallbackMode(true);
+            const queryText = extractPromptFromRequestInit(init);
+            if (queryText) {
+              const reply = generateAIResponse(queryText, isAr, profile);
+              setLocalMessages([
+                {
+                  id: makeLocalId('local-u'),
+                  role: 'user',
+                  parts: [{ type: 'text', text: queryText }],
+                },
+                {
+                  id: makeLocalId('local-b'),
+                  role: 'assistant',
+                  parts: [{ type: 'text', text: reply.text }],
+                },
+              ]);
+            }
+          }
+
           return response;
         },
       }),
-    [lang]
+    [lang, isAr, profile]
   );
 
   const { messages, sendMessage, regenerate, stop, status, error, setMessages, clearError } =
-    useChat<UIMessage>({
-      transport,
-      onError: err => {
-        const msg = err.message || '';
-        if (
-          msg.includes('NOT_CONFIGURED') ||
-          msg.includes('503') ||
-          msg.includes('No AI provider')
-        ) {
-          setFallbackMode(true);
-          clearError();
-          setMessages(current => {
-            const lastUser = [...current].reverse().find(m => m.role === 'user');
-            const queryText =
-              lastUser?.parts
-                ?.filter(p => p.type === 'text' && 'text' in p)
-                .map(p => String((p as { text?: string }).text ?? ''))
-                .join(' ')
-                .trim() ?? '';
-
-            if (queryText) {
-              const reply = generateAIResponse(queryText, isAr, profile);
-              setLocalMessages(prev => {
-                const key = `local-for-${lastUser?.id ?? 'first'}`;
-                if (prev.some(m => m.id === key)) return prev;
-                return [
-                  ...prev,
-                  {
-                    id: `local-user-${lastUser?.id ?? 'first'}`,
-                    role: 'user',
-                    parts: [{ type: 'text', text: queryText }],
-                  },
-                  {
-                    id: key,
-                    role: 'assistant',
-                    parts: [{ type: 'text', text: reply.text }],
-                  },
-                ];
-              });
-            }
-            return current;
-          });
-        }
-      },
-    });
+    useChat<UIMessage>({ transport });
 
   const isStreaming = status === 'streaming' || status === 'submitted';
 
@@ -135,9 +163,9 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
       const reply = generateAIResponse(trimmed, isAr, profile);
       setLocalMessages(prev => [
         ...prev,
-        { id: `local-u-${Date.now()}`, role: 'user', parts: [{ type: 'text', text: trimmed }] },
+        { id: makeLocalId('local-u'), role: 'user', parts: [{ type: 'text', text: trimmed }] },
         {
-          id: `local-b-${Date.now()}`,
+          id: makeLocalId('local-b'),
           role: 'assistant',
           parts: [{ type: 'text', text: reply.text }],
         },
@@ -151,24 +179,60 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
   const handleReset = () => {
     stop();
     clearError();
+    setErrorInfo({ status: 0, code: '' });
     writeStoredSessionId(undefined);
     setMessages([]);
     setLocalMessages([]);
+    setDbMessageIds([]);
     setFallbackMode(false);
     setInput('');
   };
 
-  const handleFeedback = async (messageId: string, rating: 'up' | 'down') => {
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(messageId)) return;
+  const assistantIdMap = useMemo(() => {
+    const map = new Map<string, string>();
+    let idx = 0;
+    for (const msg of activeMessages) {
+      if (msg.role === 'assistant') {
+        const dbId = dbMessageIds[idx];
+        if (dbId) map.set(msg.id, dbId);
+        idx += 1;
+      }
+    }
+    return map;
+  }, [activeMessages, dbMessageIds]);
+
+  const handleFeedback = async (uiMessageId: string, rating: 'up' | 'down') => {
+    const targetId = assistantIdMap.get(uiMessageId) ?? uiMessageId;
+    if (!UUID_REGEX.test(targetId)) return;
     try {
       await fetch('/api/agent/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messageId, rating }),
+        body: JSON.stringify({ messageId: targetId, rating }),
       });
     } catch {
       // Telemetry feedback is best-effort
     }
+  };
+
+  const resolveErrorText = (): string => {
+    if (errorInfo.code === 'RATE_LIMITED' || errorInfo.status === 429) return labels.rateLimitError;
+    if (errorInfo.code === 'PROMPT_REJECTED') {
+      return isAr
+        ? 'أستطيع الإجابة فقط عن الأسئلة المتعلقة بملف المهندسة هديل ومشاريعها ومهاراتها.'
+        : 'I can only answer questions about Eng. Hadeel’s portfolio, projects, skills, and collaboration.';
+    }
+    if (errorInfo.code === 'AGENT_DISABLED') {
+      return isAr
+        ? 'الوكيل متوقف مؤقتاً من لوحة التحكم. يمكنك التواصل مباشرة عبر واتساب.'
+        : 'The AI agent is temporarily paused by the owner. Please reach out via WhatsApp.';
+    }
+    if (errorInfo.code === 'BUDGET_EXCEEDED') {
+      return isAr
+        ? 'تم بلوغ الحد اليومي للاستخدام. يمكنك المحاولة غداً أو التواصل عبر واتساب.'
+        : 'The daily AI usage limit has been reached. Please try again tomorrow or message on WhatsApp.';
+    }
+    return labels.errorGeneric;
   };
 
   const lastAssistantId = [...activeMessages].reverse().find(m => m.role === 'assistant')?.id;
@@ -239,14 +303,13 @@ export const AgentChatWorkspace: React.FC<AgentChatWorkspaceProps> = ({ profile 
                 role="alert"
                 className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b4233c]/30 bg-[var(--agent-surface)] px-4 py-3 text-xs text-[var(--agent-ink)]"
               >
-                <span>
-                  {error.message?.includes('429') ? labels.rateLimitError : labels.errorGeneric}
-                </span>
+                <span>{resolveErrorText()}</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       clearError();
+                      setErrorInfo({ status: 0, code: '' });
                       regenerate();
                     }}
                     className="rounded-lg bg-[var(--agent-accent)] px-3 py-1.5 font-semibold text-white cursor-pointer"

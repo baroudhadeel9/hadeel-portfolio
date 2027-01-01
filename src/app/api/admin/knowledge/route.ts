@@ -3,6 +3,7 @@ import { desc, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AgentError, toSafeErrorResponse } from '@/core/ai/errors';
 import { getDb, isDatabaseConfigured } from '@/core/db/client';
+import { getServerEnv } from '@/core/env';
 import { knowledgeDocuments } from '@/core/db/schema';
 import { upsertKnowledgeDocument } from '@/core/rag/ingestion';
 import { requireAdminRequest, writeAdminAuditLog } from '@/core/security/admin-guard';
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest) {
         visibility: parsed.data.visibility,
         sourceUrl: parsed.data.sourceUrl || undefined,
       },
-      { skipEmbeddings: !process.env.GOOGLE_GENERATIVE_AI_API_KEY }
+      { skipEmbeddings: !getServerEnv().GOOGLE_GENERATIVE_AI_API_KEY }
     );
 
     await writeAdminAuditLog({

@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
-import { Cpu, Bot, Layout, Server, ArrowUpRight } from 'lucide-react';
+import { Bot, Cpu, Layout, Server } from 'lucide-react';
 import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
-import { SkillDetail } from './types';
-import { SpotlightCard } from '@/components/common/SpotlightCard';
 import { Dictionary, SkillsData } from '@/lib/schemas';
+import { SkillDetail } from './types';
 
 const SkillInspectorModal = dynamic(
   () => import('./SkillInspectorModal').then(mod => mod.SkillInspectorModal),
@@ -20,55 +19,60 @@ interface SkillsSectionProps {
   skillsData: SkillsData;
 }
 
+interface DomainMeta {
+  nameAr: string;
+  nameEn: string;
+  missionAr: string;
+  missionEn: string;
+  tone: 'accent' | 'live';
+  icon: React.ReactNode;
+}
+
+const DOMAIN_META: Record<number, DomainMeta> = {
+  0: {
+    nameAr: 'الذكاء الاصطناعي وهندسة الوكلاء',
+    nameEn: 'AI & Agentic Engineering',
+    missionAr: 'استدعاء أدوات مهيّكلة ودمج نماذج المحادثة داخل الأنظمة.',
+    missionEn: 'Structured tool calling and production LLM integration.',
+    tone: 'accent',
+    icon: <Bot className="w-4 h-4" aria-hidden="true" />,
+  },
+  1: {
+    nameAr: 'تطوير الواجهات وتجربة المستخدم',
+    nameEn: 'Modern Frontend & UX',
+    missionAr: 'واجهات سريعة ومتجاوبة بدعم أصيل للعربية RTL والإنجليزية.',
+    missionEn: 'Fast, responsive UIs with native Arabic RTL & English LTR.',
+    tone: 'live',
+    icon: <Layout className="w-4 h-4" aria-hidden="true" />,
+  },
+  2: {
+    nameAr: 'الباك إند وقواعد البيانات',
+    nameEn: 'Backend & Databases',
+    missionAr: 'واجهات برمجية آمنة ومعاملات بيانات محمية من التضارب.',
+    missionEn: 'Resilient APIs and concurrency-safe relational databases.',
+    tone: 'live',
+    icon: <Server className="w-4 h-4" aria-hidden="true" />,
+  },
+  3: {
+    nameAr: 'معمارية النظم وجودة الكود',
+    nameEn: 'Systems & Clean Architecture',
+    missionAr: 'طبقات منظّمة وكود نظيف سهل الصيانة والتوسع.',
+    missionEn: 'Modular layers and maintainable, scalable codebases.',
+    tone: 'accent',
+    icon: <Cpu className="w-4 h-4" aria-hidden="true" />,
+  },
+};
+
 export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skillsData }) => {
   const isAr = lang === 'ar';
   const [inspectingSkill, setInspectingSkill] = useState<SkillDetail | null>(null);
 
-  const categoryMeta: Record<
-    number,
-    {
-      nameAr: string;
-      nameEn: string;
-      missionAr: string;
-      missionEn: string;
-      icon: React.ReactNode;
-    }
-  > = {
-    0: {
-      nameAr: 'الذكاء الاصطناعي وهندسة الوكلاء',
-      nameEn: 'AI & Agentic Engineering',
-      missionAr: 'استدعاء دوال مهيكلة (Tool Calling) والربط مع النماذج التوليدية',
-      missionEn: 'Structured agentic tool use & client/server LLM pipelines',
-      icon: <Bot className="w-5 h-5 text-accent" aria-hidden="true" />,
-    },
-    1: {
-      nameAr: 'تطوير الواجهات وتجربة المستخدم',
-      nameEn: 'Modern Frontend & UX',
-      missionAr: 'تصيير فوري خفيف (180ms TTFB) مع دعم أصيل لـ RTL والـ Dark/Light',
-      missionEn: 'React Server Components, Partial Pre-rendering & dynamic i18n',
-      icon: <Layout className="w-5 h-5 text-accent" aria-hidden="true" />,
-    },
-    2: {
-      nameAr: 'الباك إند وقواعد البيانات السحابية',
-      nameEn: 'Backend & Cloud Databases',
-      missionAr: 'قفل تشاؤمي لمنع تضارب الحجوزات مع حماية الصفوف RLS',
-      missionEn: 'Concurrency-safe pessimistic locking & Row Level Security',
-      icon: <Server className="w-5 h-5 text-accent" aria-hidden="true" />,
-    },
-    3: {
-      nameAr: 'معمارية النظم وهندسة البرمجيات',
-      nameEn: 'Systems & Clean Architecture',
-      missionAr: 'فصل صارم بين الطبقات ومبادئ SOLID ومعمارية قابلة للتوسع',
-      missionEn: 'High cohesion, loose coupling, and audited CodeMap engineering',
-      icon: <Cpu className="w-5 h-5 text-accent" aria-hidden="true" />,
-    },
-  };
-
-  const allSkills: SkillDetail[] = useMemo(() => {
-    const list: SkillDetail[] = [];
+  const skillsByCategory = useMemo(() => {
+    const grouped: Record<number, SkillDetail[]> = { 0: [], 1: [], 2: [], 3: [] };
     skillsData.forEach((categoryGroup, catIdx) => {
+      const target = (grouped[catIdx] ??= []);
       categoryGroup.skills.forEach(skill => {
-        list.push({
+        target.push({
           id: skill.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
           name: skill.name,
           categoryIdx: catIdx,
@@ -104,33 +108,20 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
         });
       });
     });
-    return list;
-  }, [skillsData]);
-
-  const skillsByCategory = useMemo(() => {
-    const grouped: Record<number, SkillDetail[]> = { 0: [], 1: [], 2: [], 3: [] };
-    allSkills.forEach(skill => {
-      const group = grouped[skill.categoryIdx];
-      if (group) {
-        group.push(skill);
-      }
-    });
     return grouped;
-  }, [allSkills]);
+  }, [skillsData]);
 
   return (
     <section
       id="skills"
-      className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
+      className="py-14 sm:py-20 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
-      {/* Subtle Shared CSS Dot Grid Background */}
       <div
-        className="absolute inset-0 bg-dot-grid opacity-20 pointer-events-none -z-0"
+        className="absolute inset-0 bg-dot-grid opacity-15 pointer-events-none"
         aria-hidden="true"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10 sm:space-y-12">
-        {/* Editorial Chapter 03 Header */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-9 sm:space-y-11">
         <EditorialSectionHeader
           index="03"
           eyebrow={dict.skills.badge}
@@ -138,93 +129,82 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ lang, dict, skills
           titleAccent={isAr ? 'والمعمارية الهندسية.' : 'craft.'}
           subtitle={
             isAr
-              ? 'معمارية متكاملة تربط واجهات Next.js بالذكاء الاصطناعي وخوادم Laravel وقواعد بيانات Supabase في بيئة إنتاجية حقيقية.'
-              : 'End-to-end architecture connecting Next.js clients, AI agents, Laravel APIs, and Supabase cloud databases in production.'
+              ? 'خلاصة الأدوات والمنهجيات التي أبني بها مشاريعي بهدوء واتزان.'
+              : 'The focused stack and architecture practices behind my live systems.'
           }
         />
 
-        {/* 4-Domain Architectural Bento Matrix */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
-          {Object.entries(categoryMeta).map(([idxStr, meta]) => {
+        {/* Soft 2×2 Editorial Capability Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+          {Object.entries(DOMAIN_META).map(([idxStr, meta]) => {
             const idx = parseInt(idxStr, 10);
             const domainSkills = skillsByCategory[idx] || [];
+            const isLive = meta.tone === 'live';
 
             return (
-              <motion.div
+              <motion.article
                 key={idx}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="h-full"
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.4, delay: idx * 0.06 }}
+                className="flex flex-col gap-4 rounded-2xl bg-surface/90 border border-border-hairline/85 p-5 sm:p-6 shadow-[0_8px_24px_-20px_rgba(35,24,41,0.16)] hover:border-accent-border transition-colors"
               >
-                <SpotlightCard className="h-full rounded-[1.75rem] border border-border-hairline bg-surface p-5 sm:p-6 shadow-[0_14px_36px_-22px_rgba(35,24,41,0.12)] hover:shadow-[0_22px_48px_-20px_rgba(95,60,94,0.2)] hover:border-accent/35 transition-all">
-                  {/* Domain Header */}
-                  <div className="space-y-3 pb-4 border-b border-border-hairline">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent-border flex items-center justify-center shrink-0">
-                          {meta.icon}
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[11px] font-mono font-bold text-accent-ink block leading-none mb-1">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <h3 className="text-base sm:text-lg font-bold text-ink font-display leading-snug">
-                            {isAr ? meta.nameAr : meta.nameEn}
-                          </h3>
-                        </div>
-                      </div>
-
-                      <span className="text-xs font-mono font-semibold text-ink-muted bg-canvas px-2.5 py-1 rounded-full border border-border-hairline shrink-0">
-                        {domainSkills.length} {dict.skills.skillsCount}
-                      </span>
+                {/* Quiet Single-Line Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        isLive ? 'bg-lime-soft text-live' : 'bg-accent-soft text-accent'
+                      }`}
+                    >
+                      {meta.icon}
                     </div>
-
-                    {/* Architectural Mission Callout */}
-                    <p className="text-xs text-ink-secondary bg-canvas px-3.5 py-2.5 rounded-xl border border-border-hairline border-s-2 border-s-accent font-sans leading-relaxed">
-                      {isAr ? meta.missionAr : meta.missionEn}
-                    </p>
+                    <h3 className="text-[15px] sm:text-base font-bold text-ink font-display leading-snug">
+                      {isAr ? meta.nameAr : meta.nameEn}
+                    </h3>
                   </div>
 
-                  {/* Interactive Stack Items */}
-                  <div className="space-y-1.5 mt-3 font-sans flex-1">
-                    {domainSkills.map(skill => (
-                      <button
-                        key={skill.id}
-                        type="button"
-                        onClick={() => setInspectingSkill(skill)}
-                        aria-label={
-                          isAr ? `عرض تفاصيل ${skill.name}` : `View ${skill.name} details`
-                        }
-                        className="w-full min-h-[56px] py-3 px-3 rounded-2xl border border-transparent hover:border-border-hairline hover:bg-canvas text-start flex items-center justify-between gap-3 group transition-all cursor-pointer"
-                      >
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <span className="block text-xs sm:text-sm font-bold text-ink group-hover:text-accent transition-colors font-display">
-                            {skill.name}
-                          </span>
-                          <p className="text-xs text-ink-muted font-medium leading-snug">
-                            {isAr ? skill.application.ar : skill.application.en}
-                          </p>
-                        </div>
+                  <span
+                    className="text-[11px] font-mono text-ink-muted shrink-0 pt-1"
+                    aria-label={`${domainSkills.length} ${dict.skills.skillsCount}`}
+                  >
+                    {String(domainSkills.length).padStart(2, '0')}
+                  </span>
+                </div>
 
-                        <div
-                          className="w-8 h-8 rounded-xl bg-canvas group-hover:bg-accent group-hover:text-canvas text-ink-secondary flex items-center justify-center transition-colors border border-border-hairline group-hover:border-accent shrink-0"
-                          aria-hidden="true"
-                        >
-                          <ArrowUpRight className="w-4 h-4 rtl:-scale-x-100" />
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </SpotlightCard>
-              </motion.div>
+                {/* Soft One-Line Summary */}
+                <p className="text-xs sm:text-[13px] text-ink-muted leading-relaxed">
+                  {isAr ? meta.missionAr : meta.missionEn}
+                </p>
+
+                {/* Tactile Soft Skill Pills */}
+                <div className="flex flex-wrap gap-2 pt-1 mt-auto">
+                  {domainSkills.map(skill => (
+                    <button
+                      key={skill.id}
+                      type="button"
+                      onClick={() => setInspectingSkill(skill)}
+                      title={isAr ? skill.application.ar : skill.application.en}
+                      aria-label={isAr ? `عرض تفاصيل ${skill.name}` : `View ${skill.name} details`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-canvas/85 hover:bg-accent-soft border border-border-hairline/90 hover:border-accent-border px-3.5 py-1.5 text-xs font-medium text-ink-secondary hover:text-accent-ink transition-colors cursor-pointer"
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          isLive ? 'bg-live/60' : 'bg-accent/60'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span dir="ltr">{skill.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </motion.article>
             );
           })}
         </div>
       </div>
 
-      {/* Modular Skill Inspector Modal */}
       <SkillInspectorModal
         skill={inspectingSkill}
         onClose={() => setInspectingSkill(null)}

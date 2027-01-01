@@ -1,16 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
-import dynamic from 'next/dynamic';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { EditorialSectionHeader } from '@/components/common/EditorialSectionHeader';
 import type { ProjectItem, Dictionary } from '@/types';
 import { InteractiveProjectCard } from './InteractiveProjectCard';
-
-const ProjectCaseStudyModal = dynamic(
-  () => import('./ProjectCaseStudyModal').then(mod => mod.ProjectCaseStudyModal),
-  { ssr: false }
-);
 
 interface ProjectsSectionProps {
   lang: 'ar' | 'en';
@@ -20,7 +14,6 @@ interface ProjectsSectionProps {
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, projects }) => {
   const isAr = lang === 'ar';
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const getDomain = (url?: string): string => {
     if (!url) return '';
@@ -81,7 +74,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, pr
                     isAr={isAr}
                     domain={domain}
                     dict={dict}
-                    onInspectCaseStudy={p => setSelectedProject(p)}
                   />
                 </motion.div>
               );
@@ -89,15 +81,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, pr
           </div>
         )}
       </div>
-
-      {/* Interactive Case Study & Architecture Modal */}
-      <ProjectCaseStudyModal
-        project={selectedProject}
-        isAr={isAr}
-        domain={getDomain(selectedProject?.liveUrl)}
-        dict={dict}
-        onClose={() => setSelectedProject(null)}
-      />
     </section>
   );
 };

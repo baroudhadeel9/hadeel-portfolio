@@ -14,7 +14,6 @@ interface InteractiveProjectCardProps {
   isAr: boolean;
   domain: string;
   dict: Dictionary;
-  onInspectCaseStudy: (proj: ProjectItem) => void;
 }
 
 const IMAGE_ART_DIRECTION: Record<string, { imgClass: string; wrapperClass?: string }> = {
@@ -36,20 +35,21 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
   isAr,
   domain,
   dict,
-  onInspectCaseStudy,
 }) => {
   const indexLabel = String(index + 1).padStart(2, '0');
   const artDir = IMAGE_ART_DIRECTION[proj.id] ?? { imgClass: 'object-top' };
+  const targetUrl = proj.liveUrl || proj.githubUrl;
 
   return (
     <SpotlightCard className="group h-full w-full rounded-[1.75rem] border border-border-hairline bg-surface hover:border-accent/40 shadow-[0_14px_36px_-20px_rgba(35,24,41,0.13)] hover:shadow-[0_24px_52px_-18px_rgba(95,60,94,0.22)] transition-all duration-300 hover:-translate-y-1">
       {/* Full-Bleed Architectural Media Showcase */}
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-surface-subtle border-b border-border-hairline">
-        {proj.image && (
-          <button
-            type="button"
-            onClick={() => onInspectCaseStudy(proj)}
-            aria-label={isAr ? `فتح معلومات مشروع ${proj.titleAr}` : `Open ${proj.title} details`}
+        {proj.image && targetUrl ? (
+          <a
+            href={targetUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={isAr ? `فتح مشروع ${proj.titleAr}` : `Open ${proj.title}`}
             className="absolute inset-0 w-full h-full cursor-pointer text-start group/img block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
           >
             <div className={`absolute inset-0 ${artDir.wrapperClass ?? ''}`}>
@@ -71,8 +71,20 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
               aria-hidden="true"
               className="absolute inset-0 bg-canvas/15 mix-blend-multiply pointer-events-none"
             />
-          </button>
-        )}
+          </a>
+        ) : proj.image ? (
+          <div className="absolute inset-0 w-full h-full">
+            <div className={`absolute inset-0 ${artDir.wrapperClass ?? ''}`}>
+              <Image
+                src={proj.image}
+                alt={proj.title}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
+                className={`object-cover ${artDir.imgClass}`}
+              />
+            </div>
+          </div>
+        ) : null}
 
         {/* Top-Start Numbered Editorial Index Badge (non-nested) */}
         <span className="pointer-events-none absolute top-3 start-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/95 backdrop-blur-sm text-canvas border border-canvas/20 shadow-sm font-mono text-[11px] font-bold tracking-wider">
@@ -129,20 +141,30 @@ export const InteractiveProjectCard: React.FC<InteractiveProjectCardProps> = ({
             </span>
           </div>
 
-          {/* Full Unclipped Title (Equal Min-Height for Baseline Alignment) */}
-          <button
-            type="button"
-            onClick={() => onInspectCaseStudy(proj)}
-            className="w-full text-start flex items-start justify-between gap-2 group/title cursor-pointer min-h-[3.5rem]"
-          >
-            <h3 className="text-lg sm:text-[1.2rem] font-bold text-ink group-hover/title:text-accent transition-colors font-display leading-snug break-words">
-              {isAr ? proj.titleAr : proj.title}
-            </h3>
-            <ArrowUpRight
-              className="w-4 h-4 text-ink-muted group-hover/title:text-accent group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform shrink-0 mt-1"
-              aria-hidden="true"
-            />
-          </button>
+          {/* Full Unclipped Title (Direct link to live project) */}
+          {targetUrl ? (
+            <a
+              href={targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={isAr ? `فتح مشروع ${proj.titleAr}` : `Open ${proj.title}`}
+              className="w-full text-start flex items-start justify-between gap-2 group/title cursor-pointer min-h-[3.5rem]"
+            >
+              <h3 className="text-lg sm:text-[1.2rem] font-bold text-ink group-hover/title:text-accent transition-colors font-display leading-snug break-words">
+                {isAr ? proj.titleAr : proj.title}
+              </h3>
+              <ArrowUpRight
+                className="w-4 h-4 text-ink-muted group-hover/title:text-accent group-hover/title:translate-x-0.5 group-hover/title:-translate-y-0.5 transition-transform shrink-0 mt-1"
+                aria-hidden="true"
+              />
+            </a>
+          ) : (
+            <div className="w-full text-start flex items-start justify-between gap-2 min-h-[3.5rem]">
+              <h3 className="text-lg sm:text-[1.2rem] font-bold text-ink font-display leading-snug break-words">
+                {isAr ? proj.titleAr : proj.title}
+              </h3>
+            </div>
+          )}
 
           {/* Concise Tagline (Locked 3-Line Height) */}
           <p className="text-xs sm:text-[0.875rem] text-ink-secondary leading-[1.5rem] font-sans line-clamp-3 min-h-[4.5rem]">

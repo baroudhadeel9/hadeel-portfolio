@@ -101,7 +101,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
   return (
     <section
       id="certificates"
-      className="py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="py-16 sm:py-24 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <EditorialSectionHeader
@@ -116,11 +116,10 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                 type="button"
                 onClick={() => setViewMode('book')}
                 aria-pressed={viewMode === 'book'}
-                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  viewMode === 'book'
+                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${viewMode === 'book'
                     ? 'bg-accent text-white shadow-xs'
                     : 'text-ink-secondary hover:bg-surface-subtle'
-                }`}
+                  }`}
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{dict.certificates.interactiveBook}</span>
@@ -129,11 +128,10 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
                 type="button"
                 onClick={() => setViewMode('grid')}
                 aria-pressed={viewMode === 'grid'}
-                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  viewMode === 'grid'
+                className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${viewMode === 'grid'
                     ? 'bg-accent text-white shadow-xs'
                     : 'text-ink-secondary hover:bg-surface-subtle'
-                }`}
+                  }`}
               >
                 <Grid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{dict.certificates.gridView}</span>

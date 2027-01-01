@@ -186,7 +186,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
   return (
     <section
       id="contact"
-      className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
+      className="py-16 sm:py-24 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <EditorialSectionHeader

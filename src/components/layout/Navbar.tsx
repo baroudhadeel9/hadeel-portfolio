@@ -64,9 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
       {/* Directional RTL/LTR Scroll Progress Hairline in Olive */}
       <div className="h-[2px] w-full bg-transparent overflow-hidden">
         <div
-          className={`h-full w-full bg-live transition-transform duration-150 ${
-            isAr ? 'origin-right' : 'origin-left'
-          }`}
+          className={`h-full w-full bg-live transition-transform duration-150 ${isAr ? 'origin-right' : 'origin-left'
+            }`}
           style={{ transform: `scaleX(${Math.min(1, Math.max(0, scrollProgress / 100))})` }}
         />
       </div>
@@ -74,11 +73,10 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
       {/* Crisp Editorial Sticky Navbar */}
       <nav
         aria-label={isAr ? 'القائمة الرئيسية' : 'Primary Navigation'}
-        className={`w-full transition-all duration-200 border-b ${
-          scrolled
+        className={`w-full transition-all duration-200 border-b ${scrolled
             ? 'bg-surface/95 backdrop-blur-md border-border-hairline shadow-[0_8px_28px_-20px_rgba(35,24,41,0.18)] py-2.5'
             : 'bg-surface/92 backdrop-blur-md border-border-hairline py-3 sm:py-3.5'
-        }`}
+          }`}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Bespoke Orbital HB Brand Lockup */}
@@ -113,11 +111,10 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
                   href={link.href}
                   onClick={e => handleNavClick(e, link.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative py-2 text-xs lg:text-sm transition-colors duration-200 cursor-pointer ${
-                    isActive
+                  className={`relative py-2 text-xs lg:text-sm transition-colors duration-200 cursor-pointer ${isActive
                       ? 'text-ink font-semibold'
                       : 'text-ink-muted hover:text-ink font-medium'
-                  }`}
+                    }`}
                 >
                   <span>{link.label}</span>
                   {isActive && (
@@ -148,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
             <a
               href="#contact"
               onClick={e => handleNavClick(e, 'contact')}
-              className="min-h-[40px] px-5 py-2 rounded-full text-xs lg:text-sm font-bold text-white bg-live hover:bg-[#4f6824] transition-all duration-200 shadow-2xs flex items-center gap-1.5 cursor-pointer font-sans hover:-translate-y-0.5 active:translate-y-0"
+              className="min-h-[40px] px-5 py-2 rounded-full text-xs lg:text-sm font-bold text-white bg-live hover:bg-live-hover transition-all duration-200 shadow-2xs flex items-center gap-1.5 cursor-pointer font-sans hover:-translate-y-0.5 active:translate-y-0"
             >
               <span>{isAr ? 'لنتحدث' : "Let's talk"}</span>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -210,11 +207,10 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
                     key={link.id}
                     href={link.href}
                     onClick={e => handleNavClick(e, link.id)}
-                    className={`min-h-[44px] flex items-center justify-between px-3.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer ${
-                      isActive
+                    className={`min-h-[44px] flex items-center justify-between px-3.5 rounded-xl text-sm transition-colors duration-200 cursor-pointer ${isActive
                         ? 'text-ink bg-surface font-bold border border-border-hairline'
                         : 'text-ink-secondary hover:text-ink hover:bg-surface-subtle/60'
-                    }`}
+                      }`}
                   >
                     <span>{link.label}</span>
                     {isActive && (
@@ -229,7 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({ lang, onToggleLang, dict }) => {
               <a
                 href="#contact"
                 onClick={e => handleNavClick(e, 'contact')}
-                className="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-bold text-ink bg-lime hover:bg-lime-hover shadow-xs transition-colors duration-200 cursor-pointer"
+                className="min-h-[44px] flex items-center justify-center rounded-xl text-sm font-bold text-white bg-live hover:bg-live-hover shadow-xs transition-colors duration-200 cursor-pointer"
               >
                 <span>
                   {isAr ? 'لنتحدث — ' + dict.nav.hireMe : "Let's talk — " + dict.nav.hireMe}

@@ -9,7 +9,7 @@ interface ChatDrawerHeaderProps {
   isAr: boolean;
   hasConversation: boolean;
   isExpanded: boolean;
-  engineMode: 'groq' | 'local' | null;
+  engineMode: 'gemini' | 'groq' | 'local' | null;
   onToggleExpand: () => void;
   onReset: () => void;
   onClose: () => void;
@@ -24,7 +24,7 @@ export const ChatDrawerHeader: React.FC<ChatDrawerHeaderProps> = ({
   onReset,
   onClose,
 }) => (
-  <div className="px-4 py-3.5 bg-[#3c1e45] text-canvas flex items-center justify-between gap-2 border-b border-white/10">
+  <div className="px-4 py-3.5 bg-plum-deep text-canvas flex items-center justify-between gap-2 border-b border-white/10">
     <div className="flex items-center gap-3 min-w-0">
       <div className="w-10 h-10 rounded-xl bg-accent border border-canvas/20 flex items-center justify-center p-1.5 shrink-0">
         <BrandMonogram variant="dark" className="w-full h-auto" />
@@ -40,21 +40,27 @@ export const ChatDrawerHeader: React.FC<ChatDrawerHeaderProps> = ({
           <span
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/12 border border-white/15 text-[10px] font-mono text-canvas shrink-0"
             title={
-              engineMode === 'groq'
+              engineMode === 'gemini'
                 ? isAr
-                  ? 'متصل بنموذج Groq الحي'
-                  : 'Powered by live Groq LLM'
-                : isAr
-                  ? 'قاعدة المعرفة الموثّقة'
-                  : 'Verified knowledge engine'
+                  ? 'متصل بنموذج Gemini الحي'
+                  : 'Powered by live Gemini LLM'
+                : engineMode === 'groq'
+                  ? isAr
+                    ? 'متصل بنموذج Groq الحي'
+                    : 'Powered by live Groq LLM'
+                  : isAr
+                    ? 'قاعدة المعرفة الموثّقة'
+                    : 'Verified knowledge engine'
             }
           >
             <span className="w-1.5 h-1.5 rounded-full bg-lime shrink-0" aria-hidden="true" />
-            <span>{engineMode === 'groq' ? 'AI' : isAr ? 'موثّق' : 'KB'}</span>
+            <span>
+              {engineMode === 'gemini' || engineMode === 'groq' ? 'AI' : isAr ? 'موثّق' : 'KB'}
+            </span>
           </span>
         </div>
         <span className="text-[11px] text-canvas/80 block font-sans truncate">
-          {engineMode === 'groq'
+          {engineMode === 'gemini' || engineMode === 'groq'
             ? isAr
               ? 'ذكاء اصطناعي حي + تنفيذ إجراءات'
               : 'Live LLM + page actions'

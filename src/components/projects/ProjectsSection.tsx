@@ -29,7 +29,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ lang, dict, pr
   return (
     <section
       id="projects"
-      className="py-20 sm:py-28 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
+      className="py-16 sm:py-24 relative overflow-hidden bg-canvas text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Editorial Chapter 01 Header */}

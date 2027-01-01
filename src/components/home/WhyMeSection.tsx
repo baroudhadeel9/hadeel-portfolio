@@ -20,7 +20,7 @@ export const WhyMeSection: React.FC<WhyMeSectionProps> = ({ lang }) => {
   return (
     <section
       id="why-me"
-      className="py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="py-16 sm:py-24 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14 sm:space-y-16">
         {/* Centered Editorial Title */}

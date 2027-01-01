@@ -34,6 +34,8 @@
 
   /* Semantic Status */
   --color-live: #5e7a2c;
+  --color-live-hover: #4f6824;
+  --color-plum-deep: #3c1e45;
   --color-danger: #b4233c;
 }
 

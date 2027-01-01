@@ -24,7 +24,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
   return (
     <section
       id="about"
-      className="relative pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-24 overflow-hidden bg-canvas text-ink scroll-mt-24"
+      className="relative pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-20 overflow-hidden bg-canvas text-ink scroll-mt-24"
     >
       {/* Subtle architectural hairline grid fading behind portrait side */}
       <div
@@ -59,16 +59,16 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
             <h1 className="font-display tracking-[-0.025em]">
               {isAr ? (
                 <>
-                  <span className="block text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-[#3c1e45] leading-[1.2]">
+                  <span className="block text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-plum-deep leading-[1.2]">
                     مطورة واجهات
                   </span>
-                  <span className="block text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-[#3c1e45] leading-[1.2]">
+                  <span className="block text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-accent leading-[1.2]">
                     وأنظمة ويب متكاملة
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="block text-5xl sm:text-6xl lg:text-[4.6rem] font-bold text-[#3c1e45] leading-[0.98]">
+                  <span className="block text-5xl sm:text-6xl lg:text-[4.6rem] font-bold text-plum-deep leading-[0.98]">
                     Front-end
                   </span>
                   <span className="block text-5xl sm:text-6xl lg:text-[4.6rem] font-medium italic text-accent leading-[1.06]">
@@ -90,7 +90,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
                   whileHover={{ scale: 1.02, y: -1 }}
                   whileTap={{ scale: 0.98 }}
                   href="#projects"
-                  className="min-h-[46px] flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-live hover:bg-[#4f6824] shadow-xs transition-colors duration-200 flex items-center gap-2 cursor-pointer group font-sans"
+                  className="min-h-[46px] flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-live hover:bg-live-hover shadow-xs transition-colors duration-200 flex items-center gap-2 cursor-pointer group font-sans"
                 >
                   <span>{dict.hero.ctaProjects}</span>
                   <Arrow

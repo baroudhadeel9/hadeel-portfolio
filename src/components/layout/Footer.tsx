@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Mail, ArrowUp, ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { Mail, ArrowUp, ArrowUpRight, Sparkles } from 'lucide-react';
 import { BrandMonogram, SparkleStar } from '@/components/common/BrandMonogram';
 import { GithubIcon, LinkedinIcon, WhatsAppIcon } from '@/components/common/SocialIcons';
 import { Dictionary, ProfileData } from '@/lib/schemas';
@@ -153,6 +154,13 @@ export const Footer: React.FC<FooterProps> = ({ lang, dict, profile }) => {
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/chat"
+              className="inline-flex items-center gap-1 text-accent-ink hover:text-accent font-semibold transition-colors py-1"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{isAr ? 'الوكيل الذكي' : 'AI Agent'}</span>
+            </Link>
           </nav>
 
           <div className="text-center lg:text-end text-ink-muted font-medium space-y-0.5">

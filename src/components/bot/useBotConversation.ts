@@ -43,7 +43,7 @@ export function useBotConversation({ lang, profile }: UseBotConversationOptions)
   const [isTyping, setIsTyping] = useState(false);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [streamingText, setStreamingText] = useState('');
-  const [engineMode, setEngineMode] = useState<'groq' | 'local' | null>(null);
+  const [engineMode, setEngineMode] = useState<'gemini' | 'groq' | 'local' | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const streamTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -146,7 +146,8 @@ export function useBotConversation({ lang, profile }: UseBotConversationOptions)
         if (data.success && data.text) {
           counterRef.current += 1;
           const isGemini = data.mode === 'gemini';
-          setEngineMode('groq');
+          const nextEngine = isGemini ? 'gemini' : data.mode === 'groq' ? 'groq' : 'local';
+          setEngineMode(nextEngine);
           botReply = {
             id: `msg_bot_${counterRef.current}`,
             sender: 'bot',
@@ -166,7 +167,7 @@ export function useBotConversation({ lang, profile }: UseBotConversationOptions)
                     ? ['استدعاء نموذج Groq عبر /api/chat', 'تصفية الإجراءات المسموحة عبر Zod']
                     : ['Called Groq model via /api/chat', 'Validated allowed actions via Zod'],
             timestamp: formatNowTime(isAr),
-            engine: 'groq',
+            engine: nextEngine,
           };
         }
       }

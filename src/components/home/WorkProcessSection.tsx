@@ -64,7 +64,7 @@ export const WorkProcessSection: React.FC<WorkProcessSectionProps> = ({ lang }) 
   return (
     <section
       id="process"
-      className="cv-auto py-20 sm:py-28 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
+      className="cv-auto py-16 sm:py-24 relative overflow-hidden bg-surface text-ink border-t border-border-hairline scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-14 sm:space-y-16">
         {/* Centered Header */}
@@ -151,6 +151,14 @@ export const WorkProcessSection: React.FC<WorkProcessSectionProps> = ({ lang }) 
                 <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-sans max-w-[26ch]">
                   {isAr ? step.descAr : step.descEn}
                 </p>
+
+                {/* Subtle Vertical Connector Stem (Mobile Single-Column Flow) */}
+                {hasConnector && (
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden h-6 border-s border-dashed border-border-strong mt-4 -mb-6"
+                  />
+                )}
               </motion.div>
             );
           })}

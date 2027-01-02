@@ -78,7 +78,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
               {isAr ? (
                 <>
                   <span className="block text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-plum-deep leading-[1.2]">
-                    مطورة واجهات
+                    مطورة Full-Stack
                   </span>
                   <span className="block text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold text-accent leading-[1.2]">
                     وأنظمة ويب متكاملة
@@ -87,7 +87,7 @@ export const Hero: React.FC<HeroProps> = ({ lang, dict, profile }) => {
               ) : (
                 <>
                   <span className="block text-5xl sm:text-6xl lg:text-[4.6rem] font-bold text-plum-deep leading-[0.98]">
-                    Front-end
+                    Full-stack
                   </span>
                   <span className="block text-5xl sm:text-6xl lg:text-[4.6rem] font-medium italic text-accent leading-[1.06]">
                     developer.

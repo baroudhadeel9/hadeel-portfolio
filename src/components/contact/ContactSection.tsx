@@ -122,17 +122,43 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
     setIsSubmitting(true);
     setApiError(null);
 
+    // Honeypot: a bot that fills the hidden field gets a silent success and nothing is sent.
+    if (formData.botField && formData.botField.trim().length > 0) {
+      setIsSubmitting(false);
+      setSentVia('api');
+      setSubmitSuccess(true);
+      return;
+    }
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+
+    if (!accessKey) {
+      setApiError(dict.contact.genericError);
+      setIsSubmitting(false);
+      return;
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
-      const response = await fetch('/api/contact', {
+      // Web3Forms only accepts browser-side submissions on its free plan,
+      // so the form posts straight to their API with the public access key.
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          access_key: accessKey,
+          name: formData.name,
+          email: formData.email,
+          project_type: formData.projectType,
+          message: formData.message,
+          subject: `New Portfolio Inquiry: ${formData.projectType} from ${formData.name}`,
+          from_name: `${formData.name} (Hadeel Baroud Portfolio)`,
+        }),
         signal: controller.signal,
       });
 
@@ -140,16 +166,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ lang, dict, prof
       const result = await response.json();
 
       if (response.ok && result.success) {
-        setSubmitSuccess(true);
         setSentVia('api');
+        setSubmitSuccess(true);
       } else if (response.status === 429) {
         setApiError(dict.contact.rateLimitError);
-      } else if (result.error) {
-        setApiError(typeof result.error === 'string' ? result.error : dict.contact.genericError);
       } else {
-        setSentVia('email');
-        setSubmitSuccess(true);
-        openGmailFallback();
+        setApiError(dict.contact.genericError);
       }
     } catch (err: unknown) {
       clearTimeout(timeoutId);

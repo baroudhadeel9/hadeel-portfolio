@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Eng. Hadeel Emad Baroud — Computer Systems Engineer & Front-End Developer';
+export const alt = 'Eng. Hadeel Emad Baroud — Computer Systems Engineer & Full-Stack Developer';
 export const size = {
   width: 1200,
   height: 630,
@@ -68,7 +68,7 @@ export default async function Image() {
               color: '#231829',
             }}
           >
-            Front-end
+            Full-stack
           </div>
           <div
             style={{
